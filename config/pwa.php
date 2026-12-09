@@ -53,9 +53,9 @@ return [
 
     'shortcuts' => [
         [
-            'name' => 'Dashboard',
-            'short_name' => 'Dashboard',
-            'description' => 'Open disaster mitigation dashboard',
+            'name' => 'Peta',
+            'short_name' => 'Peta',
+            'description' => 'Buka peta mitigasi bencana',
             'url' => '/',
             'icons' => [
                 [
@@ -66,10 +66,10 @@ return [
             ],
         ],
         [
-            'name' => 'Disputed Items',
-            'short_name' => 'Disputed',
-            'description' => 'View disputed items',
-            'url' => '/disputed-items',
+            'name' => 'Gunung Api',
+            'short_name' => 'Gunung Api',
+            'description' => 'Pantau aktivitas gunung api',
+            'url' => '/gunung-api',
             'icons' => [
                 [
                     'src' => '/images/icons/icon-192x192.png',

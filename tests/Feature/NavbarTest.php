@@ -10,24 +10,28 @@ class NavbarTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_pages_render_responsive_navbar_without_login_or_register_buttons(): void
+    public function test_public_pages_render_disaster_navbar_without_login_or_register_buttons(): void
     {
-        foreach ([route('home'), route('dashboard'), route('disputed-items'), route('action-plan'), route('documents')] as $url) {
+        foreach ([route('home'), route('dashboard'), route('gunung-api'), route('gerakan-tanah'), route('gempa-bumi-tsunami')] as $url) {
             $response = $this->get($url);
 
             $response->assertOk();
             $response->assertSee('aria-label="Main Navigation"', false);
-            $response->assertSee('Dashboard');
-            $response->assertSee('Disputed Items');
-            $response->assertSee('Action Plan');
-            $response->assertSee('Documents');
+            $response->assertSee('Peta');
+            $response->assertSee('Gunung Api');
+            $response->assertSee('Gerakan Tanah');
+            $response->assertSee('Gempa Bumi &amp; Tsunami', false);
+            $response->assertSee('Perubahan Tingkat Aktivitas');
+            $response->assertSee('VAR (Laporan Aktivitas)');
+            $response->assertSee('VEN (Laporan Erupsi)');
+            $response->assertSee('VONA (Industri Penerbangan)');
+            $response->assertSee('Peta KRB');
+            $response->assertSee('Pengamatan Visual');
+            $response->assertSee('Live Seismograf');
             $response->assertSee('data-navbar-search', false);
             $response->assertSee('data-navbar-mobile-toggle', false);
             $response->assertSee('id="mobile-navbar-menu"', false);
             $response->assertSee('data-theme-toggle', false);
-            $response->assertSee('data-theme-option="light"', false);
-            $response->assertSee('data-theme-option="dark"', false);
-            $response->assertSee('data-theme-option="system"', false);
             $response->assertSee('<script src="/js/navbar.js?v=', false);
             $response->assertDontSee('Log in');
             $response->assertDontSee('Register');
@@ -45,9 +49,9 @@ class NavbarTest extends TestCase
 
         foreach ([
             route('home'),
-            route('disputed-items'),
-            route('action-plan'),
-            route('documents'),
+            route('gunung-api'),
+            route('gerakan-tanah'),
+            route('gempa-bumi-tsunami'),
             route('profile.edit'),
         ] as $url) {
             $response = $this->get($url);

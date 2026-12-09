@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'dashboard')->name('home');
 Route::view('dashboard', 'dashboard')->name('dashboard');
-Route::view('disputed-items', 'disputed-items')->name('disputed-items');
-Route::view('action-plan', 'action-plan')->name('action-plan');
-Route::view('documents', 'documents')->name('documents');
+Route::view('gunung-api', 'gunung-api')->name('gunung-api');
+Route::view('gerakan-tanah', 'gerakan-tanah')->name('gerakan-tanah');
+Route::view('gempa-bumi-tsunami', 'gempa-bumi-tsunami')->name('gempa-bumi-tsunami');
 
 Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');

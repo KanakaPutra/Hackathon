@@ -5,24 +5,48 @@
 @php
     $navItems = [
         [
-            'label' => __('Dashboard'),
+            'id' => 'peta',
+            'label' => 'Peta',
             'href' => route('home'),
             'active' => request()->routeIs('home') || request()->routeIs('dashboard'),
+            'children' => [],
         ],
         [
-            'label' => __('Disputed Items'),
-            'href' => route('disputed-items'),
-            'active' => request()->routeIs('disputed-items'),
+            'id' => 'gunung-api',
+            'label' => 'Gunung Api',
+            'href' => route('gunung-api'),
+            'active' => request()->routeIs('gunung-api'),
+            'children' => [
+                ['label' => 'Perubahan Tingkat Aktivitas', 'href' => route('gunung-api', ['bagian' => 'Perubahan Tingkat Aktivitas'])],
+                ['label' => 'VAR (Laporan Aktivitas)', 'href' => route('gunung-api', ['bagian' => 'VAR (Laporan Aktivitas)'])],
+                ['label' => 'VEN (Laporan Erupsi)', 'href' => route('gunung-api', ['bagian' => 'VEN (Laporan Erupsi)'])],
+                ['label' => 'VONA (Industri Penerbangan)', 'href' => route('gunung-api', ['bagian' => 'VONA (Industri Penerbangan)'])],
+                ['label' => 'Peta KRB', 'href' => route('gunung-api', ['bagian' => 'Peta KRB'])],
+                ['label' => 'Pengamatan Visual', 'href' => route('gunung-api', ['bagian' => 'Pengamatan Visual'])],
+                ['label' => 'Live Seismograf', 'href' => route('gunung-api', ['bagian' => 'Live Seismograf'])],
+            ],
         ],
         [
-            'label' => __('Action Plan'),
-            'href' => route('action-plan'),
-            'active' => request()->routeIs('action-plan'),
+            'id' => 'gerakan-tanah',
+            'label' => 'Gerakan Tanah',
+            'href' => route('gerakan-tanah'),
+            'active' => request()->routeIs('gerakan-tanah'),
+            'children' => [
+                ['label' => 'Prakiraan Gerakan Tanah', 'href' => route('gerakan-tanah', ['bagian' => 'Prakiraan Gerakan Tanah'])],
+                ['label' => 'Tanggapan Kejadian', 'href' => route('gerakan-tanah', ['bagian' => 'Tanggapan Kejadian'])],
+                ['label' => 'Peta Zona Kerentanan', 'href' => route('gerakan-tanah', ['bagian' => 'Peta Zona Kerentanan'])],
+            ],
         ],
         [
-            'label' => __('Documents'),
-            'href' => route('documents'),
-            'active' => request()->routeIs('documents'),
+            'id' => 'gempa-bumi-tsunami',
+            'label' => 'Gempa Bumi & Tsunami',
+            'href' => route('gempa-bumi-tsunami'),
+            'active' => request()->routeIs('gempa-bumi-tsunami'),
+            'children' => [
+                ['label' => 'Gempabumi Terkini', 'href' => route('gempa-bumi-tsunami', ['bagian' => 'Gempabumi Terkini'])],
+                ['label' => 'Kajian Kejadian', 'href' => route('gempa-bumi-tsunami', ['bagian' => 'Kajian Kejadian'])],
+                ['label' => 'Peta Guncangan & Tsunami', 'href' => route('gempa-bumi-tsunami', ['bagian' => 'Peta Guncangan & Tsunami'])],
+            ],
         ],
     ];
 @endphp
@@ -49,27 +73,67 @@
                 <span class="max-w-[96px] sm:max-w-none truncate">{{ config('app.name', 'Laravel') }}</span>
             </a>
 
-            {{-- Desktop Segmented Pill Nav (hidden on mobile) --}}
+            {{-- Desktop Segmented Pill Nav (no icons, hidden on mobile) --}}
             <div class="liquid-glass-pill hidden lg:flex h-10 items-center gap-1 rounded-full p-1">
                 @foreach ($navItems as $item)
-                    <a
-                        href="{{ $item['href'] }}"
-                        wire:navigate
-                        @class([
-                            'inline-flex h-8 items-center justify-center rounded-full px-4.5 text-sm font-medium whitespace-nowrap transition',
-                            'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
-                            'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
-                        ])
-                    >
-                        {{ $item['label'] }}
-                    </a>
+                    @if ($item['children'] === [])
+                        <a
+                            href="{{ $item['href'] }}"
+                            wire:navigate
+                            @class([
+                                'inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition',
+                                'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
+                                'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
+                            ])
+                        >
+                            {{ $item['label'] }}
+                        </a>
+                    @else
+                        <div class="relative group" data-navbar-popover data-navbar-dropdown-wrapper>
+                            <a
+                                href="{{ $item['href'] }}"
+                                wire:navigate
+                                data-navbar-dropdown-toggle
+                                aria-expanded="false"
+                                aria-controls="desktop-nav-dropdown-{{ $item['id'] }}"
+                                @class([
+                                    'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 xl:px-4 text-sm font-medium whitespace-nowrap transition cursor-pointer',
+                                    'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
+                                    'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
+                                ])
+                            >
+                                <span>{{ $item['label'] }}</span>
+                                <svg class="size-3.5 opacity-75 transition-transform duration-200 group-hover:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </a>
+
+                            <div
+                                id="desktop-nav-dropdown-{{ $item['id'] }}"
+                                data-navbar-dropdown-menu
+                                class="hidden group-hover:block absolute left-0 top-full pt-2 w-64 z-50"
+                            >
+                                <div class="rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-xl">
+                                    @foreach ($item['children'] as $child)
+                                        <a
+                                            href="{{ $child['href'] }}"
+                                            wire:navigate
+                                            class="flex items-center rounded-xl px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-200 dark:hover:bg-zinc-800 dark:hover:text-white transition"
+                                        >
+                                            {{ $child['label'] }}
+                                        </a>
+                                    @endforeach
+                                </div>
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 
             {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Admin Controls --}}
             <div class="flex flex-1 lg:flex-initial items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                 {{-- Search Pill --}}
-                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-48 lg:w-52" data-navbar-popover>
+                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-44 xl:w-48" data-navbar-popover>
                     <div class="liquid-glass-pill flex h-9 sm:h-10 w-full items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-3.5 transition">
                         <svg class="size-3.5 sm:size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
@@ -100,12 +164,12 @@
                     {{-- Filter Popover --}}
                     <div
                         data-navbar-filter-menu
-                        class="hidden absolute right-0 mt-2 w-44 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
+                        class="hidden absolute right-0 mt-2 w-48 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
                     >
                         <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                             {{ __('Filter scope') }}
                         </div>
-                        @foreach (['All', 'Disputed Items', 'Action Plan', 'Documents'] as $filterOption)
+                        @foreach (['All', 'Peta', 'Gunung Api', 'Gerakan Tanah', 'Gempa Bumi & Tsunami'] as $filterOption)
                             <button
                                 type="button"
                                 data-navbar-filter-option="{{ $filterOption }}"
@@ -176,7 +240,7 @@
                     </div>
                 </div>
 
-                {{-- Admin-Only Settings & Profile Menu (No Login/Register buttons for public visitors) --}}
+                {{-- Admin-Only Settings & Profile Menu --}}
                 @if (auth()->check() && auth()->user()->isAdmin())
                     <a
                         href="{{ route('profile.edit') }}"
@@ -267,25 +331,69 @@
             </div>
         </nav>
 
-        {{-- Mobile Hamburger Menu Drawer --}}
+        {{-- Mobile Hamburger Menu Drawer (no icons on menu items) --}}
         <div
             id="mobile-navbar-menu"
             data-navbar-popover
-            class="liquid-glass hidden lg:hidden mt-2 rounded-2xl p-3.5"
+            class="liquid-glass hidden lg:hidden mt-2 rounded-2xl p-3.5 max-h-[75dvh] overflow-y-auto"
         >
             <div class="flex flex-col gap-1">
                 @foreach ($navItems as $item)
-                    <a
-                        href="{{ $item['href'] }}"
-                        wire:navigate
-                        @class([
-                            'flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition',
-                            'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
-                            'text-zinc-700 hover:bg-white/70 dark:text-zinc-200 dark:hover:bg-zinc-800/70' => ! $item['active'],
-                        ])
-                    >
-                        <span>{{ $item['label'] }}</span>
-                    </a>
+                    @if ($item['children'] === [])
+                        <a
+                            href="{{ $item['href'] }}"
+                            wire:navigate
+                            @class([
+                                'flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition',
+                                'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
+                                'text-zinc-700 hover:bg-white/70 dark:text-zinc-200 dark:hover:bg-zinc-800/70' => ! $item['active'],
+                            ])
+                        >
+                            <span>{{ $item['label'] }}</span>
+                        </a>
+                    @else
+                        <div>
+                            <button
+                                type="button"
+                                data-mobile-submenu-toggle
+                                aria-expanded="{{ $item['active'] ? 'true' : 'false' }}"
+                                aria-controls="mobile-submenu-{{ $item['id'] }}"
+                                @class([
+                                    'flex w-full items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition cursor-pointer',
+                                    'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
+                                    'text-zinc-700 hover:bg-white/70 dark:text-zinc-200 dark:hover:bg-zinc-800/70' => ! $item['active'],
+                                ])
+                            >
+                                <span>{{ $item['label'] }}</span>
+                                <svg
+                                    data-mobile-chevron
+                                    @class(['size-4 transition-transform', 'rotate-180' => $item['active']])
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    aria-hidden="true"
+                                >
+                                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </button>
+
+                            <div
+                                id="mobile-submenu-{{ $item['id'] }}"
+                                @class(['mt-1 ms-3 flex flex-col gap-0.5 border-s border-zinc-300/60 dark:border-zinc-700/60 ps-3', 'hidden' => ! $item['active']])
+                            >
+                                @foreach ($item['children'] as $child)
+                                    <a
+                                        href="{{ $child['href'] }}"
+                                        wire:navigate
+                                        class="rounded-xl px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-white/60 dark:text-zinc-300 dark:hover:bg-zinc-800/60 transition"
+                                    >
+                                        {{ $child['label'] }}
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 @endforeach
             </div>
 

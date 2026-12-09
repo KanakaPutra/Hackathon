@@ -52,25 +52,25 @@
         switch (level) {
             case 'danger':
                 return {
-                    box: 'bg-rose-50 text-rose-900 dark:bg-rose-950/50 dark:text-rose-200',
+                    box: 'bg-rose-500/20 text-rose-950 backdrop-blur-md dark:bg-rose-950/55 dark:text-rose-100',
                     icon: 'text-rose-600 dark:text-rose-400',
                     dot: 'bg-rose-500',
                 };
             case 'warning':
                 return {
-                    box: 'bg-amber-50 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200',
+                    box: 'bg-amber-500/20 text-amber-950 backdrop-blur-md dark:bg-amber-950/55 dark:text-amber-100',
                     icon: 'text-amber-600 dark:text-amber-400',
                     dot: 'bg-amber-500',
                 };
             case 'moderate':
                 return {
-                    box: 'bg-sky-50 text-sky-900 dark:bg-sky-950/50 dark:text-sky-200',
+                    box: 'bg-sky-500/20 text-sky-950 backdrop-blur-md dark:bg-sky-950/55 dark:text-sky-100',
                     icon: 'text-sky-600 dark:text-sky-400',
                     dot: 'bg-sky-500',
                 };
             default:
                 return {
-                    box: 'bg-zinc-100/90 text-zinc-700 dark:bg-zinc-800/80 dark:text-zinc-200',
+                    box: 'bg-white/35 text-zinc-900 backdrop-blur-md dark:bg-zinc-900/40 dark:text-zinc-100',
                     icon: 'text-emerald-600 dark:text-emerald-400',
                     dot: 'bg-emerald-500',
                 };
@@ -134,11 +134,10 @@
             const sign = pct > 0 ? '+' : '';
             const arrow = pct >= 0 ? '↗' : '↘';
             deltaEl.textContent = `${sign}${pct}% ${arrow}`;
-            deltaEl.className = `inline-flex items-center gap-0.5 font-semibold tabular-nums ${
-                pct > 25 && Number(wind.speed_kmh) >= 25
-                    ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-            }`;
+            deltaEl.className = `inline-flex items-center gap-0.5 font-semibold tabular-nums ${pct > 25 && Number(wind.speed_kmh) >= 25
+                ? 'text-amber-600 dark:text-amber-400'
+                : 'text-emerald-600 dark:text-emerald-400'
+                }`;
         }
 
         if (needleEl instanceof SVGElement) {
@@ -422,7 +421,7 @@
     document.addEventListener('livewire:navigated', initWindCards);
     window.addEventListener('online', initWindCards);
 
-        if (document.readyState === 'loading') {
+    if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initWindCards, { once: true });
     } else {
         initWindCards();
