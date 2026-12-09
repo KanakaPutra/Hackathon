@@ -128,12 +128,13 @@ select:focus[data-flux-control] {
 
     .liquid-glass-pill {
         position: relative;
-        background: rgba(255, 255, 255, 0.72);
-        -webkit-backdrop-filter: blur(14px) saturate(170%);
-        backdrop-filter: blur(14px) saturate(170%);
+        background: rgba(255, 255, 255, 0.78);
+        -webkit-backdrop-filter: blur(16px) saturate(175%);
+        backdrop-filter: blur(16px) saturate(175%);
         box-shadow:
-            inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-            0 2px 8px -2px rgba(15, 23, 42, 0.08);
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+            0 0 0 1px rgba(15, 23, 42, 0.06),
+            0 2px 10px -2px rgba(15, 23, 42, 0.08);
     }
 
     .liquid-glass-pill::before {
@@ -143,10 +144,10 @@ select:focus[data-flux-control] {
         border-radius: inherit;
         padding: 1px;
         background: linear-gradient(
-            135deg,
+            180deg,
             rgba(255, 255, 255, 0.95) 0%,
-            rgba(148, 163, 184, 0.28) 50%,
-            rgba(255, 255, 255, 0.82) 100%
+            rgba(255, 255, 255, 0.45) 50%,
+            rgba(148, 163, 184, 0.3) 100%
         );
         -webkit-mask:
             linear-gradient(#fff 0 0) content-box,
@@ -157,18 +158,19 @@ select:focus[data-flux-control] {
     }
 
     .dark .liquid-glass-pill {
-        background: rgba(39, 39, 42, 0.65);
+        background: rgba(39, 39, 42, 0.68);
         box-shadow:
             inset 0 1px 0 0 rgba(255, 255, 255, 0.18),
+            0 0 0 1px rgba(255, 255, 255, 0.08),
             0 4px 12px -4px rgba(0, 0, 0, 0.45);
     }
 
     .dark .liquid-glass-pill::before {
         background: linear-gradient(
-            135deg,
-            rgba(255, 255, 255, 0.3) 0%,
-            rgba(255, 255, 255, 0.07) 50%,
-            rgba(255, 255, 255, 0.2) 100%
+            180deg,
+            rgba(255, 255, 255, 0.28) 0%,
+            rgba(255, 255, 255, 0.1) 50%,
+            rgba(255, 255, 255, 0.16) 100%
         );
     }
 }

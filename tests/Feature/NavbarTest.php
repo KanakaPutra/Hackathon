@@ -10,9 +10,9 @@ class NavbarTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_public_and_auth_pages_render_responsive_navbar(): void
+    public function test_public_pages_render_responsive_navbar_without_login_or_register_buttons(): void
     {
-        foreach ([route('home'), route('login'), route('register')] as $url) {
+        foreach ([route('home'), route('dashboard'), route('disputed-items'), route('action-plan'), route('documents')] as $url) {
             $response = $this->get($url);
 
             $response->assertOk();
@@ -29,20 +29,22 @@ class NavbarTest extends TestCase
             $response->assertSee('data-theme-option="dark"', false);
             $response->assertSee('data-theme-option="system"', false);
             $response->assertSee('<script src="/js/navbar.js?v=', false);
+            $response->assertDontSee('Log in');
+            $response->assertDontSee('Register');
         }
     }
 
-    public function test_authenticated_pages_render_navbar_and_active_tabs(): void
+    public function test_admin_user_sees_settings_register_admin_and_logout_in_navbar(): void
     {
-        $user = User::factory()->create([
+        $admin = User::factory()->admin()->create([
             'name' => 'Cansaas Agency',
             'email' => 'cansaas@example.com',
         ]);
 
-        $this->actingAs($user);
+        $this->actingAs($admin);
 
         foreach ([
-            route('dashboard'),
+            route('home'),
             route('disputed-items'),
             route('action-plan'),
             route('documents'),
@@ -54,14 +56,16 @@ class NavbarTest extends TestCase
             $response->assertSee('aria-label="Main Navigation"', false);
             $response->assertSee('Cansaas Agency');
             $response->assertSee('cansaas@example.com');
+            $response->assertSee('Register Admin');
             $response->assertSee('data-test="logout-button"', false);
         }
     }
 
-    public function test_guests_are_redirected_from_protected_navbar_routes(): void
+    public function test_guests_and_non_admins_cannot_access_admin_settings(): void
     {
-        foreach ([route('disputed-items'), route('action-plan'), route('documents')] as $url) {
-            $this->get($url)->assertRedirect(route('login'));
-        }
+        $this->get(route('profile.edit'))->assertRedirect(route('login'));
+
+        $nonAdmin = User::factory()->create();
+        $this->actingAs($nonAdmin)->get(route('profile.edit'))->assertForbidden();
     }
 }

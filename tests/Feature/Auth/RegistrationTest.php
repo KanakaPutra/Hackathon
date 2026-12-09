@@ -2,40 +2,65 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function setUp(): void
+    public function test_guests_cannot_access_registration_screen_or_submit_registration(): void
     {
-        parent::setUp();
+        $this->get(route('register'))->assertRedirect(route('login'));
 
-        $this->skipUnlessFortifyHas(Features::registration());
+        $this->post(route('register.store'), [
+            'name' => 'Intruder',
+            'email' => 'intruder@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertRedirect(route('login'));
+
+        $this->assertDatabaseMissing('users', ['email' => 'intruder@example.com']);
     }
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_non_admin_users_are_forbidden_from_registering_accounts(): void
     {
-        $response = $this->get(route('register'));
+        $user = User::factory()->create(['is_admin' => false]);
 
-        $response->assertOk();
+        $this->actingAs($user)->get(route('register'))->assertForbidden();
+
+        $this->actingAs($user)->post(route('register.store'), [
+            'name' => 'Intruder',
+            'email' => 'intruder@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ])->assertForbidden();
+
+        $this->assertDatabaseMissing('users', ['email' => 'intruder@example.com']);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_authenticated_admin_can_view_and_submit_admin_registration(): void
     {
-        $response = $this->post(route('register.store'), [
-            'name' => 'John Doe',
-            'email' => 'test@example.com',
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get(route('register'))->assertOk();
+
+        $response = $this->actingAs($admin)->post(route('register.store'), [
+            'name' => 'Second Admin',
+            'email' => 'second-admin@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
-        $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('register'));
 
-        $this->assertAuthenticated();
+        $this->assertAuthenticatedAs($admin);
+
+        $created = User::where('email', 'second-admin@example.com')->first();
+        $this->assertNotNull($created);
+        $this->assertTrue($created->isAdmin());
     }
 }

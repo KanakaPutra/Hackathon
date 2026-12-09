@@ -2,8 +2,8 @@
     $navItems = [
         [
             'label' => __('Dashboard'),
-            'href' => route('dashboard'),
-            'active' => request()->routeIs('dashboard'),
+            'href' => route('home'),
+            'active' => request()->routeIs('home') || request()->routeIs('dashboard'),
         ],
         [
             'label' => __('Disputed Items'),
@@ -27,7 +27,7 @@
     <div class="mx-auto max-w-7xl">
         <nav
             aria-label="{{ __('Main Navigation') }}"
-            class="liquid-glass relative flex items-center justify-between gap-2 sm:gap-3 rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5"
+            class="relative flex items-center justify-between gap-2 sm:gap-3 py-1.5 sm:py-2"
         >
             {{-- Brand --}}
             <a
@@ -42,15 +42,15 @@
             </a>
 
             {{-- Desktop Segmented Pill Nav (hidden on mobile) --}}
-            <div class="liquid-glass-pill hidden lg:flex items-center gap-1 rounded-full p-1">
+            <div class="liquid-glass-pill hidden lg:flex h-10 items-center gap-1 rounded-full p-1">
                 @foreach ($navItems as $item)
                     <a
                         href="{{ $item['href'] }}"
                         wire:navigate
                         @class([
-                            'rounded-full px-4 py-1.5 text-sm font-medium whitespace-nowrap transition',
+                            'inline-flex h-8 items-center justify-center rounded-full px-4.5 text-sm font-medium whitespace-nowrap transition',
                             'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
-                            'text-zinc-600 hover:text-zinc-950 hover:bg-white/70 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
+                            'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
                         ])
                     >
                         {{ $item['label'] }}
@@ -58,11 +58,11 @@
                 @endforeach
             </div>
 
-            {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Settings + Profile --}}
+            {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Admin Controls --}}
             <div class="flex flex-1 lg:flex-initial items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                 {{-- Search Pill --}}
                 <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-48 lg:w-52" data-navbar-popover>
-                    <div class="liquid-glass-pill flex w-full items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 transition">
+                    <div class="liquid-glass-pill flex h-9 sm:h-10 w-full items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-3.5 transition">
                         <svg class="size-3.5 sm:size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
@@ -168,21 +168,20 @@
                     </div>
                 </div>
 
-                {{-- Settings Button (Desktop / Tablet) --}}
-                <a
-                    href="{{ auth()->check() ? route('profile.edit') : route('login') }}"
-                    wire:navigate
-                    aria-label="{{ __('Settings') }}"
-                    class="liquid-glass-pill hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition"
-                >
-                    <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <circle cx="12" cy="12" r="3" />
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </a>
+                {{-- Admin-Only Settings & Profile Menu (No Login/Register buttons for public visitors) --}}
+                @if (auth()->check() && auth()->user()->isAdmin())
+                    <a
+                        href="{{ route('profile.edit') }}"
+                        wire:navigate
+                        aria-label="{{ __('Settings') }}"
+                        class="liquid-glass-pill hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition"
+                    >
+                        <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </a>
 
-                {{-- Profile Pill / Auth Actions --}}
-                @auth
                     <div class="relative shrink-0" data-navbar-popover>
                         <button
                             type="button"
@@ -218,13 +217,20 @@
                                 <div class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">{{ auth()->user()->email }}</div>
                             </div>
 
-                            <div class="py-1">
+                            <div class="py-1 flex flex-col gap-0.5">
                                 <a
                                     href="{{ route('profile.edit') }}"
                                     wire:navigate
                                     class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
                                 >
                                     {{ __('Settings') }}
+                                </a>
+                                <a
+                                    href="{{ route('register') }}"
+                                    wire:navigate
+                                    class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
+                                >
+                                    {{ __('Register Admin') }}
                                 </a>
                             </div>
 
@@ -249,19 +255,7 @@
                             </form>
                         </div>
                     </div>
-                @else
-                    <div class="hidden sm:flex items-center gap-1.5 shrink-0">
-                        @if (Route::has('login'))
-                            <a
-                                href="{{ route('login') }}"
-                                wire:navigate
-                                class="rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition whitespace-nowrap shadow-xs"
-                            >
-                                {{ __('Log in') }}
-                            </a>
-                        @endif
-                    </div>
-                @endauth
+                @endif
             </div>
         </nav>
 
@@ -296,8 +290,8 @@
                 </div>
             </div>
 
-            <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 sm:hidden">
-                @auth
+            @if (auth()->check() && auth()->user()->isAdmin())
+                <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 sm:hidden">
                     <div class="flex items-center justify-between gap-2">
                         <a
                             href="{{ route('profile.edit') }}"
@@ -305,6 +299,13 @@
                             class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                         >
                             {{ __('Settings') }}
+                        </a>
+                        <a
+                            href="{{ route('register') }}"
+                            wire:navigate
+                            class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                        >
+                            {{ __('Register Admin') }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="flex-1">
                             @csrf
@@ -316,29 +317,8 @@
                             </button>
                         </form>
                     </div>
-                @else
-                    <div class="grid grid-cols-2 gap-2">
-                        @if (Route::has('login'))
-                            <a
-                                href="{{ route('login') }}"
-                                wire:navigate
-                                class="inline-flex items-center justify-center rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 text-xs font-semibold"
-                            >
-                                {{ __('Log in') }}
-                            </a>
-                        @endif
-                        @if (Route::has('register'))
-                            <a
-                                href="{{ route('register') }}"
-                                wire:navigate
-                                class="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
-                            >
-                                {{ __('Register') }}
-                            </a>
-                        @endif
-                    </div>
-                @endauth
-            </div>
+                </div>
+            @endif
         </div>
     </div>
 </header>

@@ -53,9 +53,9 @@ return [
 
     'shortcuts' => [
         [
-            'name' => 'Home',
-            'short_name' => 'Home',
-            'description' => 'Open application home page',
+            'name' => 'Dashboard',
+            'short_name' => 'Dashboard',
+            'description' => 'Open disaster mitigation dashboard',
             'url' => '/',
             'icons' => [
                 [
@@ -66,10 +66,10 @@ return [
             ],
         ],
         [
-            'name' => 'Dashboard',
-            'short_name' => 'Dashboard',
-            'description' => 'Open your dashboard',
-            'url' => '/dashboard',
+            'name' => 'Disputed Items',
+            'short_name' => 'Disputed',
+            'description' => 'View disputed items',
+            'url' => '/disputed-items',
             'icons' => [
                 [
                     'src' => '/images/icons/icon-192x192.png',

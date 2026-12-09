@@ -13,7 +13,7 @@ class ProfileUpdateTest extends TestCase
 
     public function test_profile_page_is_displayed(): void
     {
-        $this->actingAs($user = User::factory()->create());
+        $this->actingAs($user = User::factory()->admin()->create());
 
         $this->get(route('profile.edit'))->assertOk();
     }
@@ -40,7 +40,7 @@ class ProfileUpdateTest extends TestCase
 
     public function test_email_is_stored_in_lowercase_so_the_user_can_still_log_in(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->admin()->create();
 
         $this->actingAs($user);
 

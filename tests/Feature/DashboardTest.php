@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,18 +9,20 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_are_redirected_to_the_login_page(): void
+    public function test_home_page_displays_dashboard_and_wind_status_without_login(): void
     {
-        $response = $this->get(route('dashboard'));
-        $response->assertRedirect(route('login'));
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('data-wind-card', false);
+        $response->assertSee('Wind Status');
     }
 
-    public function test_authenticated_users_can_visit_the_dashboard(): void
+    public function test_dashboard_route_is_accessible_without_login(): void
     {
-        $user = User::factory()->create();
-        $this->actingAs($user);
-
         $response = $this->get(route('dashboard'));
+
         $response->assertOk();
+        $response->assertSee('Wind Status');
     }
 }
