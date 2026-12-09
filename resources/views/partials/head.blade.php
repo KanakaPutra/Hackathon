@@ -13,4 +13,5 @@
 @fonts
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
+<script src="/js/navbar.js" defer></script>
 @fluxAppearance

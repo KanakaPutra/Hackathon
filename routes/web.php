@@ -11,6 +11,9 @@ Route::get('offline', [PwaController::class, 'offline'])->name('pwa.offline');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::view('disputed-items', 'disputed-items')->name('disputed-items');
+    Route::view('action-plan', 'action-plan')->name('action-plan');
+    Route::view('documents', 'documents')->name('documents');
 });
 
 require __DIR__.'/settings.php';

@@ -98,6 +98,7 @@ return [
             '/offline',
             '/manifest.webmanifest',
             '/js/pwa.js',
+            '/js/navbar.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',
