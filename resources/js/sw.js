@@ -183,10 +183,25 @@ async function getOfflineFallbackResponse() {
 }
 
 /**
+ * Match a request across runtime assets cache first, then precache.
+ * Checking runtime assets first ensures background revalidations are never shadowed by precache.
+ */
+async function matchAssetCaches(request) {
+    const assetsCache = await caches.open(CACHE_NAMES.assets);
+    const runtimeMatch = await assetsCache.match(request);
+    if (runtimeMatch) {
+        return runtimeMatch;
+    }
+
+    const precache = await caches.open(CACHE_NAMES.precache);
+    return precache.match(request);
+}
+
+/**
  * Cache-First strategy for immutable Vite hashed assets (/build/assets/*).
  */
 async function cacheFirst(request, cacheName, maxEntries) {
-    const cached = await caches.match(request);
+    const cached = await matchAssetCaches(request);
     if (cached) {
         return cached;
     }
@@ -202,7 +217,7 @@ async function cacheFirst(request, cacheName, maxEntries) {
  * Stale-While-Revalidate strategy for runtime static assets, icons, Flux & Livewire scripts.
  */
 async function staleWhileRevalidate(event, request, cacheName, maxEntries) {
-    const cached = await caches.match(request);
+    const cached = await matchAssetCaches(request);
 
     const networkPromise = fetch(request)
         .then(async (response) => {

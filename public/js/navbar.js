@@ -219,6 +219,10 @@
         }
     });
 
+    document.addEventListener('alpine:init', () => {
+        setTimeout(syncThemeUi, 0);
+    });
+
     document.addEventListener('livewire:navigated', () => {
         closeAllPopovers();
         syncThemeUi();

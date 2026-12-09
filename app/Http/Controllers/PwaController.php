@@ -253,11 +253,20 @@ JS;
             ? md5_file($manifestPath)
             : 'dev';
 
+        $assetHashes = [];
+        foreach ($precacheUrls as $url) {
+            $publicFile = public_path(ltrim($url, '/'));
+            if (is_file($publicFile)) {
+                $assetHashes[] = $url.':'.md5_file($publicFile);
+            }
+        }
+
         $fingerprint = md5(implode('|', [
             $baseVersion,
             md5($swTemplate),
             (string) $manifestHash,
             (string) json_encode($precacheUrls),
+            implode(',', $assetHashes),
         ]));
 
         return "{$baseVersion}-".substr($fingerprint, 0, 10);

@@ -65,12 +65,12 @@ class PwaTest extends TestCase
         $home = $this->get(route('home'));
         $home->assertOk();
         $home->assertSee('<link rel="manifest" href="/manifest.webmanifest" />', false);
-        $home->assertSee('<script src="/js/pwa.js" defer></script>', false);
+        $home->assertSee('<script src="/js/pwa.js?v=', false);
 
         $login = $this->get(route('login'));
         $login->assertOk();
         $login->assertSee('<link rel="manifest" href="/manifest.webmanifest" />', false);
-        $login->assertSee('<script src="/js/pwa.js" defer></script>', false);
+        $login->assertSee('<script src="/js/pwa.js?v=', false);
     }
 
     public function test_pwa_can_be_disabled_via_config(): void

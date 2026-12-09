@@ -5,5 +5,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="{{ config('pwa.short_name', config('app.name', 'Laravel')) }}" />
-    <script src="/js/pwa.js" defer></script>
+    @php($pwaScriptVersion = is_file(public_path('js/pwa.js')) ? filemtime(public_path('js/pwa.js')) : 1)
+    <script src="/js/pwa.js?v={{ $pwaScriptVersion }}" defer></script>
 @endif
