@@ -3,10 +3,10 @@
     <head>
         @include('partials.head', ['title' => __('Welcome')])
     </head>
-    <body class="bg-slate-100/80 dark:bg-[#0a0a0a] text-[#1b1b18] flex min-h-screen flex-col">
+    <body class="bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50/70 dark:from-[#0a0a0a] dark:via-zinc-950 dark:to-emerald-950/20 text-[#1b1b18] flex min-h-screen flex-col">
         <x-navbar />
 
-        <div class="flex flex-1 items-center justify-center w-full p-6 lg:p-8 transition-opacity opacity-100 duration-750 starting:opacity-0">
+        <div class="flex flex-1 items-center justify-center w-full px-3 py-5 sm:p-6 lg:p-8 transition-opacity opacity-100 duration-750 starting:opacity-0">
             <main class="flex max-w-[335px] w-full flex-col-reverse lg:max-w-4xl lg:flex-row">
                 <div class="text-[13px] leading-[20px] flex-1 p-6 pb-12 lg:p-20 bg-white dark:bg-[#161615] dark:text-[#EDEDEC] shadow-[inset_0px_0px_0px_1px_rgba(26,26,0,0.16)] dark:shadow-[inset_0px_0px_0px_1px_#fffaed2d] rounded-es-lg rounded-ee-lg lg:rounded-ss-lg lg:rounded-ee-none">
                     <h1 class="mb-1 font-medium">Let's get started</h1>

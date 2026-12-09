@@ -3,10 +3,10 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-slate-100/80 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100">
+    <body class="min-h-screen bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50/70 text-zinc-900 antialiased dark:from-zinc-950 dark:via-zinc-950 dark:to-emerald-950/20 dark:text-zinc-100">
         <x-navbar />
 
-        <div class="mx-auto w-full max-w-7xl px-3 py-6 sm:px-6">
+        <div class="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
             {{ $slot }}
         </div>
 

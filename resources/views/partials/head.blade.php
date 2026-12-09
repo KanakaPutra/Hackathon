@@ -15,4 +15,6 @@
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @php($navbarScriptVersion = is_file(public_path('js/navbar.js')) ? filemtime(public_path('js/navbar.js')) : 1)
 <script src="/js/navbar.js?v={{ $navbarScriptVersion }}" defer></script>
+@php($windScriptVersion = is_file(public_path('js/wind-status.js')) ? filemtime(public_path('js/wind-status.js')) : 1)
+<script src="/js/wind-status.js?v={{ $windScriptVersion }}" defer></script>
 @fluxAppearance

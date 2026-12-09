@@ -99,6 +99,7 @@ return [
             '/manifest.webmanifest',
             '/js/pwa.js',
             '/js/navbar.js',
+            '/js/wind-status.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',

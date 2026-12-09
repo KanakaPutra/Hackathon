@@ -23,26 +23,26 @@
     ];
 @endphp
 
-<header class="sticky top-0 z-40 w-full px-3 pt-3 sm:px-6">
+<header class="sticky top-0 z-40 w-full px-3 pt-2.5 sm:px-6 sm:pt-3">
     <div class="mx-auto max-w-7xl">
         <nav
             aria-label="{{ __('Main Navigation') }}"
-            class="relative flex items-center justify-between gap-2 sm:gap-3 rounded-2xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur-md px-3 py-2 sm:px-5 sm:py-2.5 shadow-sm ring-1 ring-zinc-950/5 dark:ring-white/10"
+            class="liquid-glass relative flex items-center justify-between gap-2 sm:gap-3 rounded-2xl px-3 py-2 sm:px-5 sm:py-2.5"
         >
             {{-- Brand --}}
             <a
                 href="{{ route('home') }}"
                 wire:navigate
-                class="flex shrink-0 items-center gap-2 text-base sm:text-lg font-semibold tracking-tight whitespace-nowrap text-zinc-950 dark:text-white"
+                class="flex shrink-0 items-center gap-1.5 sm:gap-2 text-sm sm:text-lg font-semibold tracking-tight whitespace-nowrap text-zinc-950 dark:text-white"
             >
-                <span class="flex size-7 items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
+                <span class="flex size-7 items-center justify-center rounded-lg bg-emerald-600/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
                     <x-app-logo-icon class="size-4 fill-current" />
                 </span>
-                <span>{{ config('app.name', 'Laravel') }}</span>
+                <span class="max-w-[96px] sm:max-w-none truncate">{{ config('app.name', 'Laravel') }}</span>
             </a>
 
             {{-- Desktop Segmented Pill Nav (hidden on mobile) --}}
-            <div class="hidden lg:flex items-center gap-1 rounded-full bg-zinc-100/90 dark:bg-zinc-800/90 p-1 ring-1 ring-zinc-950/5 dark:ring-white/10">
+            <div class="liquid-glass-pill hidden lg:flex items-center gap-1 rounded-full p-1">
                 @foreach ($navItems as $item)
                     <a
                         href="{{ $item['href'] }}"
@@ -58,12 +58,12 @@
                 @endforeach
             </div>
 
-            {{-- Right Cluster: Search + Mobile Hamburger + Notifications + Settings + Profile --}}
-            <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Settings + Profile --}}
+            <div class="flex flex-1 lg:flex-initial items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                 {{-- Search Pill --}}
-                <div class="relative min-w-0" data-navbar-popover>
-                    <div class="flex items-center gap-1.5 sm:gap-2 rounded-full bg-white dark:bg-zinc-800/90 px-3 py-1.5 sm:py-2 ring-1 ring-zinc-950/10 dark:ring-white/10 shadow-2xs w-32 sm:w-48 lg:w-52 focus-within:ring-zinc-400 dark:focus-within:ring-zinc-500 transition">
-                        <svg class="size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-48 lg:w-52" data-navbar-popover>
+                    <div class="liquid-glass-pill flex w-full items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 py-1.5 sm:py-2 transition">
+                        <svg class="size-3.5 sm:size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
                         </svg>
@@ -83,7 +83,7 @@
                             aria-label="{{ __('Filter') }}"
                             class="shrink-0 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
                         >
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <svg class="size-3.5 sm:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </button>
@@ -92,7 +92,7 @@
                     {{-- Filter Popover --}}
                     <div
                         data-navbar-filter-menu
-                        class="hidden absolute right-0 mt-2 w-44 rounded-xl bg-white dark:bg-zinc-900 p-1.5 shadow-lg ring-1 ring-zinc-950/10 dark:ring-white/10 z-50"
+                        class="hidden absolute right-0 mt-2 w-44 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
                     >
                         <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                             {{ __('Filter scope') }}
@@ -101,7 +101,7 @@
                             <button
                                 type="button"
                                 data-navbar-filter-option="{{ $filterOption }}"
-                                class="flex w-full items-center rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
+                                class="flex w-full items-center rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition cursor-pointer"
                             >
                                 {{ __($filterOption) }}
                             </button>
@@ -116,7 +116,7 @@
                     aria-expanded="false"
                     aria-controls="mobile-navbar-menu"
                     aria-label="{{ __('Toggle navigation menu') }}"
-                    class="lg:hidden inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-950/10 dark:ring-white/10 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-700 transition cursor-pointer"
+                    class="liquid-glass-pill lg:hidden inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition cursor-pointer"
                 >
                     <svg data-icon-open class="size-4 sm:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
@@ -132,7 +132,7 @@
                     data-theme-toggle
                     aria-label="{{ __('Toggle color theme') }}"
                     aria-pressed="false"
-                    class="hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-950/10 dark:ring-white/10 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-700 transition cursor-pointer"
+                    class="liquid-glass-pill hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition cursor-pointer"
                 >
                     <svg data-theme-icon="sun" class="hidden size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <circle cx="12" cy="12" r="4" />
@@ -149,7 +149,7 @@
                         type="button"
                         data-navbar-notif-toggle
                         aria-label="{{ __('Notifications') }}"
-                        class="relative inline-flex size-9 sm:size-10 items-center justify-center rounded-full bg-white dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-950/10 dark:ring-white/10 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-700 transition cursor-pointer"
+                        class="liquid-glass-pill relative inline-flex size-9 sm:size-10 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition cursor-pointer"
                     >
                         <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6Z" stroke-linecap="round" stroke-linejoin="round" />
@@ -159,7 +159,7 @@
 
                     <div
                         data-navbar-notif-menu
-                        class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-white dark:bg-zinc-900 p-3 shadow-lg ring-1 ring-zinc-950/10 dark:ring-white/10 z-50"
+                        class="hidden absolute right-0 mt-2 w-64 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-3 shadow-lg z-50"
                     >
                         <div class="text-xs font-semibold text-zinc-900 dark:text-white">{{ __('Notifications') }}</div>
                         <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -173,7 +173,7 @@
                     href="{{ auth()->check() ? route('profile.edit') : route('login') }}"
                     wire:navigate
                     aria-label="{{ __('Settings') }}"
-                    class="hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full bg-white dark:bg-zinc-800/90 text-zinc-700 dark:text-zinc-200 ring-1 ring-zinc-950/10 dark:ring-white/10 shadow-2xs hover:bg-zinc-100 dark:hover:bg-zinc-700 transition"
+                    class="liquid-glass-pill hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition"
                 >
                     <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <circle cx="12" cy="12" r="3" />
@@ -189,9 +189,9 @@
                             data-navbar-user-toggle
                             aria-expanded="false"
                             data-test="sidebar-menu-button"
-                            class="flex items-center gap-2.5 rounded-full py-1 ps-1 pe-1.5 sm:pe-2.5 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/80 transition cursor-pointer"
+                            class="flex items-center gap-2.5 rounded-full py-0.5 ps-0.5 pe-0.5 md:pe-2.5 hover:bg-white/60 dark:hover:bg-zinc-800/70 transition cursor-pointer"
                         >
-                            <span class="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-300 text-xs font-semibold ring-1 ring-emerald-700/40">
+                            <span class="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-300 text-xs font-semibold ring-1 ring-emerald-700/40 shadow-xs">
                                 {{ auth()->user()->initials() }}
                             </span>
 
@@ -211,7 +211,7 @@
 
                         <div
                             data-navbar-user-menu
-                            class="hidden absolute right-0 mt-2 w-56 rounded-xl bg-white dark:bg-zinc-900 p-1.5 shadow-lg ring-1 ring-zinc-950/10 dark:ring-white/10 z-50"
+                            class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
                         >
                             <div class="px-2.5 py-2 border-b border-zinc-100 dark:border-zinc-800">
                                 <div class="text-xs font-semibold text-zinc-900 dark:text-white truncate">{{ auth()->user()->name }}</div>
@@ -222,7 +222,7 @@
                                 <a
                                     href="{{ route('profile.edit') }}"
                                     wire:navigate
-                                    class="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
+                                    class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
                                 >
                                     {{ __('Settings') }}
                                 </a>
@@ -242,7 +242,7 @@
                                 <button
                                     type="submit"
                                     data-test="logout-button"
-                                    class="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer"
+                                    class="flex w-full items-center gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40 transition cursor-pointer"
                                 >
                                     {{ __('Log out') }}
                                 </button>
@@ -255,7 +255,7 @@
                             <a
                                 href="{{ route('login') }}"
                                 wire:navigate
-                                class="rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition whitespace-nowrap"
+                                class="rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-3.5 py-1.5 text-xs font-semibold hover:opacity-90 transition whitespace-nowrap shadow-xs"
                             >
                                 {{ __('Log in') }}
                             </a>
@@ -265,11 +265,11 @@
             </div>
         </nav>
 
-        {{-- Mobile Hamburger Menu Drawer (contains Dashboard, Disputed Items, Action Plan, Documents) --}}
+        {{-- Mobile Hamburger Menu Drawer --}}
         <div
             id="mobile-navbar-menu"
             data-navbar-popover
-            class="hidden lg:hidden mt-2 rounded-2xl bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md p-3 shadow-lg ring-1 ring-zinc-950/10 dark:ring-white/10"
+            class="liquid-glass hidden lg:hidden mt-2 rounded-2xl p-3.5"
         >
             <div class="flex flex-col gap-1">
                 @foreach ($navItems as $item)
@@ -277,9 +277,9 @@
                         href="{{ $item['href'] }}"
                         wire:navigate
                         @class([
-                            'flex items-center justify-between rounded-full px-4 py-2 text-sm font-medium transition',
+                            'flex items-center justify-between rounded-full px-4 py-2.5 text-sm font-medium transition',
                             'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
-                            'text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800' => ! $item['active'],
+                            'text-zinc-700 hover:bg-white/70 dark:text-zinc-200 dark:hover:bg-zinc-800/70' => ! $item['active'],
                         ])
                     >
                         <span>{{ $item['label'] }}</span>
@@ -287,52 +287,56 @@
                 @endforeach
             </div>
 
-            <div class="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between gap-2 sm:hidden">
+            <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 flex items-center justify-between gap-2 sm:hidden">
                 <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ __('Theme') }}</span>
-                <div class="inline-grid grid-cols-3 gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5">
+                <div class="liquid-glass-pill inline-grid grid-cols-3 gap-1 rounded-full p-0.5">
                     <button type="button" data-theme-option="light" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Light') }}</button>
                     <button type="button" data-theme-option="dark" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Dark') }}</button>
                     <button type="button" data-theme-option="system" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('System') }}</button>
                 </div>
             </div>
 
-            <div class="mt-3 pt-3 border-t border-zinc-200/80 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 sm:hidden">
+            <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 sm:hidden">
                 @auth
-                    <a
-                        href="{{ route('profile.edit') }}"
-                        wire:navigate
-                        class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
-                    >
-                        {{ __('Settings') }}
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button
-                            type="submit"
-                            class="inline-flex items-center rounded-full bg-red-50 dark:bg-red-950/50 px-3 py-1.5 text-xs font-medium text-red-600 dark:text-red-400 cursor-pointer"
+                    <div class="flex items-center justify-between gap-2">
+                        <a
+                            href="{{ route('profile.edit') }}"
+                            wire:navigate
+                            class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                         >
-                            {{ __('Log out') }}
-                        </button>
-                    </form>
+                            {{ __('Settings') }}
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}" class="flex-1">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="inline-flex w-full items-center justify-center rounded-full bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400 cursor-pointer"
+                            >
+                                {{ __('Log out') }}
+                            </button>
+                        </form>
+                    </div>
                 @else
-                    @if (Route::has('login'))
-                        <a
-                            href="{{ route('login') }}"
-                            wire:navigate
-                            class="inline-flex items-center rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-1.5 text-xs font-semibold"
-                        >
-                            {{ __('Log in') }}
-                        </a>
-                    @endif
-                    @if (Route::has('register'))
-                        <a
-                            href="{{ route('register') }}"
-                            wire:navigate
-                            class="inline-flex items-center rounded-full bg-zinc-100 dark:bg-zinc-800 px-4 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-200"
-                        >
-                            {{ __('Register') }}
-                        </a>
-                    @endif
+                    <div class="grid grid-cols-2 gap-2">
+                        @if (Route::has('login'))
+                            <a
+                                href="{{ route('login') }}"
+                                wire:navigate
+                                class="inline-flex items-center justify-center rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 px-4 py-2 text-xs font-semibold"
+                            >
+                                {{ __('Log in') }}
+                            </a>
+                        @endif
+                        @if (Route::has('register'))
+                            <a
+                                href="{{ route('register') }}"
+                                wire:navigate
+                                class="liquid-glass-pill inline-flex items-center justify-center rounded-full px-4 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
+                            >
+                                {{ __('Register') }}
+                            </a>
+                        @endif
+                    </div>
                 @endauth
             </div>
         </div>
