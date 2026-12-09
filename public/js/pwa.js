@@ -1,0 +1,289 @@
+(() => {
+    if (window.__pwaInitialized) {
+        return;
+    }
+    window.__pwaInitialized = true;
+
+    const DISMISS_INSTALL_KEY = 'pwa_install_dismissed_at';
+    const DISMISS_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
+
+    let swRegistration = null;
+    let deferredInstallPrompt = null;
+    let refreshing = false;
+
+    function isDismissedRecently() {
+        try {
+            const raw = localStorage.getItem(DISMISS_INSTALL_KEY);
+            if (!raw) {
+                return false;
+            }
+            const dismissedAt = Number(raw);
+            return Number.isFinite(dismissedAt) && Date.now() - dismissedAt < DISMISS_COOLDOWN_MS;
+        } catch {
+            return false;
+        }
+    }
+
+    function markInstallDismissed() {
+        try {
+            localStorage.setItem(DISMISS_INSTALL_KEY, String(Date.now()));
+        } catch {
+            // Ignore storage restrictions
+        }
+    }
+
+    function sendSwMessage(payload, expectReply = false) {
+        return new Promise((resolve) => {
+            const target = navigator.serviceWorker?.controller || swRegistration?.active;
+            if (!target) {
+                resolve(null);
+                return;
+            }
+
+            if (!expectReply) {
+                target.postMessage(payload);
+                resolve({ ok: true });
+                return;
+            }
+
+            const channel = new MessageChannel();
+            const timer = setTimeout(() => resolve(null), 2500);
+            channel.port1.onmessage = (event) => {
+                clearTimeout(timer);
+                resolve(event.data);
+            };
+            target.postMessage(payload, [channel.port2]);
+        });
+    }
+
+    function ensureUiHost() {
+        let host = document.getElementById('pwa-ui-host');
+        if (host) {
+            return host;
+        }
+
+        host = document.createElement('div');
+        host.id = 'pwa-ui-host';
+        host.setAttribute('data-pwa-ui', 'true');
+        host.style.cssText =
+            'position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
+        document.body.appendChild(host);
+        return host;
+    }
+
+    function createPill(id, html, accentBg = '#18181b', accentBorder = '#3f3f46') {
+        const host = ensureUiHost();
+        let el = document.getElementById(id);
+        if (!el) {
+            el = document.createElement('div');
+            el.id = id;
+            host.appendChild(el);
+        }
+        el.style.cssText = `pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:${accentBg};color:#fafafa;border:1px solid ${accentBorder};box-shadow:0 10px 25px rgba(0,0,0,0.35);font-size:13px;line-height:1.35;max-width:340px;`;
+        el.innerHTML = html;
+        return el;
+    }
+
+    function removePill(id) {
+        document.getElementById(id)?.remove();
+    }
+
+    function updateOfflineBanner() {
+        if (!document.body) {
+            return;
+        }
+
+        if (navigator.onLine) {
+            removePill('pwa-offline-pill');
+            return;
+        }
+
+        createPill(
+            'pwa-offline-pill',
+            '<span style="width:8px;height:8px;border-radius:9999px;background:#f59e0b;flex-shrink:0;"></span><span><strong>Mode Offline</strong> — menampilkan halaman &amp; aset dari cache.</span>',
+            '#1c1917',
+            '#78350f'
+        );
+    }
+
+    function showUpdateBanner(worker) {
+        if (!document.body) {
+            return;
+        }
+
+        const pill = createPill(
+            'pwa-update-pill',
+            '<span style="flex:1;">Pembaruan aplikasi tersedia.</span><button type="button" id="pwa-update-btn" style="padding:5px 10px;border-radius:8px;border:0;background:#fafafa;color:#09090b;font-weight:600;font-size:12px;cursor:pointer;">Muat Ulang</button><button type="button" id="pwa-update-dismiss" aria-label="Tutup" style="padding:2px 6px;border-radius:6px;border:0;background:transparent;color:#a1a1aa;font-size:14px;cursor:pointer;">&times;</button>',
+            '#09090b',
+            '#27272a'
+        );
+
+        pill.querySelector('#pwa-update-btn')?.addEventListener('click', () => {
+            worker.postMessage({ type: 'SKIP_WAITING' });
+        });
+
+        pill.querySelector('#pwa-update-dismiss')?.addEventListener('click', () => {
+            removePill('pwa-update-pill');
+        });
+    }
+
+    function showInstallBanner() {
+        if (!document.body || !deferredInstallPrompt || isDismissedRecently()) {
+            return;
+        }
+
+        const pill = createPill(
+            'pwa-install-pill',
+            '<span style="flex:1;">Install sebagai aplikasi untuk akses cepat &amp; offline.</span><button type="button" id="pwa-install-btn" style="padding:5px 10px;border-radius:8px;border:0;background:#ff2d20;color:#ffffff;font-weight:600;font-size:12px;cursor:pointer;">Install</button><button type="button" id="pwa-install-dismiss" aria-label="Tutup" style="padding:2px 6px;border-radius:6px;border:0;background:transparent;color:#a1a1aa;font-size:14px;cursor:pointer;">&times;</button>',
+            '#09090b',
+            '#27272a'
+        );
+
+        pill.querySelector('#pwa-install-btn')?.addEventListener('click', () => {
+            window.PWA.install();
+        });
+
+        pill.querySelector('#pwa-install-dismiss')?.addEventListener('click', () => {
+            markInstallDismissed();
+            removePill('pwa-install-pill');
+        });
+    }
+
+    async function registerServiceWorker() {
+        if (!('serviceWorker' in navigator)) {
+            return null;
+        }
+
+        try {
+            const registration = await navigator.serviceWorker.register('/sw.js', {
+                scope: '/',
+                updateViaCache: 'none',
+            });
+
+            swRegistration = registration;
+
+            if (registration.waiting && navigator.serviceWorker.controller) {
+                showUpdateBanner(registration.waiting);
+            }
+
+            registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                if (!newWorker) {
+                    return;
+                }
+
+                newWorker.addEventListener('statechange', () => {
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                        showUpdateBanner(newWorker);
+                    }
+                });
+            });
+
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (refreshing) {
+                    return;
+                }
+                refreshing = true;
+                window.location.reload();
+            });
+
+            return registration;
+        } catch (error) {
+            console.warn('[PWA] Service Worker registration failed:', error);
+            return null;
+        }
+    }
+
+    window.addEventListener('beforeinstallprompt', (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        window.dispatchEvent(new CustomEvent('pwa:installable'));
+        showInstallBanner();
+    });
+
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        removePill('pwa-install-pill');
+        window.dispatchEvent(new CustomEvent('pwa:installed'));
+    });
+
+    window.addEventListener('online', () => {
+        updateOfflineBanner();
+        window.dispatchEvent(new CustomEvent('pwa:online'));
+    });
+
+    window.addEventListener('offline', () => {
+        updateOfflineBanner();
+        window.dispatchEvent(new CustomEvent('pwa:offline'));
+    });
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) {
+            return;
+        }
+        try {
+            const actionUrl = new URL(form.action || window.location.href, window.location.origin);
+            if (actionUrl.pathname === '/logout') {
+                sendSwMessage({ type: 'CLEAR_USER_CACHE' });
+            }
+        } catch {
+            // Ignore malformed form actions
+        }
+    });
+
+    document.addEventListener('livewire:navigated', () => {
+        updateOfflineBanner();
+        if (deferredInstallPrompt && !isDismissedRecently()) {
+            showInstallBanner();
+        }
+    });
+
+    window.PWA = {
+        canInstall() {
+            return deferredInstallPrompt !== null;
+        },
+        async install() {
+            if (!deferredInstallPrompt) {
+                return { outcome: 'unavailable' };
+            }
+            const promptEvent = deferredInstallPrompt;
+            deferredInstallPrompt = null;
+            removePill('pwa-install-pill');
+            await promptEvent.prompt();
+            return promptEvent.userChoice;
+        },
+        async getCacheStats() {
+            return sendSwMessage({ type: 'GET_CACHE_STATS' }, true);
+        },
+        async clearCache() {
+            return sendSwMessage({ type: 'CLEAR_CACHE' }, true);
+        },
+        async clearUserCache() {
+            return sendSwMessage({ type: 'CLEAR_USER_CACHE' }, true);
+        },
+        async cacheUrls(urls) {
+            if (!Array.isArray(urls) || urls.length === 0) {
+                return { ok: false };
+            }
+            return sendSwMessage({ type: 'CACHE_URLS', urls }, true);
+        },
+        async checkForUpdates() {
+            if (!swRegistration) {
+                return null;
+            }
+            return swRegistration.update();
+        },
+    };
+
+    const boot = () => {
+        updateOfflineBanner();
+        registerServiceWorker();
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot, { once: true });
+    } else {
+        boot();
+    }
+})();
