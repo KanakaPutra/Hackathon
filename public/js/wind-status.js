@@ -179,9 +179,11 @@
     }
 
     function renderAllCards(payload, offline = false) {
+        window.__latestWindPayload = payload;
         document.querySelectorAll('[data-wind-card]').forEach((card) => {
             renderWindCard(card, payload, offline);
         });
+        window.dispatchEvent(new CustomEvent('wind:updated', { detail: { payload, offline } }));
     }
 
     async function fetchWindData({ lat = null, lon = null, label = null } = {}) {
@@ -420,9 +422,23 @@
     document.addEventListener('livewire:navigated', initWindCards);
     window.addEventListener('online', initWindCards);
 
-    if (document.readyState === 'loading') {
+        if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initWindCards, { once: true });
     } else {
         initWindCards();
     }
+
+    window.WindStatus = {
+        useGps() {
+            setManualLocation(null);
+            requestGpsAndFetch(true);
+        },
+        refresh() {
+            const manual = getManualLocation();
+            if (manual) {
+                return fetchWindData(manual);
+            }
+            return requestGpsAndFetch(false);
+        },
+    };
 })();

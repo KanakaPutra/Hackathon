@@ -17,4 +17,6 @@
 <script src="/js/navbar.js?v={{ $navbarScriptVersion }}" defer></script>
 @php($windScriptVersion = is_file(public_path('js/wind-status.js')) ? filemtime(public_path('js/wind-status.js')) : 1)
 <script src="/js/wind-status.js?v={{ $windScriptVersion }}" defer></script>
+@php($mapScriptVersion = is_file(public_path('js/disaster-map.js')) ? filemtime(public_path('js/disaster-map.js')) : 1)
+<script src="/js/disaster-map.js?v={{ $mapScriptVersion }}" defer></script>
 @fluxAppearance

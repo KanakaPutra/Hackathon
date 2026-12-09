@@ -1,3 +1,7 @@
+@props([
+    'floating' => false,
+])
+
 @php
     $navItems = [
         [
@@ -23,7 +27,11 @@
     ];
 @endphp
 
-<header class="sticky top-0 z-40 w-full px-3 pt-2.5 sm:px-6 sm:pt-3">
+<header @class([
+    'top-0 z-40 w-full px-3 pt-2.5 sm:px-6 sm:pt-3',
+    'fixed inset-x-0' => $floating,
+    'sticky' => ! $floating,
+])>
     <div class="mx-auto max-w-7xl">
         <nav
             aria-label="{{ __('Main Navigation') }}"

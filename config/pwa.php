@@ -100,6 +100,7 @@ return [
             '/js/pwa.js',
             '/js/navbar.js',
             '/js/wind-status.js',
+            '/js/disaster-map.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',
