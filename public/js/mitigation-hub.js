@@ -68,6 +68,126 @@
         }
     }
 
+    function setDropdownOpenState(wrapper, isOpen) {
+        const card = wrapper.closest('[data-proximity-card]');
+        const toggleBtn = wrapper.querySelector('[data-proximity-dropdown-toggle]');
+        const menu = wrapper.querySelector('[data-proximity-dropdown-menu]');
+        const chevron = wrapper.querySelector('[data-proximity-dropdown-chevron]');
+
+        if (menu) {
+            menu.classList.toggle('hidden', !isOpen);
+        }
+        if (toggleBtn) {
+            toggleBtn.setAttribute('aria-expanded', String(isOpen));
+        }
+        if (chevron) {
+            chevron.classList.toggle('rotate-180', isOpen);
+        }
+        if (card) {
+            card.classList.toggle('z-30', isOpen);
+        }
+    }
+
+    function closeProximityDropdowns(exceptMenu = null) {
+        document.querySelectorAll('[data-proximity-dropdown-wrapper]').forEach((wrapper) => {
+            const menu = wrapper.querySelector('[data-proximity-dropdown-menu]');
+            if (exceptMenu && menu === exceptMenu) {
+                return;
+            }
+            setDropdownOpenState(wrapper, false);
+        });
+    }
+
+    function createCheckIcon(isSelected) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', `size-4 shrink-0 text-emerald-400 ${isSelected ? '' : 'opacity-0'}`);
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M5 13l4 4L19 7');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+        svg.appendChild(path);
+
+        return svg;
+    }
+
+    function buildOptionButton({ slug, title, subtitle, distanceText, isSelected }) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('data-proximity-option', slug);
+        btn.setAttribute('aria-selected', String(isSelected));
+        btn.className = `flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left text-xs transition cursor-pointer ${
+            isSelected
+                ? 'bg-white/12 text-white'
+                : 'text-zinc-200 hover:bg-white/8 hover:text-white'
+        }`;
+
+        const left = document.createElement('span');
+        left.className = 'min-w-0 flex-1';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'block truncate font-medium text-white';
+        titleSpan.textContent = title;
+
+        const subtitleSpan = document.createElement('span');
+        subtitleSpan.className = 'block truncate text-[11px] text-zinc-400';
+        subtitleSpan.textContent = subtitle;
+
+        left.append(titleSpan, subtitleSpan);
+        btn.appendChild(left);
+
+        const right = document.createElement('span');
+        right.className = 'flex shrink-0 items-center gap-2';
+
+        if (distanceText) {
+            const distBadge = document.createElement('span');
+            distBadge.className = 'rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-medium tabular-nums text-emerald-300';
+            distBadge.textContent = distanceText;
+            right.appendChild(distBadge);
+        }
+
+        right.appendChild(createCheckIcon(isSelected));
+        btn.appendChild(right);
+
+        return btn;
+    }
+
+    function renderDropdownOptions(listEl, allVolcanoes, pinnedSlug) {
+        const fragment = document.createDocumentFragment();
+
+        fragment.appendChild(buildOptionButton({
+            slug: '',
+            title: 'Otomatis: Terdekat dari Lokasi Saya',
+            subtitle: 'Gunakan koordinat lokasi aktif',
+            distanceText: null,
+            isSelected: !pinnedSlug,
+        }));
+
+        if (allVolcanoes.length > 0) {
+            const divider = document.createElement('div');
+            divider.className = 'my-1 border-t border-white/10';
+            fragment.appendChild(divider);
+
+            allVolcanoes.forEach((v) => {
+                fragment.appendChild(buildOptionButton({
+                    slug: v.slug,
+                    title: v.name,
+                    subtitle: v.region,
+                    distanceText: `${Number(v.distance_km).toFixed(1)} km`,
+                    isSelected: pinnedSlug === v.slug,
+                }));
+            });
+        }
+
+        listEl.replaceChildren(fragment);
+    }
+
     function renderProximityCards(payload, isCachedOffline = false) {
         if (!payload || !payload.available) {
             return;
@@ -91,7 +211,10 @@
             const regionEl = card.querySelector('[data-proximity-volcano-region]');
             const statusEl = card.querySelector('[data-proximity-official-status]');
             const distEl = card.querySelector('[data-proximity-distance]');
-            const selectEl = card.querySelector('[data-proximity-select]');
+            const dropdownLabelEl = card.querySelector('[data-proximity-dropdown-label]');
+            const dropdownDistEl = card.querySelector('[data-proximity-dropdown-distance]');
+            const dropdownDotEl = card.querySelector('[data-proximity-dropdown-dot]');
+            const dropdownListEl = card.querySelector('[data-proximity-dropdown-list]');
             const ashBoxEl = card.querySelector('[data-proximity-ash-box]');
             const ashIconEl = card.querySelector('[data-proximity-ash-icon]');
             const ashTitleEl = card.querySelector('[data-proximity-ash-title]');
@@ -110,17 +233,21 @@
                 }
             }
 
-            if (selectEl instanceof HTMLSelectElement && allVolcanoes.length > 0) {
-                const currentOptionsCount = selectEl.options.length;
-                if (currentOptionsCount <= 1) {
-                    allVolcanoes.forEach((v) => {
-                        const opt = document.createElement('option');
-                        opt.value = v.slug;
-                        opt.textContent = `${v.name} (${v.region}) • ${Number(v.distance_km).toFixed(1)} km`;
-                        selectEl.appendChild(opt);
-                    });
+            if (dropdownLabelEl && dropdownDistEl && dropdownDotEl) {
+                if (pinned && selected) {
+                    dropdownLabelEl.textContent = `${selected.name} (${selected.region})`;
+                    dropdownDistEl.textContent = `${Number(selected.distance_km).toFixed(1)} km`;
+                    dropdownDistEl.classList.remove('hidden');
+                    dropdownDotEl.className = 'size-2 shrink-0 rounded-full bg-sky-400';
+                } else {
+                    dropdownLabelEl.textContent = 'Otomatis: Terdekat dari Lokasi Saya';
+                    dropdownDistEl.classList.add('hidden');
+                    dropdownDotEl.className = 'size-2 shrink-0 rounded-full bg-emerald-400';
                 }
-                selectEl.value = pinned;
+            }
+
+            if (dropdownListEl) {
+                renderDropdownOptions(dropdownListEl, allVolcanoes, pinned);
             }
 
             if (selected) {
@@ -333,25 +460,50 @@
         const shareBtn = target.closest('[data-share-mitigation]');
         if (shareBtn) {
             shareMitigationSummary(shareBtn);
+            return;
+        }
+
+        const dropdownToggle = target.closest('[data-proximity-dropdown-toggle]');
+        if (dropdownToggle) {
+            event.stopPropagation();
+            const wrapper = dropdownToggle.closest('[data-proximity-dropdown-wrapper]');
+            const menu = wrapper?.querySelector('[data-proximity-dropdown-menu]');
+            if (!wrapper || !menu) {
+                return;
+            }
+            const willOpen = menu.classList.contains('hidden');
+            closeProximityDropdowns(willOpen ? menu : null);
+            setDropdownOpenState(wrapper, willOpen);
+            return;
+        }
+
+        const optionBtn = target.closest('[data-proximity-option]');
+        if (optionBtn) {
+            event.stopPropagation();
+            const slug = optionBtn.getAttribute('data-proximity-option') || '';
+            setPinnedVolcano(slug);
+            closeProximityDropdowns();
+            const loc = window.__latestWindPayload?.location;
+            fetchNearbyOverview(loc?.latitude ?? null, loc?.longitude ?? null);
+            return;
+        }
+
+        if (!target.closest('[data-proximity-dropdown-wrapper]')) {
+            closeProximityDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeProximityDropdowns();
         }
     });
 
     document.addEventListener('change', (event) => {
         const target = event.target;
-        if (!(target instanceof HTMLElement)) {
-            return;
-        }
-
-        if (target.matches('[data-kit-item]') && target instanceof HTMLInputElement) {
+        if (target instanceof HTMLInputElement && target.matches('[data-kit-item]')) {
             const id = target.getAttribute('data-kit-item') || '';
             saveKitState(id, target.checked);
-            return;
-        }
-
-        if (target.matches('[data-proximity-select]') && target instanceof HTMLSelectElement) {
-            setPinnedVolcano(target.value);
-            const loc = window.__latestWindPayload?.location;
-            fetchNearbyOverview(loc?.latitude ?? null, loc?.longitude ?? null);
         }
     });
 

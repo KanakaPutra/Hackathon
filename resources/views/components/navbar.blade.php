@@ -65,13 +65,13 @@
 
 <header @class([
     'top-0 z-40 w-full px-3 pt-2.5 sm:px-6 sm:pt-3',
-    'fixed inset-x-0' => $floating,
+    'fixed inset-x-0 pointer-events-none' => $floating,
     'sticky' => ! $floating,
 ])>
     <div class="mx-auto max-w-7xl">
         <nav
             aria-label="{{ __('Main Navigation') }}"
-            class="relative flex items-center justify-between gap-2 sm:gap-3 py-1.5 sm:py-2"
+            class="pointer-events-auto relative flex items-center justify-between gap-2 sm:gap-3 py-1.5 sm:py-2"
         >
             {{-- Brand --}}
             <a
@@ -321,7 +321,7 @@
         <div
             id="mobile-navbar-menu"
             data-navbar-popover
-            class="liquid-glass hidden lg:hidden mt-2 rounded-2xl p-3.5 max-h-[75dvh] overflow-y-auto"
+            class="pointer-events-auto liquid-glass hidden lg:hidden mt-2 rounded-2xl p-3.5 max-h-[75dvh] overflow-y-auto"
         >
             <div class="flex flex-col gap-1">
                 @foreach ($navItems as $item)

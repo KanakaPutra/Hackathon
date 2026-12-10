@@ -26,13 +26,13 @@
             <button
                 type="button"
                 data-map-pan-toggle
-                aria-pressed="false"
+                aria-pressed="true"
                 class="lg:hidden liquid-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-zinc-800 dark:text-zinc-100 cursor-pointer"
             >
                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span data-map-pan-label>{{ __('Geser Peta') }}</span>
+                <span data-map-pan-label>{{ __('Kunci Peta') }}</span>
             </button>
 
             <button

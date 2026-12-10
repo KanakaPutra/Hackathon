@@ -8,16 +8,13 @@
     let activeTileLayer = null;
     let userMarker = null;
     let monitoringCircle = null;
-    let currentLayerMode = 'auto'; // 'auto' | 'terrain' | 'satellite'
+    let currentLayerMode = 'auto'; // 'auto' | 'terrain' | 'osm'
     let hasCenteredOnUser = false;
-    let mobilePanUnlocked = false;
+    let lastCenteredKey = null;
+    let mobilePanUnlocked = true;
 
     const DEFAULT_CENTER = [-6.2088, 106.8456];
     const DEFAULT_ZOOM = 12;
-
-    function isCoarsePointer() {
-        return window.matchMedia('(pointer: coarse)').matches;
-    }
 
     function isDarkTheme() {
         return document.documentElement.classList.contains('dark');
@@ -45,7 +42,14 @@
         });
     }
 
+    function syncMapTone() {
+        const hasMap = Boolean(document.getElementById('disaster-map'));
+        const isLightLayer = hasMap && (currentLayerMode === 'terrain' || currentLayerMode === 'osm');
+        document.documentElement.dataset.mapTone = isLightLayer ? 'light' : 'dark';
+    }
+
     function applyTileLayer() {
+        syncMapTone();
         if (!mapInstance || !window.L) {
             return;
         }
@@ -128,10 +132,14 @@
             monitoringCircle.setLatLng(coords);
         }
 
+        const coordKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+
         if (!hasCenteredOnUser) {
             hasCenteredOnUser = true;
+            lastCenteredKey = coordKey;
             mapInstance.setView(coords, 13, { animate: false });
-        } else {
+        } else if (lastCenteredKey !== coordKey) {
+            lastCenteredKey = coordKey;
             mapInstance.flyTo(coords, Math.max(mapInstance.getZoom(), 13), { duration: 0.9 });
         }
     }
@@ -144,11 +152,12 @@
         }
         btn.setAttribute('aria-pressed', String(mobilePanUnlocked));
         if (label) {
-            label.textContent = mobilePanUnlocked ? 'Kunci Scroll' : 'Geser Peta';
+            label.textContent = mobilePanUnlocked ? 'Kunci Peta' : 'Geser Peta';
         }
     }
 
     function mountMap() {
+        syncMapTone();
         const container = document.getElementById('disaster-map');
         if (!container || !window.L) {
             return;
@@ -166,20 +175,25 @@
             userMarker = null;
             monitoringCircle = null;
             hasCenteredOnUser = false;
+            lastCenteredKey = null;
         }
 
         const L = window.L;
-        const coarse = isCoarsePointer();
-        mobilePanUnlocked = !coarse;
+        mobilePanUnlocked = true;
 
         mapInstance = L.map(container, {
             center: DEFAULT_CENTER,
             zoom: DEFAULT_ZOOM,
             zoomControl: false,
             scrollWheelZoom: false,
-            dragging: !coarse,
+            dragging: true,
+            touchZoom: true,
+            doubleClickZoom: true,
+            boxZoom: true,
             tapHold: false,
+            inertia: true,
         });
+        mapInstance.dragging.enable();
 
         applyTileLayer();
         syncPanLockUi();
