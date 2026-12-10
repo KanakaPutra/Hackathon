@@ -48,6 +48,18 @@
                 ['label' => 'Peta Guncangan & Tsunami', 'href' => route('gempa-bumi-tsunami', ['bagian' => 'Peta Guncangan & Tsunami'])],
             ],
         ],
+        [
+            'id' => 'edukasi',
+            'label' => 'Edukasi',
+            'href' => route('edukasi'),
+            'active' => request()->routeIs('edukasi'),
+            'children' => [
+                ['label' => 'Panduan Kesiapsiagaan', 'href' => route('edukasi', ['bagian' => 'Panduan Kesiapsiagaan'])],
+                ['label' => 'Tas Siaga Bencana', 'href' => route('edukasi', ['bagian' => 'Tas Siaga Bencana'])],
+                ['label' => 'Prosedur Evakuasi', 'href' => route('edukasi', ['bagian' => 'Prosedur Evakuasi'])],
+                ['label' => 'Video & Infografis', 'href' => route('edukasi', ['bagian' => 'Video & Infografis'])],
+            ],
+        ],
     ];
 @endphp
 
@@ -81,7 +93,7 @@
                             href="{{ $item['href'] }}"
                             wire:navigate
                             @class([
-                                'inline-flex h-8 items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition',
+                                'inline-flex h-8 items-center justify-center rounded-full px-3 xl:px-4 text-[13px] xl:text-sm font-medium whitespace-nowrap transition',
                                 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
                                 'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
                             ])
@@ -97,7 +109,7 @@
                                 aria-expanded="false"
                                 aria-controls="desktop-nav-dropdown-{{ $item['id'] }}"
                                 @class([
-                                    'inline-flex h-8 items-center justify-center gap-1.5 rounded-full px-3.5 xl:px-4 text-sm font-medium whitespace-nowrap transition cursor-pointer',
+                                    'inline-flex h-8 items-center justify-center gap-1 rounded-full px-3 xl:px-3.5 text-[13px] xl:text-sm font-medium whitespace-nowrap transition cursor-pointer',
                                     'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
                                     'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
                                 ])
@@ -133,7 +145,7 @@
             {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Admin Controls --}}
             <div class="flex flex-1 lg:flex-initial items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                 {{-- Search Pill --}}
-                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-44 xl:w-48" data-navbar-popover>
+                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-36 xl:w-44" data-navbar-popover>
                     <div class="liquid-glass-pill flex h-9 sm:h-10 w-full items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-3.5 transition">
                         <svg class="size-3.5 sm:size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
@@ -169,7 +181,7 @@
                         <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                             {{ __('Filter scope') }}
                         </div>
-                        @foreach (['All', 'Peta', 'Gunung Api', 'Gerakan Tanah', 'Gempa Bumi & Tsunami'] as $filterOption)
+                        @foreach (['All', 'Peta', 'Gunung Api', 'Gerakan Tanah', 'Gempa Bumi & Tsunami', 'Edukasi'] as $filterOption)
                             <button
                                 type="button"
                                 data-navbar-filter-option="{{ $filterOption }}"

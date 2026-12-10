@@ -10,6 +10,7 @@ Route::view('dashboard', 'dashboard')->name('dashboard');
 Route::view('gunung-api', 'gunung-api')->name('gunung-api');
 Route::view('gerakan-tanah', 'gerakan-tanah')->name('gerakan-tanah');
 Route::view('gempa-bumi-tsunami', 'gempa-bumi-tsunami')->name('gempa-bumi-tsunami');
+Route::view('edukasi', 'edukasi')->name('edukasi');
 
 Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 Route::get('sw.js', [PwaController::class, 'serviceWorker'])->name('pwa.sw');

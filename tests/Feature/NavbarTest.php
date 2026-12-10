@@ -12,7 +12,7 @@ class NavbarTest extends TestCase
 
     public function test_public_pages_render_disaster_navbar_without_login_or_register_buttons(): void
     {
-        foreach ([route('home'), route('dashboard'), route('gunung-api'), route('gerakan-tanah'), route('gempa-bumi-tsunami')] as $url) {
+        foreach ([route('home'), route('dashboard'), route('gunung-api'), route('gerakan-tanah'), route('gempa-bumi-tsunami'), route('edukasi')] as $url) {
             $response = $this->get($url);
 
             $response->assertOk();
@@ -21,6 +21,8 @@ class NavbarTest extends TestCase
             $response->assertSee('Gunung Api');
             $response->assertSee('Gerakan Tanah');
             $response->assertSee('Gempa Bumi &amp; Tsunami', false);
+            $response->assertSee('Edukasi');
+            $response->assertSee('Panduan Kesiapsiagaan');
             $response->assertSee('Perubahan Tingkat Aktivitas');
             $response->assertSee('VAR (Laporan Aktivitas)');
             $response->assertSee('VEN (Laporan Erupsi)');
@@ -52,6 +54,7 @@ class NavbarTest extends TestCase
             route('gunung-api'),
             route('gerakan-tanah'),
             route('gempa-bumi-tsunami'),
+            route('edukasi'),
             route('profile.edit'),
         ] as $url) {
             $response = $this->get($url);
