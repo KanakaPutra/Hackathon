@@ -17,8 +17,8 @@
         'class' => 'liquid-glass relative flex flex-col justify-between gap-3.5 rounded-3xl p-4 sm:p-5',
     ]) }}
 >
-    {{-- Header + Compact Tabs --}}
-    <div class="flex flex-wrap items-center justify-between gap-2">
+    {{-- Header + Symmetrical Segmented Tabs --}}
+    <div class="flex flex-col gap-3">
         <div>
             <h2 class="text-sm sm:text-base font-semibold tracking-tight text-white">
                 {{ __('Aksi Cepat Saat Bencana') }}
@@ -28,12 +28,12 @@
             </p>
         </div>
 
-        <div class="liquid-glass-pill inline-flex items-center gap-0.5 rounded-full p-0.5">
+        <div class="liquid-glass-pill grid w-full grid-cols-3 items-center gap-1 rounded-full p-1">
             <button
                 type="button"
                 data-emergency-tab="guide"
                 aria-pressed="true"
-                class="rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-950 transition cursor-pointer"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-950 shadow-xs transition cursor-pointer"
             >
                 {{ __('Aksi') }}
             </button>
@@ -41,7 +41,7 @@
                 type="button"
                 data-emergency-tab="contacts"
                 aria-pressed="false"
-                class="rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
             >
                 {{ __('Darurat') }}
             </button>
@@ -49,7 +49,7 @@
                 type="button"
                 data-emergency-tab="kit"
                 aria-pressed="false"
-                class="rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:text-white transition cursor-pointer"
+                class="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
             >
                 {{ __('Tas Siaga') }}
             </button>
@@ -106,13 +106,21 @@
         </div>
 
         @foreach ($kitItems as $item)
-            <label class="flex items-center gap-2.5 rounded-xl border border-white/10 bg-zinc-900/35 px-3 py-1.5 text-xs text-zinc-200 cursor-pointer hover:bg-zinc-800/50 transition">
+            <label class="group flex items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/35 px-3 py-2 text-xs text-zinc-200 cursor-pointer hover:border-white/20 hover:bg-white/8 has-checked:border-emerald-500/30 has-checked:bg-emerald-500/10 transition">
                 <input
                     type="checkbox"
                     data-kit-item="{{ $item['id'] }}"
-                    class="size-3.5 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500"
+                    class="peer sr-only"
                 />
-                <span>{{ $item['label'] }}</span>
+                <span
+                    aria-hidden="true"
+                    class="flex size-4.5 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/8 text-zinc-950 transition-all duration-150 group-hover:border-white/40 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-400/70 peer-checked:border-emerald-400 peer-checked:bg-emerald-400 peer-checked:shadow-xs peer-checked:shadow-emerald-500/30 peer-checked:[&_svg]:scale-100 peer-checked:[&_svg]:opacity-100"
+                >
+                    <svg class="size-3 scale-75 opacity-0 transition-all duration-150" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+                        <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="leading-snug transition peer-checked:text-zinc-400 peer-checked:line-through">{{ $item['label'] }}</span>
             </label>
         @endforeach
     </div>

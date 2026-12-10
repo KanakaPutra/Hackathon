@@ -446,7 +446,10 @@
                 btn.setAttribute('aria-pressed', String(active));
                 btn.classList.toggle('bg-white', active);
                 btn.classList.toggle('text-zinc-950', active);
+                btn.classList.toggle('shadow-xs', active);
                 btn.classList.toggle('text-zinc-300', !active);
+                btn.classList.toggle('hover:text-white', !active);
+                btn.classList.toggle('hover:bg-white/10', !active);
             });
 
             card.querySelectorAll('[data-emergency-panel]').forEach((panel) => {

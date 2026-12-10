@@ -15,14 +15,28 @@
 
     const DEFAULT_CENTER = [-6.2088, 106.8456];
     const DEFAULT_ZOOM = 12;
+    const WORLD_BOUNDS = [
+        [-85.05112878, -180],
+        [85.05112878, 180],
+    ];
 
-    function isDarkTheme() {
-        return document.documentElement.classList.contains('dark');
+    function getSafeMinZoom(container) {
+        const width = container?.clientWidth || window.innerWidth || 1024;
+        const height = container?.clientHeight || window.innerHeight || 768;
+        const requiredZoom = Math.ceil(Math.log2(Math.max(width, height, 256) / 256));
+
+        return Math.max(3, requiredZoom);
     }
 
     function buildTileLayer(L, mode) {
+        const commonOptions = {
+            noWrap: true,
+            bounds: WORLD_BOUNDS,
+        };
+
         if (mode === 'osm') {
             return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                ...commonOptions,
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap contributors',
             });
@@ -30,12 +44,14 @@
 
         if (mode === 'terrain') {
             return L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                ...commonOptions,
                 maxZoom: 17,
                 attribution: '&copy; OpenStreetMap &copy; OpenTopoMap',
             });
         }
 
         return L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+            ...commonOptions,
             subdomains: 'abcd',
             maxZoom: 20,
             attribution: '&copy; OpenStreetMap &copy; CARTO',
@@ -59,6 +75,7 @@
         }
         activeTileLayer = buildTileLayer(L, currentLayerMode);
         activeTileLayer.addTo(mapInstance);
+        syncZoomButtons();
 
         const labelEl = document.querySelector('[data-map-layer-label]');
         if (labelEl) {
@@ -156,6 +173,45 @@
         }
     }
 
+    function syncZoomButtons() {
+        if (!mapInstance) {
+            return;
+        }
+        const zoomInBtn = document.querySelector('[data-map-zoom-in]');
+        const zoomOutBtn = document.querySelector('[data-map-zoom-out]');
+        const currentZoom = mapInstance.getZoom();
+        const minZoom = mapInstance.getMinZoom();
+        const maxZoom = mapInstance.getMaxZoom();
+
+        if (zoomOutBtn instanceof HTMLButtonElement) {
+            const atMin = currentZoom <= minZoom;
+            zoomOutBtn.disabled = atMin;
+            zoomOutBtn.classList.toggle('opacity-40', atMin);
+            zoomOutBtn.classList.toggle('cursor-not-allowed', atMin);
+            zoomOutBtn.classList.toggle('cursor-pointer', !atMin);
+        }
+
+        if (zoomInBtn instanceof HTMLButtonElement) {
+            const atMax = currentZoom >= maxZoom;
+            zoomInBtn.disabled = atMax;
+            zoomInBtn.classList.toggle('opacity-40', atMax);
+            zoomInBtn.classList.toggle('cursor-not-allowed', atMax);
+            zoomInBtn.classList.toggle('cursor-pointer', !atMax);
+        }
+    }
+
+    function syncMapZoomLimits() {
+        if (!mapInstance) {
+            return;
+        }
+        const safeMin = getSafeMinZoom(mapInstance.getContainer());
+        mapInstance.setMinZoom(safeMin);
+        if (mapInstance.getZoom() < safeMin) {
+            mapInstance.setZoom(safeMin, { animate: false });
+        }
+        syncZoomButtons();
+    }
+
     function mountMap() {
         syncMapTone();
         const container = document.getElementById('disaster-map');
@@ -165,6 +221,7 @@
 
         if (mapInstance && mapInstance.getContainer() === container) {
             mapInstance.invalidateSize();
+            syncMapZoomLimits();
             return;
         }
 
@@ -179,11 +236,16 @@
         }
 
         const L = window.L;
+        const safeMinZoom = getSafeMinZoom(container);
         mobilePanUnlocked = true;
 
         mapInstance = L.map(container, {
             center: DEFAULT_CENTER,
-            zoom: DEFAULT_ZOOM,
+            zoom: Math.max(DEFAULT_ZOOM, safeMinZoom),
+            minZoom: safeMinZoom,
+            maxBounds: WORLD_BOUNDS,
+            maxBoundsViscosity: 1.0,
+            worldCopyJump: false,
             zoomControl: false,
             scrollWheelZoom: false,
             dragging: true,
@@ -194,9 +256,11 @@
             inertia: true,
         });
         mapInstance.dragging.enable();
+        mapInstance.on('zoomend', syncZoomButtons);
 
         applyTileLayer();
         syncPanLockUi();
+        syncZoomButtons();
 
         if (window.__latestWindPayload) {
             updateMapWithWindPayload(window.__latestWindPayload);
@@ -268,6 +332,8 @@
             applyTileLayer();
         }
     });
+
+    window.addEventListener('resize', syncMapZoomLimits);
 
     window.addEventListener('leaflet:ready', mountMap);
     document.addEventListener('livewire:navigated', () => {
