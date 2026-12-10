@@ -9,8 +9,10 @@
     let userMarker = null;
     let monitoringCircle = null;
     let volcanoMarkersLayer = null;
-    let volcanoRadiusCircle = null;
+    let volcanoZoneLayer = null;
     let activeDetailSlug = null;
+    let activeDetailCoords = null;
+    let activeDetailDistanceKm = null;
     let detailFetchController = null;
     const volcanoDetailCache = new Map();
     const LAYER_STORAGE_KEY = 'disaster_map_layer_v3';
@@ -263,8 +265,10 @@
             userMarker = null;
             monitoringCircle = null;
             volcanoMarkersLayer = null;
-            volcanoRadiusCircle = null;
+            volcanoZoneLayer = null;
             activeDetailSlug = null;
+            activeDetailCoords = null;
+            activeDetailDistanceKm = null;
             pendingUserRecenter = false;
         }
 
@@ -444,11 +448,13 @@
             card.classList.add('hidden');
             card.classList.remove('flex');
         }
-        if (volcanoRadiusCircle && mapInstance) {
-            mapInstance.removeLayer(volcanoRadiusCircle);
-            volcanoRadiusCircle = null;
+        if (volcanoZoneLayer && mapInstance) {
+            mapInstance.removeLayer(volcanoZoneLayer);
+            volcanoZoneLayer = null;
         }
         activeDetailSlug = null;
+        activeDetailCoords = null;
+        activeDetailDistanceKm = null;
 
         const all = window.__latestMitigationPayload?.all_volcanoes;
         if (Array.isArray(all)) {
@@ -558,6 +564,13 @@
             recTextEl.textContent = data.recommendation.trim();
             recBoxEl.classList.remove('hidden');
         }
+
+        if (data.hazard_zones) {
+            applyHazardZonesUi(card, data.hazard_zones, activeDetailDistanceKm);
+            if (activeDetailCoords) {
+                drawVolcanoHazardZones(activeDetailCoords, data.hazard_zones, volcanoName, false);
+            }
+        }
     }
 
     async function fetchAndRenderVolcanoDetail(code, volcanoName, expectedSlug) {
@@ -613,6 +626,144 @@
         }
     }
 
+    function resolveHazardZones(detail) {
+        const hz = detail?.hazard_zones;
+        if (hz && Number.isFinite(Number(hz.danger_km)) && Number.isFinite(Number(hz.caution_km))) {
+            const dangerKm = Math.max(0.5, Number(hz.danger_km));
+            const cautionKm = Math.max(dangerKm + 0.5, Number(hz.caution_km));
+            const safeBeyondKm = Number.isFinite(Number(hz.safe_beyond_km))
+                ? Math.max(cautionKm, Number(hz.safe_beyond_km))
+                : cautionKm;
+            return {
+                danger_km: dangerKm,
+                caution_km: cautionKm,
+                safe_beyond_km: safeBeyondKm,
+                source_label: hz.source_label || 'Rekomendasi Resmi MAGMA PVMBG',
+            };
+        }
+
+        const level = Number(detail?.level_number || 1);
+        const dangerKm = level === 4 ? 7 : level === 3 ? 5 : level === 2 ? 2.5 : 1;
+        const cautionKm = dangerKm + (level >= 3 ? 3 : 2);
+        return {
+            danger_km: dangerKm,
+            caution_km: cautionKm,
+            safe_beyond_km: cautionKm,
+            source_label: 'Estimasi Level Resmi PVMBG',
+        };
+    }
+
+    function formatRadiusKm(val) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) {
+            return '--';
+        }
+        return Number.isInteger(num) ? String(num) : num.toFixed(1).replace('.', ',');
+    }
+
+    function applyHazardZonesUi(card, rawZones, distanceKm) {
+        const zones = resolveHazardZones({ hazard_zones: rawZones });
+        const dangerEl = card.querySelector('[data-detail-zone-danger]');
+        const cautionEl = card.querySelector('[data-detail-zone-caution]');
+        const safeEl = card.querySelector('[data-detail-zone-safe]');
+        const sourceEl = card.querySelector('[data-detail-zone-source]');
+        const userZoneEl = card.querySelector('[data-detail-user-zone]');
+
+        if (dangerEl) {
+            dangerEl.textContent = `${formatRadiusKm(zones.danger_km)} km`;
+        }
+        if (cautionEl) {
+            cautionEl.textContent = `${formatRadiusKm(zones.caution_km)} km`;
+        }
+        if (safeEl) {
+            safeEl.textContent = `> ${formatRadiusKm(zones.safe_beyond_km)} km`;
+        }
+        if (sourceEl) {
+            sourceEl.textContent = `Sumber: ${zones.source_label}`;
+        }
+        if (userZoneEl) {
+            if (typeof distanceKm === 'number' && Number.isFinite(distanceKm)) {
+                if (distanceKm <= zones.danger_km) {
+                    userZoneEl.className = 'rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] font-semibold text-rose-200';
+                    userZoneEl.textContent = 'Anda di Zona Bahaya';
+                } else if (distanceKm <= zones.caution_km) {
+                    userZoneEl.className = 'rounded-full bg-amber-500/25 px-2 py-0.5 text-[10px] font-semibold text-amber-200';
+                    userZoneEl.textContent = 'Anda di Zona Waspada';
+                } else {
+                    userZoneEl.className = 'rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300';
+                    userZoneEl.textContent = 'Lokasi Anda Aman';
+                }
+            } else {
+                userZoneEl.className = 'rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-zinc-300';
+                userZoneEl.textContent = 'Radius MAGMA';
+            }
+        }
+    }
+
+    function drawVolcanoHazardZones(coords, rawZones, volcanoName, fitToZones = true) {
+        if (!mapInstance || !window.L || !Array.isArray(coords)) {
+            return;
+        }
+        const L = window.L;
+        const zones = resolveHazardZones({ hazard_zones: rawZones });
+
+        if (volcanoZoneLayer) {
+            mapInstance.removeLayer(volcanoZoneLayer);
+        }
+        volcanoZoneLayer = L.layerGroup().addTo(mapInstance);
+
+        const safeVisualKm = zones.safe_beyond_km + (zones.danger_km >= 5 ? 3 : 2);
+
+        // 1. Outer Safe Zone Perimeter (Green dashed)
+        const safeCircle = L.circle(coords, {
+            radius: safeVisualKm * 1000,
+            color: '#10b981',
+            weight: 1.8,
+            dashArray: '6 6',
+            opacity: 0.8,
+            fillColor: '#10b981',
+            fillOpacity: 0.05,
+        }).bindTooltip(`Zona Aman: di luar radius ${formatRadiusKm(zones.safe_beyond_km)} km dari ${volcanoName || 'kawah'}`, {
+            sticky: true,
+        });
+
+        // 2. Middle Caution / Sectoral Buffer Zone (Amber/Orange dashed)
+        const cautionCircle = L.circle(coords, {
+            radius: zones.caution_km * 1000,
+            color: '#f59e0b',
+            weight: 2,
+            dashArray: '5 5',
+            opacity: 0.9,
+            fillColor: '#f59e0b',
+            fillOpacity: 0.13,
+        }).bindTooltip(`Zona Waspada: ${formatRadiusKm(zones.danger_km)}–${formatRadiusKm(zones.caution_km)} km (${zones.source_label})`, {
+            sticky: true,
+        });
+
+        // 3. Inner Danger / Exclusion Zone (Red solid)
+        const dangerCircle = L.circle(coords, {
+            radius: zones.danger_km * 1000,
+            color: '#ef4444',
+            weight: 2.2,
+            opacity: 0.95,
+            fillColor: '#ef4444',
+            fillOpacity: 0.24,
+        }).bindTooltip(`Zona Bahaya (Terlarang): 0–${formatRadiusKm(zones.danger_km)} km (${zones.source_label})`, {
+            sticky: true,
+        });
+
+        safeCircle.addTo(volcanoZoneLayer);
+        cautionCircle.addTo(volcanoZoneLayer);
+        dangerCircle.addTo(volcanoZoneLayer);
+
+        if (fitToZones) {
+            mapInstance.flyToBounds(safeCircle.getBounds().pad(0.18), {
+                maxZoom: 12,
+                duration: 1.0,
+            });
+        }
+    }
+
     function openVolcanoDetailPanel(detail) {
         const card = document.querySelector('[data-map-volcano-detail]');
         if (!card || !detail) {
@@ -620,9 +771,13 @@
         }
 
         activeDetailSlug = detail.slug || null;
+        activeDetailDistanceKm = typeof detail.distance_km === 'number' && Number.isFinite(detail.distance_km)
+            ? detail.distance_km
+            : null;
         const visuals = getLevelVisuals(Number(detail.level_number));
 
         applyDetailPhoto(card, detail.photo_url || null, 'Foto Visual VAR PVMBG', detail.name || 'Gunung Api');
+        applyHazardZonesUi(card, resolveHazardZones(detail), activeDetailDistanceKm);
 
         const dotEl = card.querySelector('[data-detail-level-dot]');
         const nameEl = card.querySelector('[data-detail-name]');
@@ -761,23 +916,9 @@
             return;
         }
 
-        const L = window.L;
         const coords = [lat, lon];
-        const { color: accentColor } = getLevelVisuals(Number(fullDetail.level_number));
-
-        if (volcanoRadiusCircle) {
-            mapInstance.removeLayer(volcanoRadiusCircle);
-        }
-
-        volcanoRadiusCircle = L.circle(coords, {
-            radius: 5000,
-            color: accentColor,
-            weight: 1.5,
-            dashArray: '5 5',
-            opacity: 0.75,
-            fillColor: accentColor,
-            fillOpacity: 0.14,
-        }).addTo(mapInstance);
+        activeDetailCoords = coords;
+        const zones = resolveHazardZones(fullDetail);
 
         openVolcanoDetailPanel(fullDetail);
 
@@ -785,8 +926,7 @@
             renderAllVolcanoMarkers(all);
         }
 
-        const targetZoom = Math.max(mapInstance.getZoom(), 10);
-        mapInstance.flyTo(coords, Math.min(targetZoom, 12), { duration: 1.0 });
+        drawVolcanoHazardZones(coords, zones, fullDetail.name || 'Gunung Api', true);
     }
 
     function normalizeVolcanoKey(value) {

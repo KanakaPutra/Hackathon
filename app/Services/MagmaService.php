@@ -232,6 +232,7 @@ class MagmaService
                 'report_date' => $volcano['report_date'],
                 'has_vona' => $volcano['has_vona'],
                 'ash_wind' => $ashAssessment,
+                'hazard_zones' => $this->extractHazardZones($volcano['recommendation'], $levelNumber),
             ];
         }
 
@@ -527,6 +528,9 @@ class MagmaService
 
         $meta = $this->resolveVolcanoMeta($normalizedCode, null);
 
+        $resolvedRecommendation = $recommendation ?? ($meta['recommendation'] ?? null);
+        $resolvedLevel = $levelNumber ?? ($meta['level_number'] ?? null);
+
         $result = [
             'available' => $varResp !== null || $venResp !== null || $meta !== null,
             'code' => $normalizedCode,
@@ -536,11 +540,12 @@ class MagmaService
             'latitude' => $meta['latitude'] ?? null,
             'longitude' => $meta['longitude'] ?? null,
             'official_status' => $officialStatus ?? ($meta['official_status'] ?? null),
-            'level_number' => $levelNumber ?? ($meta['level_number'] ?? null),
+            'level_number' => $resolvedLevel,
             'photo_url' => $photoUrl ?? ($meta['photo_url'] ?? null),
             'photo_source' => $photoSource ?? (($meta['photo_url'] ?? null) !== null ? 'Foto Visual VAR PVMBG' : null),
             'visual_summary' => $visualSummary ?? ($meta['visual_summary'] ?? null),
-            'recommendation' => $recommendation ?? ($meta['recommendation'] ?? null),
+            'recommendation' => $resolvedRecommendation,
+            'hazard_zones' => $this->extractHazardZones($resolvedRecommendation, $resolvedLevel),
             'report_date' => $reportDate ?? ($meta['report_date'] ?? null),
             'last_eruption' => $lastEruption,
             'updated_at' => now()->toIso8601String(),
@@ -552,6 +557,77 @@ class MagmaService
         }
 
         return $result;
+    }
+
+    /**
+     * Extract official volcano exclusion, caution, and safe radii (in km) from PVMBG MAGMA
+     * recommendation text, falling back to standard PVMBG level guidelines when no numeric
+     * radius is explicitly stated.
+     *
+     * @return array{danger_km: float, caution_km: float, safe_beyond_km: float, source: string, source_label: string}
+     */
+    public function extractHazardZones(?string $recommendation, ?int $levelNumber): array
+    {
+        $radiiKm = [];
+
+        if (is_string($recommendation) && trim($recommendation) !== '') {
+            $text = strtolower($recommendation);
+
+            if (preg_match_all('/(?:radius|jarak|sektoral|sejauh|hingga|sampai|dalam|zona|perluasan)[^0-9]{0,24}(\d+(?:[.,]\d+)?)(?:\s*(?:-|s\.?\/?d\.?|hingga|sampai)\s*(\d+(?:[.,]\d+)?))?\s*(km|kilometer|m\b|meter)/i', $text, $matches, PREG_SET_ORDER)) {
+                foreach ($matches as $match) {
+                    $unit = strtolower($match[3]);
+                    $isMeter = $unit === 'm' || $unit === 'meter';
+                    foreach ([$match[1], $match[2] ?? ''] as $rawNum) {
+                        if ($rawNum === '') {
+                            continue;
+                        }
+                        $val = (float) str_replace(',', '.', $rawNum);
+                        if ($isMeter) {
+                            $val /= 1000.0;
+                        }
+                        if ($val >= 0.3 && $val <= 30.0) {
+                            $radiiKm[] = round($val, 1);
+                        }
+                    }
+                }
+            }
+        }
+
+        $radiiKm = array_values(array_unique($radiiKm));
+        sort($radiiKm);
+
+        $level = $levelNumber ?? 1;
+        $bufferKm = $level >= 3 ? 3.0 : 2.0;
+
+        if (count($radiiKm) > 0) {
+            $dangerKm = $radiiKm[0];
+            $maxMentioned = $radiiKm[count($radiiKm) - 1];
+            $cautionKm = $maxMentioned > $dangerKm ? $maxMentioned : round($dangerKm + $bufferKm, 1);
+
+            return [
+                'danger_km' => $dangerKm,
+                'caution_km' => $cautionKm,
+                'safe_beyond_km' => $cautionKm,
+                'source' => 'magma_rekomendasi',
+                'source_label' => 'Rekomendasi Resmi MAGMA PVMBG',
+            ];
+        }
+
+        $defaultDanger = match ($level) {
+            4 => 7.0,
+            3 => 5.0,
+            2 => 2.5,
+            default => 1.0,
+        };
+        $defaultCaution = round($defaultDanger + $bufferKm, 1);
+
+        return [
+            'danger_km' => $defaultDanger,
+            'caution_km' => $defaultCaution,
+            'safe_beyond_km' => $defaultCaution,
+            'source' => 'standar_level_pvmbg',
+            'source_label' => 'Estimasi Level Resmi PVMBG',
+        ];
     }
 
     private function formatRelativeEruptionAge(?string $isoDatetime, string $localDate): ?string

@@ -95,6 +95,43 @@
                 </div>
             </div>
 
+            {{-- Hazard & Safe Radius Legend (MAGMA PVMBG) --}}
+            <div data-detail-zones-box class="rounded-2xl border border-white/10 bg-zinc-900/50 px-3 py-2.5 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-white">{{ __('Radius Bahaya & Aman') }}</span>
+                    <span
+                        data-detail-user-zone
+                        class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
+                    >{{ __('Zona Aman') }}</span>
+                </div>
+                <div class="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                    <div class="rounded-xl bg-rose-500/15 px-1.5 py-1.5">
+                        <div class="flex items-center justify-center gap-1 text-[10px] text-rose-300">
+                            <span class="size-1.5 rounded-full bg-rose-500"></span>
+                            <span>{{ __('Bahaya') }}</span>
+                        </div>
+                        <div data-detail-zone-danger class="mt-0.5 font-bold text-white tabular-nums">-- km</div>
+                    </div>
+                    <div class="rounded-xl bg-amber-500/15 px-1.5 py-1.5">
+                        <div class="flex items-center justify-center gap-1 text-[10px] text-amber-300">
+                            <span class="size-1.5 rounded-full bg-amber-400"></span>
+                            <span>{{ __('Waspada') }}</span>
+                        </div>
+                        <div data-detail-zone-caution class="mt-0.5 font-bold text-white tabular-nums">-- km</div>
+                    </div>
+                    <div class="rounded-xl bg-emerald-500/15 px-1.5 py-1.5">
+                        <div class="flex items-center justify-center gap-1 text-[10px] text-emerald-300">
+                            <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                            <span>{{ __('Aman') }}</span>
+                        </div>
+                        <div data-detail-zone-safe class="mt-0.5 font-bold text-white tabular-nums">&gt; -- km</div>
+                    </div>
+                </div>
+                <div data-detail-zone-source class="mt-1.5 text-[10px] text-zinc-400">
+                    {{ __('Sumber: Rekomendasi Resmi MAGMA PVMBG') }}
+                </div>
+            </div>
+
             {{-- Last Eruption Record (VEN MAGMA) --}}
             <div data-detail-eruption-box class="rounded-2xl border border-rose-400/25 bg-rose-500/10 px-3 py-2.5 text-[11px]">
                 <div class="flex items-center justify-between gap-2">
