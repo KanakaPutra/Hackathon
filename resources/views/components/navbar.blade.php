@@ -210,23 +210,6 @@
                     </svg>
                 </button>
 
-                {{-- Theme Toggle (Desktop / Tablet) --}}
-                <button
-                    type="button"
-                    data-theme-toggle
-                    aria-label="{{ __('Toggle color theme') }}"
-                    aria-pressed="false"
-                    class="liquid-glass-pill hidden sm:inline-flex size-9 sm:size-10 shrink-0 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-200 hover:bg-white/90 dark:hover:bg-zinc-800 transition cursor-pointer"
-                >
-                    <svg data-theme-icon="sun" class="hidden size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4" />
-                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" stroke-linecap="round" />
-                    </svg>
-                    <svg data-theme-icon="moon" class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </button>
-
                 {{-- Notification Bell (Desktop / Tablet) --}}
                 <div class="relative hidden sm:block shrink-0" data-navbar-popover>
                     <button
@@ -318,15 +301,6 @@
                                 </a>
                             </div>
 
-                            <div class="border-t border-zinc-100 dark:border-zinc-800 px-2 py-2">
-                                <div class="mb-1.5 px-0.5 text-[11px] font-medium text-zinc-400">{{ __('Theme') }}</div>
-                                <div class="grid grid-cols-3 gap-1 rounded-full bg-zinc-100 dark:bg-zinc-800 p-0.5">
-                                    <button type="button" data-theme-option="light" class="rounded-full px-2 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Light') }}</button>
-                                    <button type="button" data-theme-option="dark" class="rounded-full px-2 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Dark') }}</button>
-                                    <button type="button" data-theme-option="system" class="rounded-full px-2 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('System') }}</button>
-                                </div>
-                            </div>
-
                             <form method="POST" action="{{ route('logout') }}" class="border-t border-zinc-100 dark:border-zinc-800 pt-1">
                                 @csrf
                                 <button
@@ -407,15 +381,6 @@
                         </div>
                     @endif
                 @endforeach
-            </div>
-
-            <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 flex items-center justify-between gap-2 sm:hidden">
-                <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{{ __('Theme') }}</span>
-                <div class="liquid-glass-pill inline-grid grid-cols-3 gap-1 rounded-full p-0.5">
-                    <button type="button" data-theme-option="light" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Light') }}</button>
-                    <button type="button" data-theme-option="dark" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('Dark') }}</button>
-                    <button type="button" data-theme-option="system" class="rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer">{{ __('System') }}</button>
-                </div>
             </div>
 
             @if (auth()->check() && auth()->user()->isAdmin())

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,31 +7,8 @@
         <meta name="theme-color" content="{{ config('pwa.theme_color', '#0a0a0a') }}" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <script>
-            (() => {
-                try {
-                    const pref = localStorage.getItem('flux.appearance') || 'system';
-                    const isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                    document.documentElement.classList.toggle('dark', isDark);
-                    document.documentElement.classList.toggle('light', !isDark);
-                } catch {}
-            })();
-        </script>
         <style>
             :root {
-                color-scheme: light dark;
-                --bg: #fdfdfc;
-                --card: #ffffff;
-                --border: #e4e4e7;
-                --text: #18181b;
-                --muted: #71717a;
-                --btn-bg: #18181b;
-                --btn-text: #ffffff;
-                --badge-bg: #fef3c7;
-                --badge-text: #92400e;
-                --chip-bg: #f4f4f5;
-            }
-            html.dark {
                 color-scheme: dark;
                 --bg: #0a0a0a;
                 --card: #161615;
@@ -43,20 +20,6 @@
                 --badge-bg: rgba(245, 158, 11, 0.14);
                 --badge-text: #fbbf24;
                 --chip-bg: #27272a;
-            }
-            @media (prefers-color-scheme: dark) {
-                :root:not(.light) {
-                    --bg: #0a0a0a;
-                    --card: #161615;
-                    --border: #27272a;
-                    --text: #ededec;
-                    --muted: #a1a1aa;
-                    --btn-bg: #ededec;
-                    --btn-text: #18181b;
-                    --badge-bg: rgba(245, 158, 11, 0.14);
-                    --badge-text: #fbbf24;
-                    --chip-bg: #27272a;
-                }
             }
             * { box-sizing: border-box; }
             body {

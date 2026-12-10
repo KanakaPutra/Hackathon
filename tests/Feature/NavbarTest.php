@@ -33,7 +33,8 @@ class NavbarTest extends TestCase
             $response->assertSee('data-navbar-search', false);
             $response->assertSee('data-navbar-mobile-toggle', false);
             $response->assertSee('id="mobile-navbar-menu"', false);
-            $response->assertSee('data-theme-toggle', false);
+            $response->assertDontSee('data-theme-toggle', false);
+            $response->assertDontSee('data-theme-option', false);
             $response->assertSee('<script src="/js/navbar.js?v=', false);
             $response->assertDontSee('Log in');
             $response->assertDontSee('Register');

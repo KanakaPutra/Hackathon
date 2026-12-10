@@ -20,3 +20,10 @@
 @php($mapScriptVersion = is_file(public_path('js/disaster-map.js')) ? filemtime(public_path('js/disaster-map.js')) : 1)
 <script src="/js/disaster-map.js?v={{ $mapScriptVersion }}" defer></script>
 @fluxAppearance
+<script>
+    try {
+        window.localStorage.setItem('flux.appearance', 'dark');
+    } catch {}
+    document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('light');
+</script>
