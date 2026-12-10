@@ -22,12 +22,13 @@
                 --chip-bg: #27272a;
             }
             * { box-sizing: border-box; }
+            html, body { max-width: 100%; overflow-x: clip; }
             body {
                 margin: 0;
-                min-height: 100vh;
+                min-height: 100dvh;
                 display: grid;
                 place-items: center;
-                padding: 1.5rem;
+                padding: 1rem;
                 background: var(--bg);
                 color: var(--text);
                 font-family: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -39,8 +40,12 @@
                 background: var(--card);
                 border: 1px solid var(--border);
                 border-radius: 1rem;
-                padding: 2rem;
+                padding: 1.5rem;
                 box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+            }
+            @media (min-width: 640px) {
+                body { padding: 1.5rem; }
+                .card { padding: 2rem; }
             }
             .brand {
                 display: flex;

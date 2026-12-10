@@ -71,31 +71,31 @@
     <div class="mx-auto max-w-7xl">
         <nav
             aria-label="{{ __('Main Navigation') }}"
-            class="pointer-events-auto relative flex items-center justify-between gap-2 sm:gap-3 py-1.5 sm:py-2"
+            class="pointer-events-auto relative flex w-full min-w-0 items-center justify-between gap-1.5 sm:gap-2.5 py-1.5 sm:py-2"
         >
             {{-- Brand --}}
             <a
                 href="{{ route('home') }}"
                 wire:navigate
                 aria-label="{{ config('app.name', 'KALDERA') }}"
-                class="liquid-glass-pill inline-flex h-9 sm:h-10 shrink-0 items-center justify-center rounded-full px-3 sm:px-3.5 transition hover:bg-white/10"
+                class="liquid-glass-pill inline-flex h-9 sm:h-10 shrink-0 items-center justify-center rounded-full px-2.5 sm:px-3.5 transition hover:bg-white/10"
             >
                 <img
                     src="/images/branding/kaldera-logo.png"
                     alt="{{ config('app.name', 'KALDERA') }}"
-                    class="h-4 sm:h-[19px] w-auto object-contain"
+                    class="h-3.5 sm:h-[18px] w-auto max-w-[92px] sm:max-w-none object-contain"
                 />
             </a>
 
             {{-- Desktop Segmented Pill Nav (no icons, hidden on mobile) --}}
-            <div class="liquid-glass-pill hidden lg:flex h-10 items-center gap-1 rounded-full p-1">
+            <div class="liquid-glass-pill hidden lg:flex h-10 items-center gap-0.5 xl:gap-1 rounded-full p-1">
                 @foreach ($navItems as $item)
                     @if ($item['children'] === [])
                         <a
                             href="{{ $item['href'] }}"
                             wire:navigate
                             @class([
-                                'inline-flex h-8 items-center justify-center rounded-full px-3 xl:px-4 text-[13px] xl:text-sm font-medium whitespace-nowrap transition',
+                                'inline-flex h-8 items-center justify-center rounded-full px-2 xl:px-3.5 text-[11.5px] xl:text-[13px] font-medium whitespace-nowrap transition',
                                 'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
                                 'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
                             ])
@@ -111,7 +111,7 @@
                                 aria-expanded="false"
                                 aria-controls="desktop-nav-dropdown-{{ $item['id'] }}"
                                 @class([
-                                    'inline-flex h-8 items-center justify-center gap-1 rounded-full px-3 xl:px-3.5 text-[13px] xl:text-sm font-medium whitespace-nowrap transition cursor-pointer',
+                                    'inline-flex h-8 items-center justify-center gap-1 rounded-full px-2 xl:px-3.5 text-[11.5px] xl:text-[13px] font-medium whitespace-nowrap transition cursor-pointer',
                                     'bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs' => $item['active'],
                                     'text-zinc-600 hover:text-zinc-950 hover:bg-white/75 dark:text-zinc-300 dark:hover:text-white dark:hover:bg-zinc-700/60' => ! $item['active'],
                                 ])
@@ -147,8 +147,8 @@
             {{-- Right Cluster: Search + Mobile Hamburger + Theme + Notifications + Admin Controls --}}
             <div class="flex flex-1 lg:flex-initial items-center justify-end gap-1.5 sm:gap-2 min-w-0">
                 {{-- Search Pill --}}
-                <div class="relative flex-1 min-w-0 max-w-[190px] sm:flex-initial sm:max-w-none sm:w-36 xl:w-44" data-navbar-popover>
-                    <div class="liquid-glass-pill flex h-9 sm:h-10 w-full items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-3.5 transition">
+                <div class="relative flex-1 min-w-0 max-w-[165px] sm:flex-initial sm:max-w-none sm:w-32 lg:w-24 xl:w-40" data-navbar-popover>
+                    <div class="liquid-glass-pill flex h-9 sm:h-10 w-full items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-3 transition">
                         <svg class="size-3.5 sm:size-4 shrink-0 text-zinc-400 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" />
                             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
@@ -178,7 +178,7 @@
                     {{-- Filter Popover --}}
                     <div
                         data-navbar-filter-menu
-                        class="hidden absolute right-0 mt-2 w-48 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
+                        class="hidden absolute right-0 mt-2 w-48 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
                     >
                         <div class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                             {{ __('Filter scope') }}
@@ -228,7 +228,7 @@
 
                     <div
                         data-navbar-notif-menu
-                        class="hidden absolute right-0 mt-2 w-72 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-3.5 shadow-lg z-50"
+                        class="hidden absolute right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-3.5 shadow-lg z-50"
                     >
                         <div data-notif-title class="text-xs font-semibold text-zinc-900 dark:text-white">{{ __('Peringatan Radius Siaga') }}</div>
                         <p data-notif-body class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
@@ -257,29 +257,45 @@
                             data-navbar-user-toggle
                             aria-expanded="false"
                             data-test="sidebar-menu-button"
-                            class="flex items-center gap-2.5 rounded-full py-0.5 ps-0.5 pe-0.5 md:pe-2.5 hover:bg-white/60 dark:hover:bg-zinc-800/70 transition cursor-pointer"
+                            @class([
+                                'flex items-center gap-2 rounded-full py-0.5 ps-0.5 pe-0.5 xl:pe-2.5 transition cursor-pointer',
+                                'hover:bg-white/60' => $floating,
+                                'hover:bg-zinc-800/70' => ! $floating,
+                            ])
                         >
                             <span class="flex size-8 sm:size-9 shrink-0 items-center justify-center rounded-full bg-emerald-950 text-emerald-300 text-xs font-semibold ring-1 ring-emerald-700/40 shadow-xs">
                                 {{ auth()->user()->initials() }}
                             </span>
 
-                            <span class="hidden md:flex flex-col text-start leading-tight">
-                                <span class="text-xs font-semibold text-zinc-900 dark:text-white truncate max-w-[130px]">
+                            <span class="hidden xl:flex flex-col text-start leading-tight">
+                                <span @class([
+                                    'text-xs font-semibold truncate max-w-[120px]',
+                                    'text-zinc-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]' => $floating,
+                                    'text-white' => ! $floating,
+                                ])>
                                     {{ auth()->user()->name }}
                                 </span>
-                                <span class="text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[130px]">
+                                <span @class([
+                                    'text-[11px] font-medium truncate max-w-[120px]',
+                                    'text-zinc-800 drop-shadow-[0_1px_2px_rgba(255,255,255,0.85)]' => $floating,
+                                    'text-zinc-400' => ! $floating,
+                                ])>
                                     {{ auth()->user()->email }}
                                 </span>
                             </span>
 
-                            <svg class="hidden md:block size-3.5 text-zinc-500 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg @class([
+                                'hidden xl:block size-3.5',
+                                'text-zinc-900' => $floating,
+                                'text-zinc-400' => ! $floating,
+                            ]) viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </button>
 
                         <div
                             data-navbar-user-menu
-                            class="hidden absolute right-0 mt-2 w-56 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
+                            class="hidden absolute right-0 mt-2 w-56 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-1.5 shadow-lg z-50"
                         >
                             <div class="px-2.5 py-2 border-b border-zinc-100 dark:border-zinc-800">
                                 <div class="text-xs font-semibold text-zinc-900 dark:text-white truncate">{{ auth()->user()->name }}</div>
@@ -323,7 +339,7 @@
                             <a
                                 href="{{ route('login') }}"
                                 wire:navigate
-                                class="liquid-glass-pill inline-flex h-9 sm:h-10 items-center justify-center rounded-full px-3.5 text-xs sm:text-[13px] font-medium text-zinc-100 hover:bg-white/15 transition whitespace-nowrap"
+                                class="liquid-glass-pill inline-flex h-9 sm:h-10 items-center justify-center rounded-full px-3 xl:px-3.5 text-xs xl:text-[13px] font-medium text-zinc-100 hover:bg-white/15 transition whitespace-nowrap"
                             >
                                 {{ __('Log in') }}
                             </a>
@@ -333,7 +349,7 @@
                             <a
                                 href="{{ route('register') }}"
                                 wire:navigate
-                                class="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-white px-4 text-xs sm:text-[13px] font-semibold text-zinc-950 shadow-xs hover:bg-zinc-200 transition whitespace-nowrap"
+                                class="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-white px-3.5 xl:px-4 text-xs xl:text-[13px] font-semibold text-zinc-950 shadow-xs hover:bg-zinc-200 transition whitespace-nowrap"
                             >
                                 {{ __('Register') }}
                             </a>

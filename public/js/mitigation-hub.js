@@ -401,7 +401,7 @@
                 btn.dataset.distance = String(v.distance_km ?? '');
                 btn.dataset.status = v.official_status || '';
                 btn.dataset.level = v.level_number !== null && v.level_number !== undefined ? String(v.level_number) : '';
-                btn.className = 'group flex items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer';
+                btn.className = 'group flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer';
 
                 const left = document.createElement('div');
                 left.className = 'min-w-0 flex-1';

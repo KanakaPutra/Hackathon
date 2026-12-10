@@ -12,11 +12,11 @@
         <x-navbar :floating="$fullBleed" />
 
         @if ($fullBleed)
-            <div class="w-full">
+            <div class="w-full overflow-x-clip">
                 {{ $slot }}
             </div>
         @else
-            <div class="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6">
+            <div class="mx-auto w-full max-w-7xl overflow-x-clip px-3 py-4 sm:px-6 sm:py-6">
                 {{ $slot }}
             </div>
         @endif

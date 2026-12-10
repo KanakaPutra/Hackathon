@@ -38,6 +38,11 @@
 }
 
 @layer base {
+    html,
+    body {
+        max-width: 100%;
+        overflow-x: clip;
+    }
 
     *,
     ::after,
@@ -244,10 +249,6 @@ select:focus[data-flux-control] {
 
     .dark .leaflet-container {
         background: #09090b;
-    }
-
-    [data-map-layer='dark'] #disaster-map .leaflet-tile-pane {
-        filter: invert(100%) hue-rotate(180deg) brightness(0.92) contrast(0.95) saturate(0.85);
     }
 
     .leaflet-control-attribution {

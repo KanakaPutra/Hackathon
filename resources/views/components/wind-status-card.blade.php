@@ -43,7 +43,7 @@
             </button>
 
             <div data-wind-menu
-                class="hidden absolute right-0 mt-2 w-64 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-2.5 shadow-lg z-30">
+                class="hidden absolute right-0 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-2.5 shadow-lg z-30">
                 <button type="button" data-wind-use-gps
                     class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 cursor-pointer">
                     <svg class="size-3.5 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none"
@@ -115,7 +115,7 @@
         </div>
 
         {{-- Compass Dial --}}
-        <div class="relative flex size-28 sm:size-36 shrink-0 items-center justify-center">
+        <div class="relative flex size-24 sm:size-36 shrink-0 items-center justify-center">
             <svg viewBox="0 0 160 160" class="size-full" aria-hidden="true">
                 {{-- Outer Tick Marks --}}
                 @for ($i = 0; $i < 48; $i++)
@@ -152,7 +152,7 @@
 
             {{-- Center Speed Hub (m/s) --}}
             <div
-                class="liquid-glass-pill absolute inset-0 m-auto flex size-13 sm:size-16 flex-col items-center justify-center rounded-full">
+                class="liquid-glass-pill absolute inset-0 m-auto flex size-12 sm:size-16 flex-col items-center justify-center rounded-full">
                 <span data-wind-ms
                     class="text-sm sm:text-base font-bold leading-none text-zinc-950 dark:text-white tabular-nums">
                     --

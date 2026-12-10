@@ -88,13 +88,13 @@
     </div>
 
     {{-- 4 PVMBG Status Level Summary Cards --}}
-    <div class="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div class="grid min-w-0 grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
         @foreach ($pvmbgLevels as $item)
             <button
                 type="button"
                 data-board-level-filter="{{ $item['level'] }}"
                 aria-pressed="false"
-                class="group flex flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition cursor-pointer {{ $item['cardClass'] }}"
+                class="group flex min-w-0 flex-col justify-between gap-2 rounded-2xl border p-3 text-left transition cursor-pointer {{ $item['cardClass'] }}"
             >
                 <div class="flex items-center justify-between gap-2">
                     <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide {{ $item['badgeClass'] }}">
@@ -138,7 +138,7 @@
 
         <div
             data-board-volcano-list
-            class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
+            class="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4"
         >
             @foreach ($initialVolcanoes as $volcano)
                 <button
@@ -149,7 +149,7 @@
                     data-region="{{ $volcano['region'] }}"
                     data-lat="{{ $volcano['latitude'] }}"
                     data-lon="{{ $volcano['longitude'] }}"
-                    class="group flex items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer"
+                    class="group flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer"
                 >
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center gap-1.5">

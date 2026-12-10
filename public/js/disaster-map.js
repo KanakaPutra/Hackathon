@@ -13,12 +13,11 @@
     let activeDetailSlug = null;
     let detailFetchController = null;
     const volcanoDetailCache = new Map();
-    const LAYER_STORAGE_KEY = 'disaster_map_layer_v2';
-    const LAYER_ORDER = ['dark', 'modern', 'relief', 'topo'];
+    const LAYER_STORAGE_KEY = 'disaster_map_layer_v3';
+    const LAYER_ORDER = ['relief', 'modern', 'topo'];
     const LAYER_LABELS = {
-        dark: 'Gelap',
-        modern: 'Modern',
         relief: 'Relief',
+        modern: 'Modern',
         topo: 'Topografi',
     };
 
@@ -32,7 +31,7 @@
             // Ignore storage errors
         }
 
-        return 'dark';
+        return 'relief';
     }
 
     function saveLayerMode(mode) {
@@ -43,7 +42,7 @@
         }
     }
 
-    let currentLayerMode = readSavedLayerMode(); // 'dark' | 'modern' | 'relief' | 'topo'
+    let currentLayerMode = readSavedLayerMode(); // 'relief' | 'modern' | 'topo'
     let hasCenteredOnUser = false;
     let lastCenteredKey = null;
     let mobilePanUnlocked = true;
@@ -69,12 +68,12 @@
             bounds: WORLD_BOUNDS,
         };
 
-        if (mode === 'relief') {
-            return L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
+        if (mode === 'modern') {
+            return L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
                 ...commonOptions,
                 subdomains: 'abc',
-                maxZoom: 20,
-                attribution: '&copy; OpenStreetMap &copy; CyclOSM',
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap &copy; Humanitarian OSM',
             });
         }
 
@@ -87,20 +86,17 @@
             });
         }
 
-        // 'dark' and 'modern' both use Humanitarian OpenStreetMap (HOT) — 100% open-source, no API key.
-        // 'dark' applies a midnight-navy CSS tile filter in app.css while keeping markers true-color.
-        return L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+        return L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
             ...commonOptions,
             subdomains: 'abc',
-            maxZoom: 19,
-            attribution: '&copy; OpenStreetMap &copy; Humanitarian OSM',
+            maxZoom: 20,
+            attribution: '&copy; OpenStreetMap &copy; CyclOSM',
         });
     }
 
     function syncMapTone() {
         const hasMap = Boolean(document.getElementById('disaster-map'));
-        const isLightLayer = hasMap && currentLayerMode !== 'dark';
-        document.documentElement.dataset.mapTone = isLightLayer ? 'light' : 'dark';
+        document.documentElement.dataset.mapTone = hasMap ? 'light' : 'dark';
         document.documentElement.dataset.mapLayer = hasMap ? currentLayerMode : '';
     }
 
@@ -119,7 +115,7 @@
 
         const labelEl = document.querySelector('[data-map-layer-label]');
         if (labelEl) {
-            labelEl.textContent = LAYER_LABELS[currentLayerMode] || 'Gelap';
+            labelEl.textContent = LAYER_LABELS[currentLayerMode] || 'Relief';
         }
     }
 

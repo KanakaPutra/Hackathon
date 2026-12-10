@@ -68,8 +68,8 @@
             #pwa-ui-host{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
             #pwa-ui-host > div{max-width:340px;}
             @media (max-width: 639.98px){
-                #pwa-ui-host{left:12px;right:12px;bottom:12px;align-items:stretch;}
-                #pwa-ui-host > div{max-width:none;}
+                #pwa-ui-host{left:12px;right:12px;bottom:10px;align-items:center;}
+                #pwa-ui-host > div{box-sizing:border-box;max-width:calc(100vw - 24px);overflow:hidden;font-size:11.5px !important;padding:7px 12px !important;border-radius:9999px !important;}
             }
         `;
         document.head.appendChild(style);
@@ -81,7 +81,7 @@
      */
     function syncUiOffset() {
         const host = document.getElementById('pwa-ui-host');
-        const height = host && host.childElementCount > 0 ? Math.ceil(host.getBoundingClientRect().height) + 8 : 0;
+        const height = host && host.childElementCount > 0 ? Math.ceil(host.getBoundingClientRect().height) + 6 : 0;
         document.documentElement.style.setProperty('--pwa-ui-offset', `${height}px`);
     }
 
@@ -114,7 +114,7 @@
             el.id = id;
             host.appendChild(el);
         }
-        el.style.cssText = `pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:${accentBg};color:#fafafa;border:1px solid ${accentBorder};box-shadow:0 10px 25px rgba(0,0,0,0.35);font-size:13px;line-height:1.35;`;
+        el.style.cssText = `pointer-events:auto;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;background:${accentBg};color:#fafafa;border:1px solid ${accentBorder};backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 25px rgba(0,0,0,0.4);font-size:12.5px;line-height:1.3;`;
         el.innerHTML = html;
         syncUiOffset();
         return el;
@@ -125,22 +125,34 @@
         syncUiOffset();
     }
 
+    let offlineBannerDismissed = false;
+
     function updateOfflineBanner() {
         if (!document.body) {
             return;
         }
 
         if (navigator.onLine) {
+            offlineBannerDismissed = false;
             removePill('pwa-offline-pill');
             return;
         }
 
-        createPill(
+        if (offlineBannerDismissed) {
+            return;
+        }
+
+        const pill = createPill(
             'pwa-offline-pill',
-            '<span style="width:8px;height:8px;border-radius:9999px;background:#f59e0b;flex-shrink:0;"></span><span><strong>Mode Offline</strong> — menampilkan halaman &amp; aset dari cache.</span>',
-            '#1c1917',
-            '#78350f'
+            '<span style="width:7px;height:7px;border-radius:9999px;background:#f59e0b;flex-shrink:0;"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>Mode Offline</strong> &bull; Data dari cache</span><button type="button" id="pwa-offline-dismiss" aria-label="Tutup" style="margin-left:4px;padding:0 4px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;">&times;</button>',
+            'rgba(15, 16, 22, 0.86)',
+            'rgba(245, 158, 11, 0.45)'
         );
+
+        pill.querySelector('#pwa-offline-dismiss')?.addEventListener('click', () => {
+            offlineBannerDismissed = true;
+            removePill('pwa-offline-pill');
+        });
     }
 
     function showUpdateBanner(worker) {

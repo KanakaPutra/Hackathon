@@ -7,7 +7,7 @@
         aria-expanded="false"
         aria-controls="kaldera-chatbot-panel"
         aria-label="{{ __('Buka HaloKALDERA Chatbot') }}"
-        class="kaldera-launcher pointer-events-auto liquid-glass-pill fixed bottom-[calc(1.25rem_+_var(--pwa-ui-offset,0px))] sm:bottom-5 left-3 sm:left-6 z-40 inline-flex items-center gap-2 rounded-full p-1.5 sm:ps-1.5 sm:pe-3.5 shadow-xl transition hover:scale-[1.03] active:scale-[0.96] cursor-pointer"
+        class="kaldera-launcher pointer-events-auto liquid-glass-pill fixed bottom-[calc(0.95rem_+_var(--pwa-ui-offset,0px))] sm:bottom-5 left-3 sm:left-6 z-40 inline-flex items-center gap-2 rounded-full p-1.5 sm:ps-1.5 sm:pe-3.5 shadow-xl transition-[bottom,transform] duration-200 hover:scale-[1.03] active:scale-[0.96] cursor-pointer"
     >
         <span class="kaldera-avatar relative flex size-8 shrink-0 items-center justify-center rounded-full border border-amber-500/40 text-sm shadow-inner">
             <span class="kaldera-launcher-k kaldera-logo-k font-extrabold" aria-hidden="true">K</span>
@@ -29,7 +29,7 @@
         aria-hidden="true"
         inert
         aria-label="{{ __('HaloKALDERA Chatbot') }}"
-        class="kaldera-chat-panel liquid-glass fixed bottom-[calc(4.5rem_+_var(--pwa-ui-offset,0px))] sm:bottom-20 left-3 sm:left-6 z-50 flex h-[min(540px,calc(76dvh_-_var(--pwa-ui-offset,0px)))] sm:h-[min(540px,76dvh)] w-[calc(100vw-1.5rem)] max-w-[390px] flex-col overflow-hidden rounded-3xl shadow-2xl"
+        class="kaldera-chat-panel liquid-glass fixed bottom-[calc(4.15rem_+_var(--pwa-ui-offset,0px))] sm:bottom-20 inset-x-3 sm:inset-x-auto sm:left-6 z-50 flex h-[min(520px,calc(100dvh_-_10.5rem_-_var(--pwa-ui-offset,0px)))] sm:h-[min(540px,76dvh)] sm:w-[390px] flex-col overflow-hidden rounded-3xl shadow-2xl"
     >
         {{-- Header --}}
         <header class="flex items-center justify-between gap-2 border-b border-white/10 px-4 py-3">

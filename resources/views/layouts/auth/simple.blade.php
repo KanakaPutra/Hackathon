@@ -6,8 +6,8 @@
     <body class="min-h-screen flex flex-col bg-slate-100/80 antialiased dark:bg-linear-to-b dark:from-neutral-950 dark:to-neutral-900">
         <x-navbar />
 
-        <div class="flex flex-1 flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div class="flex w-full max-w-sm flex-col gap-2">
+        <div class="flex w-full flex-1 flex-col items-center justify-center gap-6 overflow-x-clip p-4 sm:p-6 md:p-10">
+            <div class="flex w-full min-w-0 max-w-sm flex-col gap-2">
                 <a href="{{ route('home') }}" class="flex flex-col items-center gap-2 font-medium" wire:navigate>
                     <img
                         src="/images/branding/kaldera-logo.png"

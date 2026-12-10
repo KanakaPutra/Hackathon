@@ -6,7 +6,7 @@
 
 <div
     data-magma-attribution
-    class="liquid-glass-pill mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11px] text-zinc-300"
+    class="liquid-glass-pill mt-4 flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5 text-[11px] text-zinc-300 break-words"
 >
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span>
