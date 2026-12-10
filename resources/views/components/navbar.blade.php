@@ -235,8 +235,8 @@
                     </div>
                 </div>
 
-                {{-- Admin-Only Settings & Profile Menu --}}
-                @if (auth()->check() && auth()->user()->isAdmin())
+                {{-- Settings & Profile Menu (Auth) / Log in & Register (Guest) --}}
+                @auth
                     <a
                         href="{{ route('profile.edit') }}"
                         wire:navigate
@@ -292,13 +292,15 @@
                                 >
                                     {{ __('Settings') }}
                                 </a>
-                                <a
-                                    href="{{ route('register') }}"
-                                    wire:navigate
-                                    class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800 transition"
-                                >
-                                    {{ __('Register Admin') }}
-                                </a>
+                                @if (! auth()->user()->hasVerifiedEmail() && Route::has('verification.notice'))
+                                    <a
+                                        href="{{ route('verification.notice') }}"
+                                        wire:navigate
+                                        class="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-xs font-medium text-amber-400 hover:bg-zinc-800 transition"
+                                    >
+                                        {{ __('Verify Email') }}
+                                    </a>
+                                @endif
                             </div>
 
                             <form method="POST" action="{{ route('logout') }}" class="border-t border-zinc-100 dark:border-zinc-800 pt-1">
@@ -313,7 +315,29 @@
                             </form>
                         </div>
                     </div>
-                @endif
+                @else
+                    <div class="hidden sm:flex shrink-0 items-center gap-1.5">
+                        @if (Route::has('login'))
+                            <a
+                                href="{{ route('login') }}"
+                                wire:navigate
+                                class="liquid-glass-pill inline-flex h-9 sm:h-10 items-center justify-center rounded-full px-3.5 text-xs sm:text-[13px] font-medium text-zinc-100 hover:bg-white/15 transition whitespace-nowrap"
+                            >
+                                {{ __('Log in') }}
+                            </a>
+                        @endif
+
+                        @if (Route::has('register'))
+                            <a
+                                href="{{ route('register') }}"
+                                wire:navigate
+                                class="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-white px-4 text-xs sm:text-[13px] font-semibold text-zinc-950 shadow-xs hover:bg-zinc-200 transition whitespace-nowrap"
+                            >
+                                {{ __('Register') }}
+                            </a>
+                        @endif
+                    </div>
+                @endauth
             </div>
         </nav>
 
@@ -383,7 +407,7 @@
                 @endforeach
             </div>
 
-            @if (auth()->check() && auth()->user()->isAdmin())
+            @auth
                 <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 sm:hidden">
                     <div class="flex items-center justify-between gap-2">
                         <a
@@ -392,13 +416,6 @@
                             class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
                         >
                             {{ __('Settings') }}
-                        </a>
-                        <a
-                            href="{{ route('register') }}"
-                            wire:navigate
-                            class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-700 dark:text-zinc-200"
-                        >
-                            {{ __('Register Admin') }}
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="flex-1">
                             @csrf
@@ -411,7 +428,30 @@
                         </form>
                     </div>
                 </div>
-            @endif
+            @else
+                <div class="mt-3 pt-3 border-t border-zinc-200/70 dark:border-zinc-700/60 sm:hidden">
+                    <div class="flex items-center justify-between gap-2">
+                        @if (Route::has('login'))
+                            <a
+                                href="{{ route('login') }}"
+                                wire:navigate
+                                class="liquid-glass-pill inline-flex flex-1 items-center justify-center rounded-full px-3 py-2 text-xs font-medium text-zinc-100"
+                            >
+                                {{ __('Log in') }}
+                            </a>
+                        @endif
+                        @if (Route::has('register'))
+                            <a
+                                href="{{ route('register') }}"
+                                wire:navigate
+                                class="inline-flex flex-1 items-center justify-center rounded-full bg-white px-3 py-2 text-xs font-semibold text-zinc-950 shadow-xs"
+                            >
+                                {{ __('Register') }}
+                            </a>
+                        @endif
+                    </div>
+                </div>
+            @endauth
         </div>
     </div>
 </header>

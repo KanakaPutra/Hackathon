@@ -3,12 +3,46 @@
 namespace App\Http\Controllers;
 
 use App\Services\MagmaService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class MitigationController extends Controller
 {
     public function __construct(private readonly MagmaService $magmaService) {}
+
+    public function gunungApi(Request $request): View
+    {
+        $activeSection = $request->string('bagian')->toString() ?: 'Perubahan Tingkat Aktivitas';
+        $data = $this->magmaService->getVolcanoSectionData($activeSection);
+
+        return view('gunung-api', [
+            'activeSection' => $activeSection,
+            'magmaData' => $data,
+        ]);
+    }
+
+    public function gerakanTanah(Request $request): View
+    {
+        $activeSection = $request->string('bagian')->toString() ?: 'Prakiraan Gerakan Tanah';
+        $data = $this->magmaService->getGroundMovementReports();
+
+        return view('gerakan-tanah', [
+            'activeSection' => $activeSection,
+            'magmaData' => $data,
+        ]);
+    }
+
+    public function gempaBumiTsunami(Request $request): View
+    {
+        $activeSection = $request->string('bagian')->toString() ?: 'Gempabumi Terkini';
+        $data = $this->magmaService->getEarthquakeReports();
+
+        return view('gempa-bumi-tsunami', [
+            'activeSection' => $activeSection,
+            'magmaData' => $data,
+        ]);
+    }
 
     /**
      * Return nearest volcano distance, ash-wind direction assessment, and MAGMA attribution.
@@ -32,6 +66,22 @@ class MitigationController extends Controller
             clientIp: $request->ip(),
             focusSlug: $volcanoSlug,
         );
+
+        return response()->json($payload, 200, [
+            'Cache-Control' => 'public, max-age=120',
+        ]);
+    }
+
+    /**
+     * Return official MAGMA photo, visual observation, recommendation, and last eruption (VEN) for a volcano.
+     */
+    public function volcanoDetail(string $code): JsonResponse
+    {
+        if (! preg_match('/^[A-Za-z0-9_-]{2,40}$/', $code)) {
+            return response()->json(['available' => false, 'message' => 'Invalid volcano code.'], 422);
+        }
+
+        $payload = $this->magmaService->getVolcanoDetail($code);
 
         return response()->json($payload, 200, [
             'Cache-Control' => 'public, max-age=120',

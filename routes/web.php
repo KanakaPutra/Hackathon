@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdminRegisterController;
 use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\WindStatusController;
@@ -8,9 +7,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'dashboard')->name('home');
 Route::view('dashboard', 'dashboard')->name('dashboard');
-Route::view('gunung-api', 'gunung-api')->name('gunung-api');
-Route::view('gerakan-tanah', 'gerakan-tanah')->name('gerakan-tanah');
-Route::view('gempa-bumi-tsunami', 'gempa-bumi-tsunami')->name('gempa-bumi-tsunami');
+Route::get('gunung-api', [MitigationController::class, 'gunungApi'])->name('gunung-api');
+Route::get('gerakan-tanah', [MitigationController::class, 'gerakanTanah'])->name('gerakan-tanah');
+Route::get('gempa-bumi-tsunami', [MitigationController::class, 'gempaBumiTsunami'])->name('gempa-bumi-tsunami');
 Route::view('edukasi', 'edukasi')->name('edukasi');
 
 Route::get('manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
@@ -23,10 +22,6 @@ Route::prefix('api/weather')->group(function () {
 });
 
 Route::get('api/mitigation/nearby', [MitigationController::class, 'nearby'])->name('api.mitigation.nearby');
-
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('register', [AdminRegisterController::class, 'create'])->name('register');
-    Route::post('register', [AdminRegisterController::class, 'store'])->name('register.store');
-});
+Route::get('api/mitigation/volcano/{code}', [MitigationController::class, 'volcanoDetail'])->name('api.mitigation.volcano.detail');
 
 require __DIR__.'/settings.php';

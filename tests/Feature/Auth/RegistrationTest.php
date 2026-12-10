@@ -3,64 +3,52 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_cannot_access_registration_screen_or_submit_registration(): void
+    protected function setUp(): void
     {
-        $this->get(route('register'))->assertRedirect(route('login'));
+        parent::setUp();
 
-        $this->post(route('register.store'), [
-            'name' => 'Intruder',
-            'email' => 'intruder@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ])->assertRedirect(route('login'));
-
-        $this->assertDatabaseMissing('users', ['email' => 'intruder@example.com']);
+        $this->skipUnlessFortifyHas(Features::registration());
     }
 
-    public function test_non_admin_users_are_forbidden_from_registering_accounts(): void
+    public function test_registration_screen_can_be_rendered(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $response = $this->get(route('register'));
 
-        $this->actingAs($user)->get(route('register'))->assertForbidden();
-
-        $this->actingAs($user)->post(route('register.store'), [
-            'name' => 'Intruder',
-            'email' => 'intruder@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ])->assertForbidden();
-
-        $this->assertDatabaseMissing('users', ['email' => 'intruder@example.com']);
+        $response->assertOk();
+        $response->assertSee('Create an account');
     }
 
-    public function test_authenticated_admin_can_view_and_submit_admin_registration(): void
+    public function test_new_users_can_register_and_receive_verification_email(): void
     {
-        $admin = User::factory()->admin()->create();
+        Notification::fake();
 
-        $this->actingAs($admin)->get(route('register'))->assertOk();
-
-        $response = $this->actingAs($admin)->post(route('register.store'), [
-            'name' => 'Second Admin',
-            'email' => 'second-admin@example.com',
+        $response = $this->post(route('register.store'), [
+            'name' => 'John Doe',
+            'email' => 'john.doe@gmail.com',
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('register'));
+            ->assertRedirect(route('verification.notice'));
 
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticated();
 
-        $created = User::where('email', 'second-admin@example.com')->first();
-        $this->assertNotNull($created);
-        $this->assertTrue($created->isAdmin());
+        $user = User::where('email', 'john.doe@gmail.com')->first();
+        $this->assertNotNull($user);
+        $this->assertNull($user->email_verified_at);
+
+        Notification::assertSentTo($user, VerifyEmail::class);
     }
 }

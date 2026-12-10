@@ -11,20 +11,20 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered_without_public_register_link(): void
+    public function test_login_screen_can_be_rendered_with_register_link(): void
     {
         $response = $this->get(route('login'));
 
         $response->assertOk();
-        $response->assertDontSee('Sign up');
+        $response->assertSee('Sign up');
     }
 
-    public function test_admins_can_authenticate_using_the_login_screen(): void
+    public function test_users_can_authenticate_using_the_login_screen(): void
     {
-        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
 
         $response = $this->post(route('login.store'), [
-            'email' => $admin->email,
+            'email' => $user->email,
             'password' => 'password',
         ]);
 
@@ -32,28 +32,15 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasNoErrors()
             ->assertRedirect(route('home', absolute: false));
 
-        $this->assertAuthenticatedAs($admin);
+        $this->assertAuthenticatedAs($user);
     }
 
-    public function test_non_admin_users_cannot_authenticate(): void
+    public function test_users_can_not_authenticate_with_invalid_password(): void
     {
-        $user = User::factory()->create(['is_admin' => false]);
+        $user = User::factory()->create();
 
         $response = $this->post(route('login.store'), [
             'email' => $user->email,
-            'password' => 'password',
-        ]);
-
-        $response->assertSessionHasErrors('email');
-        $this->assertGuest();
-    }
-
-    public function test_admins_can_not_authenticate_with_invalid_password(): void
-    {
-        $admin = User::factory()->admin()->create();
-
-        $response = $this->post(route('login.store'), [
-            'email' => $admin->email,
             'password' => 'wrong-password',
         ]);
 
@@ -62,7 +49,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admins_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
+    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
     {
         $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
 
@@ -71,10 +58,10 @@ class AuthenticationTest extends TestCase
             'confirmPassword' => true,
         ]);
 
-        $admin = User::factory()->admin()->withTwoFactor()->create();
+        $user = User::factory()->withTwoFactor()->create();
 
         $response = $this->post(route('login.store'), [
-            'email' => $admin->email,
+            'email' => $user->email,
             'password' => 'password',
         ]);
 
@@ -82,11 +69,11 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_admins_can_logout(): void
+    public function test_users_can_logout(): void
     {
-        $admin = User::factory()->admin()->create();
+        $user = User::factory()->create();
 
-        $response = $this->actingAs($admin)->post(route('logout'));
+        $response = $this->actingAs($user)->post(route('logout'));
 
         $response->assertRedirect(route('home'));
 

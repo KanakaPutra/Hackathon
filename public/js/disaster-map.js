@@ -8,9 +8,42 @@
     let activeTileLayer = null;
     let userMarker = null;
     let monitoringCircle = null;
-    let volcanoMarker = null;
+    let volcanoMarkersLayer = null;
     let volcanoRadiusCircle = null;
-    let currentLayerMode = 'auto'; // 'auto' | 'terrain' | 'osm'
+    let activeDetailSlug = null;
+    let detailFetchController = null;
+    const volcanoDetailCache = new Map();
+    const LAYER_STORAGE_KEY = 'disaster_map_layer_v2';
+    const LAYER_ORDER = ['dark', 'modern', 'relief', 'topo'];
+    const LAYER_LABELS = {
+        dark: 'Gelap',
+        modern: 'Modern',
+        relief: 'Relief',
+        topo: 'Topografi',
+    };
+
+    function readSavedLayerMode() {
+        try {
+            const saved = localStorage.getItem(LAYER_STORAGE_KEY);
+            if (saved && LAYER_ORDER.includes(saved)) {
+                return saved;
+            }
+        } catch {
+            // Ignore storage errors
+        }
+
+        return 'dark';
+    }
+
+    function saveLayerMode(mode) {
+        try {
+            localStorage.setItem(LAYER_STORAGE_KEY, mode);
+        } catch {
+            // Ignore storage errors
+        }
+    }
+
+    let currentLayerMode = readSavedLayerMode(); // 'dark' | 'modern' | 'relief' | 'topo'
     let hasCenteredOnUser = false;
     let lastCenteredKey = null;
     let mobilePanUnlocked = true;
@@ -36,34 +69,39 @@
             bounds: WORLD_BOUNDS,
         };
 
-        if (mode === 'osm') {
-            return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        if (mode === 'relief') {
+            return L.tileLayer('https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', {
                 ...commonOptions,
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors',
+                subdomains: 'abc',
+                maxZoom: 20,
+                attribution: '&copy; OpenStreetMap &copy; CyclOSM',
             });
         }
 
-        if (mode === 'terrain') {
+        if (mode === 'topo') {
             return L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
                 ...commonOptions,
+                subdomains: 'abc',
                 maxZoom: 17,
                 attribution: '&copy; OpenStreetMap &copy; OpenTopoMap',
             });
         }
 
-        return L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        // 'dark' and 'modern' both use Humanitarian OpenStreetMap (HOT) — 100% open-source, no API key.
+        // 'dark' applies a midnight-navy CSS tile filter in app.css while keeping markers true-color.
+        return L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
             ...commonOptions,
-            subdomains: 'abcd',
-            maxZoom: 20,
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            subdomains: 'abc',
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap &copy; Humanitarian OSM',
         });
     }
 
     function syncMapTone() {
         const hasMap = Boolean(document.getElementById('disaster-map'));
-        const isLightLayer = hasMap && (currentLayerMode === 'terrain' || currentLayerMode === 'osm');
+        const isLightLayer = hasMap && currentLayerMode !== 'dark';
         document.documentElement.dataset.mapTone = isLightLayer ? 'light' : 'dark';
+        document.documentElement.dataset.mapLayer = hasMap ? currentLayerMode : '';
     }
 
     function applyTileLayer() {
@@ -81,12 +119,7 @@
 
         const labelEl = document.querySelector('[data-map-layer-label]');
         if (labelEl) {
-            labelEl.textContent =
-                currentLayerMode === 'osm'
-                    ? 'OSM'
-                    : currentLayerMode === 'terrain'
-                      ? 'Medan'
-                      : 'Peta';
+            labelEl.textContent = LAYER_LABELS[currentLayerMode] || 'Gelap';
         }
     }
 
@@ -233,8 +266,9 @@
             activeTileLayer = null;
             userMarker = null;
             monitoringCircle = null;
-            volcanoMarker = null;
+            volcanoMarkersLayer = null;
             volcanoRadiusCircle = null;
+            activeDetailSlug = null;
             hasCenteredOnUser = false;
             lastCenteredKey = null;
         }
@@ -269,6 +303,10 @@
         if (window.__latestWindPayload) {
             updateMapWithWindPayload(window.__latestWindPayload);
         }
+
+        if (window.__latestMitigationPayload?.all_volcanoes) {
+            renderAllVolcanoMarkers(window.__latestMitigationPayload.all_volcanoes);
+        }
     }
 
     document.addEventListener('click', (event) => {
@@ -298,10 +336,31 @@
             return;
         }
 
+        if (target.closest('[data-map-overview]') && mapInstance) {
+            const minZoom = mapInstance.getMinZoom();
+            const targetZoom = window.innerWidth < 640 ? Math.max(4, minZoom) : Math.max(5, minZoom);
+            mapInstance.flyTo([-2.5, 118.0], targetZoom, { duration: 1.0 });
+            return;
+        }
+
+        if (target.closest('[data-detail-close]')) {
+            closeVolcanoDetailPanel();
+            return;
+        }
+
+        const pinBtn = target.closest('[data-detail-pin]');
+        if (pinBtn instanceof HTMLButtonElement && activeDetailSlug) {
+            window.dispatchEvent(new CustomEvent('mitigation:pin-volcano', {
+                detail: { slug: activeDetailSlug },
+            }));
+            pinBtn.textContent = 'Dipantau ✓';
+            return;
+        }
+
         if (target.closest('[data-map-layer-toggle]')) {
-            const order = ['auto', 'terrain', 'osm'];
-            const nextIndex = (order.indexOf(currentLayerMode) + 1) % order.length;
-            currentLayerMode = order[nextIndex];
+            const nextIndex = (LAYER_ORDER.indexOf(currentLayerMode) + 1) % LAYER_ORDER.length;
+            currentLayerMode = LAYER_ORDER[nextIndex];
+            saveLayerMode(currentLayerMode);
             applyTileLayer();
             return;
         }
@@ -325,87 +384,416 @@
         }
     });
 
+    function getLevelVisuals(levelNumber) {
+        if (levelNumber === 4) {
+            return {
+                color: '#ef4444',
+                dotClass: 'size-2.5 shrink-0 rounded-full bg-red-500',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-red-500/40 bg-red-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-red-300',
+            };
+        }
+        if (levelNumber === 3) {
+            return {
+                color: '#f97316',
+                dotClass: 'size-2.5 shrink-0 rounded-full bg-orange-400',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-orange-500/40 bg-orange-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-orange-300',
+            };
+        }
+        if (levelNumber === 2) {
+            return {
+                color: '#f59e0b',
+                dotClass: 'size-2.5 shrink-0 rounded-full bg-amber-300',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300',
+            };
+        }
+        if (levelNumber === 1) {
+            return {
+                color: '#10b981',
+                dotClass: 'size-2.5 shrink-0 rounded-full bg-emerald-400',
+                badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300',
+            };
+        }
+
+        return {
+            color: '#f59e0b',
+            dotClass: 'size-2.5 shrink-0 rounded-full bg-amber-400',
+            badgeClass: 'inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300',
+        };
+    }
+
+    function createVolcanoIcon(L, levelNumber, isHighlighted = false) {
+        const { color } = getLevelVisuals(levelNumber);
+        const size = isHighlighted ? 32 : 24;
+        const inner = isHighlighted ? 24 : 20;
+        const svgSize = isHighlighted ? 12 : 10;
+
+        return L.divIcon({
+            className: '',
+            html: `<div style="position:relative;width:${size}px;height:${size}px;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                ${isHighlighted ? `<span class="user-location-pulse" style="position:absolute;inset:0;border-radius:9999px;background:${color}55;"></span>` : ''}
+                <span style="position:relative;display:flex;align-items:center;justify-content:center;width:${inner}px;height:${inner}px;border-radius:9999px;background:${color};border:2px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.45);">
+                    <svg width="${svgSize}" height="${svgSize}" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/></svg>
+                </span>
+            </div>`,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
+        });
+    }
+
+    function closeVolcanoDetailPanel() {
+        const card = document.querySelector('[data-map-volcano-detail]');
+        if (card) {
+            card.classList.add('hidden');
+            card.classList.remove('flex');
+        }
+        if (volcanoRadiusCircle && mapInstance) {
+            mapInstance.removeLayer(volcanoRadiusCircle);
+            volcanoRadiusCircle = null;
+        }
+        activeDetailSlug = null;
+    }
+
+    function formatIndonesianDate(dateStr, timeStr, timeZone) {
+        if (!dateStr) {
+            return '';
+        }
+        try {
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                const dateObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                if (!Number.isNaN(dateObj.getTime())) {
+                    const formatted = dateObj.toLocaleDateString('id-ID', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric',
+                    });
+                    return [formatted, timeStr ? `• ${timeStr}` : '', timeZone || ''].filter(Boolean).join(' ');
+                }
+            }
+        } catch {
+            // Fall back to raw date string
+        }
+
+        return [dateStr, timeStr, timeZone].filter(Boolean).join(' ');
+    }
+
+    function applyDetailPhoto(card, photoUrl, photoSource, volcanoName) {
+        const photoWrap = card.querySelector('[data-detail-photo-wrap]');
+        const photoImg = card.querySelector('[data-detail-photo]');
+        const photoCaption = card.querySelector('[data-detail-photo-caption]');
+
+        if (!photoWrap || !(photoImg instanceof HTMLImageElement)) {
+            return;
+        }
+
+        if (typeof photoUrl === 'string' && photoUrl.trim() !== '') {
+            photoImg.onerror = () => {
+                photoWrap.classList.add('hidden');
+            };
+            photoImg.src = photoUrl.trim();
+            photoImg.alt = volcanoName ? `Foto ${volcanoName}` : 'Foto Gunung Api';
+            if (photoCaption) {
+                photoCaption.textContent = photoSource || 'Foto Visual PVMBG';
+            }
+            photoWrap.classList.remove('hidden');
+        } else {
+            photoImg.removeAttribute('src');
+            photoWrap.classList.add('hidden');
+        }
+    }
+
+    function applyRichVolcanoDetail(card, data, volcanoName) {
+        if (!card || !data) {
+            return;
+        }
+
+        if (data.photo_url) {
+            applyDetailPhoto(card, data.photo_url, data.photo_source, volcanoName);
+        }
+
+        const eruptionDateEl = card.querySelector('[data-detail-eruption-date]');
+        const eruptionAgeEl = card.querySelector('[data-detail-eruption-age]');
+        const eruptionDescEl = card.querySelector('[data-detail-eruption-desc]');
+        const recBoxEl = card.querySelector('[data-detail-rec-box]');
+        const recTextEl = card.querySelector('[data-detail-rec-text]');
+
+        const eruption = data.last_eruption;
+        if (eruption && eruptionDateEl) {
+            eruptionDateEl.textContent =
+                formatIndonesianDate(eruption.date, eruption.time, eruption.time_zone) ||
+                eruption.display_datetime ||
+                'Tercatat di VEN MAGMA';
+
+            if (eruptionAgeEl) {
+                if (eruption.relative_label) {
+                    eruptionAgeEl.textContent = eruption.relative_label;
+                    eruptionAgeEl.classList.remove('hidden');
+                } else {
+                    eruptionAgeEl.classList.add('hidden');
+                }
+            }
+
+            if (eruptionDescEl) {
+                if (typeof eruption.visual_summary === 'string' && eruption.visual_summary.trim() !== '') {
+                    eruptionDescEl.textContent = eruption.visual_summary.trim();
+                    eruptionDescEl.classList.remove('hidden');
+                } else {
+                    eruptionDescEl.classList.add('hidden');
+                }
+            }
+        } else if (eruptionDateEl) {
+            eruptionDateEl.textContent = 'Belum ada catatan erupsi di database VEN MAGMA';
+            eruptionAgeEl?.classList.add('hidden');
+            eruptionDescEl?.classList.add('hidden');
+        }
+
+        if (recBoxEl && recTextEl && typeof data.recommendation === 'string' && data.recommendation.trim() !== '') {
+            recTextEl.textContent = data.recommendation.trim();
+            recBoxEl.classList.remove('hidden');
+        }
+    }
+
+    async function fetchAndRenderVolcanoDetail(code, volcanoName, expectedSlug) {
+        const card = document.querySelector('[data-map-volcano-detail]');
+        if (!card || !code) {
+            return;
+        }
+
+        const normalizedCode = String(code).trim().toUpperCase();
+        if (volcanoDetailCache.has(normalizedCode)) {
+            applyRichVolcanoDetail(card, volcanoDetailCache.get(normalizedCode), volcanoName);
+            return;
+        }
+
+        if (detailFetchController) {
+            detailFetchController.abort();
+        }
+        detailFetchController = new AbortController();
+
+        const eruptionDateEl = card.querySelector('[data-detail-eruption-date]');
+        const eruptionAgeEl = card.querySelector('[data-detail-eruption-age]');
+        const eruptionDescEl = card.querySelector('[data-detail-eruption-desc]');
+        if (eruptionDateEl) {
+            eruptionDateEl.textContent = 'Memuat riwayat erupsi...';
+        }
+        eruptionAgeEl?.classList.add('hidden');
+        eruptionDescEl?.classList.add('hidden');
+
+        try {
+            const response = await fetch(`/api/mitigation/volcano/${encodeURIComponent(normalizedCode)}`, {
+                headers: { Accept: 'application/json' },
+                signal: detailFetchController.signal,
+            });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            if (data && data.available) {
+                volcanoDetailCache.set(normalizedCode, data);
+                if (activeDetailSlug === expectedSlug) {
+                    applyRichVolcanoDetail(card, data, volcanoName);
+                }
+            } else if (activeDetailSlug === expectedSlug && eruptionDateEl) {
+                eruptionDateEl.textContent = 'Riwayat erupsi belum tersedia saat ini.';
+            }
+        } catch (error) {
+            if (error?.name === 'AbortError') {
+                return;
+            }
+            if (activeDetailSlug === expectedSlug && eruptionDateEl) {
+                eruptionDateEl.textContent = 'Tidak dapat memuat riwayat erupsi (offline/jaringan).';
+            }
+        }
+    }
+
+    function openVolcanoDetailPanel(detail) {
+        const card = document.querySelector('[data-map-volcano-detail]');
+        if (!card || !detail) {
+            return;
+        }
+
+        activeDetailSlug = detail.slug || null;
+        const visuals = getLevelVisuals(Number(detail.level_number));
+
+        applyDetailPhoto(card, detail.photo_url || null, 'Foto Visual VAR PVMBG', detail.name || 'Gunung Api');
+
+        const dotEl = card.querySelector('[data-detail-level-dot]');
+        const nameEl = card.querySelector('[data-detail-name]');
+        const regionEl = card.querySelector('[data-detail-region]');
+        const statusBadgeEl = card.querySelector('[data-detail-status-badge]');
+        const distEl = card.querySelector('[data-detail-distance]');
+        const elevEl = card.querySelector('[data-detail-elevation]');
+        const coordsEl = card.querySelector('[data-detail-coords]');
+        const ashBoxEl = card.querySelector('[data-detail-ash-box]');
+        const ashTitleEl = card.querySelector('[data-detail-ash-title]');
+        const ashDescEl = card.querySelector('[data-detail-ash-desc]');
+        const recBoxEl = card.querySelector('[data-detail-rec-box]');
+        const recTextEl = card.querySelector('[data-detail-rec-text]');
+        const pinBtn = card.querySelector('[data-detail-pin]');
+
+        if (dotEl) {
+            dotEl.className = visuals.dotClass;
+        }
+        if (nameEl) {
+            nameEl.textContent = detail.name || 'Gunung Api';
+        }
+        if (regionEl) {
+            regionEl.textContent = detail.region || 'Indonesia';
+        }
+        if (statusBadgeEl) {
+            statusBadgeEl.className = visuals.badgeClass;
+            statusBadgeEl.textContent = detail.official_status || 'Menunggu API Resmi MAGMA';
+        }
+        if (distEl) {
+            distEl.textContent = typeof detail.distance_km === 'number' && Number.isFinite(detail.distance_km)
+                ? `${detail.distance_km.toFixed(1)} km`
+                : '-- km';
+        }
+        if (elevEl) {
+            elevEl.textContent = typeof detail.elevation_m === 'number' && detail.elevation_m > 0
+                ? `${detail.elevation_m.toLocaleString('id-ID')} mdpl`
+                : '-- mdpl';
+        }
+        if (coordsEl) {
+            const lat = Number(detail.latitude);
+            const lon = Number(detail.longitude);
+            coordsEl.textContent = Number.isFinite(lat) && Number.isFinite(lon)
+                ? `${lat.toFixed(2)}, ${lon.toFixed(2)}`
+                : '--';
+        }
+
+        const ash = detail.ash_wind;
+        if (ash && ashTitleEl && ashDescEl && ashBoxEl) {
+            ashTitleEl.textContent = ash.label || 'Arah Angin Abu';
+            ashDescEl.textContent = ash.description || '';
+            const isDownwind = ash.status === 'downwind';
+            ashBoxEl.className = `rounded-2xl border px-3 py-2 text-[11px] ${
+                isDownwind
+                    ? 'border-amber-400/40 bg-amber-500/15 text-amber-100'
+                    : 'border-white/10 bg-zinc-900/40 text-zinc-200'
+            }`;
+        } else if (ashTitleEl && ashDescEl) {
+            ashTitleEl.textContent = 'Arah Angin Abu';
+            ashDescEl.textContent = 'Mengikuti data arah angin real-time lokasi Anda.';
+        }
+
+        if (recBoxEl && recTextEl) {
+            if (typeof detail.recommendation === 'string' && detail.recommendation.trim() !== '') {
+                recTextEl.textContent = detail.recommendation.trim();
+                recBoxEl.classList.remove('hidden');
+            } else {
+                recBoxEl.classList.add('hidden');
+            }
+        }
+
+        if (pinBtn) {
+            pinBtn.textContent = 'Pantau Gunung Ini';
+        }
+
+        card.classList.remove('hidden');
+        card.classList.add('flex');
+
+        const volcanoCode = detail.code || detail.slug;
+        if (volcanoCode) {
+            fetchAndRenderVolcanoDetail(volcanoCode, detail.name || 'Gunung Api', activeDetailSlug);
+        }
+    }
+
+    function renderAllVolcanoMarkers(volcanoes) {
+        if (!mapInstance || !window.L || !Array.isArray(volcanoes)) {
+            return;
+        }
+        const L = window.L;
+
+        if (!volcanoMarkersLayer) {
+            volcanoMarkersLayer = L.layerGroup().addTo(mapInstance);
+        } else {
+            volcanoMarkersLayer.clearLayers();
+        }
+
+        volcanoes.forEach((v) => {
+            const lat = Number(v.latitude);
+            const lon = Number(v.longitude);
+            if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+                return;
+            }
+
+            const marker = L.marker([lat, lon], {
+                icon: createVolcanoIcon(L, Number(v.level_number), v.slug === activeDetailSlug),
+            });
+
+            const distLabel = typeof v.distance_km === 'number' ? ` • ${v.distance_km.toFixed(0)} km` : '';
+            marker.bindTooltip(`${v.name}${distLabel}`, {
+                direction: 'top',
+                offset: [0, -10],
+            });
+
+            marker.on('click', () => {
+                focusVolcanoOnMap(v);
+            });
+
+            marker.addTo(volcanoMarkersLayer);
+        });
+    }
+
     function focusVolcanoOnMap(detail) {
         if (!mapInstance || !window.L || !detail) {
             return;
         }
-        const lat = Number(detail.latitude);
-        const lon = Number(detail.longitude);
+
+        // Enrich with full record from latest payload if available (includes elevation, recommendation, ash_wind)
+        const all = window.__latestMitigationPayload?.all_volcanoes;
+        const matched = Array.isArray(all) && detail.slug
+            ? all.find((item) => item.slug === detail.slug)
+            : null;
+        const fullDetail = matched ? { ...detail, ...matched } : detail;
+
+        const lat = Number(fullDetail.latitude);
+        const lon = Number(fullDetail.longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
             return;
         }
 
         const L = window.L;
         const coords = [lat, lon];
-        const levelColorMap = {
-            4: '#ef4444',
-            3: '#f97316',
-            2: '#f59e0b',
-            1: '#10b981',
-        };
-        const accentColor = levelColorMap[Number(detail.level_number)] || '#f59e0b';
+        const { color: accentColor } = getLevelVisuals(Number(fullDetail.level_number));
 
-        if (volcanoMarker) {
-            mapInstance.removeLayer(volcanoMarker);
-        }
         if (volcanoRadiusCircle) {
             mapInstance.removeLayer(volcanoRadiusCircle);
         }
-
-        const icon = L.divIcon({
-            className: '',
-            html: `<div style="position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">
-                <span class="user-location-pulse" style="position:absolute;inset:0;border-radius:9999px;background:${accentColor}55;"></span>
-                <span style="position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${accentColor};border:2px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/></svg>
-                </span>
-            </div>`,
-            iconSize: [30, 30],
-            iconAnchor: [15, 15],
-        });
 
         volcanoRadiusCircle = L.circle(coords, {
             radius: 5000,
             color: accentColor,
             weight: 1.5,
             dashArray: '5 5',
-            opacity: 0.7,
+            opacity: 0.75,
             fillColor: accentColor,
-            fillOpacity: 0.12,
+            fillOpacity: 0.14,
         }).addTo(mapInstance);
 
-        const popupEl = document.createElement('div');
-        popupEl.style.cssText = 'min-width:170px;font-family:var(--font-sans);line-height:1.4;';
+        openVolcanoDetailPanel(fullDetail);
 
-        const titleEl = document.createElement('div');
-        titleEl.style.cssText = 'font-weight:700;font-size:13px;color:#ffffff;';
-        titleEl.textContent = detail.name || 'Gunung Api';
-
-        const regionEl = document.createElement('div');
-        regionEl.style.cssText = 'font-size:11px;color:#a1a1aa;margin-top:2px;';
-        regionEl.textContent = detail.region || '';
-
-        const statusEl = document.createElement('div');
-        statusEl.style.cssText = `font-size:11px;font-weight:600;color:${accentColor};margin-top:6px;`;
-        statusEl.textContent = detail.official_status || 'Menunggu API Resmi MAGMA';
-
-        popupEl.append(titleEl, regionEl, statusEl);
-
-        if (typeof detail.distance_km === 'number' && Number.isFinite(detail.distance_km)) {
-            const distEl = document.createElement('div');
-            distEl.style.cssText = 'font-size:11px;color:#d4d4d8;margin-top:2px;';
-            distEl.textContent = `Jarak: ${detail.distance_km.toFixed(1)} km dari lokasi Anda`;
-            popupEl.appendChild(distEl);
+        if (Array.isArray(all)) {
+            renderAllVolcanoMarkers(all);
         }
 
-        volcanoMarker = L.marker(coords, { icon }).addTo(mapInstance);
-        volcanoMarker.bindPopup(popupEl, { offset: [0, -10], closeButton: true });
-
-        mapInstance.flyTo(coords, 11, { duration: 1.1 });
-        setTimeout(() => {
-            volcanoMarker?.openPopup();
-        }, 400);
+        const targetZoom = Math.max(mapInstance.getZoom(), 10);
+        mapInstance.flyTo(coords, Math.min(targetZoom, 12), { duration: 1.0 });
     }
+
+    window.addEventListener('mitigation:updated', (event) => {
+        const all = event?.detail?.payload?.all_volcanoes;
+        if (Array.isArray(all)) {
+            renderAllVolcanoMarkers(all);
+            if (activeDetailSlug) {
+                const updated = all.find((item) => item.slug === activeDetailSlug);
+                if (updated) {
+                    openVolcanoDetailPanel(updated);
+                }
+            }
+        }
+    });
 
     window.addEventListener('map:focus-volcano', (event) => {
         if (event?.detail) {
@@ -416,12 +804,6 @@
     window.addEventListener('wind:updated', (event) => {
         if (event?.detail?.payload) {
             updateMapWithWindPayload(event.detail.payload);
-        }
-    });
-
-    window.addEventListener('theme:changed', () => {
-        if (currentLayerMode === 'auto') {
-            applyTileLayer();
         }
     });
 

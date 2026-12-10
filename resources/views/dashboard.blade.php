@@ -21,6 +21,124 @@
             </div>
         </div>
 
+        {{-- Floating Interactive Volcano Detail Card (appears when a volcano marker on map is clicked) --}}
+        <aside
+            data-map-volcano-detail
+            aria-label="{{ __('Detail Gunung Api Terpilih') }}"
+            class="pointer-events-auto liquid-glass hidden absolute top-30 sm:top-33 left-3 sm:left-6 z-20 max-h-[calc(100dvh-9.5rem)] w-[calc(100vw-1.5rem)] max-w-[356px] flex-col gap-3 overflow-y-auto rounded-3xl p-4 shadow-2xl no-scrollbar"
+        >
+            {{-- Official Volcano Photo Preview (from MAGMA VAR / VEN) --}}
+            <div data-detail-photo-wrap class="hidden relative h-36 sm:h-40 w-full shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-zinc-950/70">
+                <img
+                    data-detail-photo
+                    src=""
+                    alt=""
+                    loading="lazy"
+                    class="h-full w-full object-cover"
+                />
+                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+                <span
+                    data-detail-photo-caption
+                    class="absolute bottom-2 left-2.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200 backdrop-blur-md"
+                >
+                    {{ __('Foto Visual PVMBG') }}
+                </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-2.5">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span data-detail-level-dot class="size-2.5 shrink-0 rounded-full bg-amber-400"></span>
+                        <h2 data-detail-name class="truncate text-sm sm:text-base font-bold text-white">
+                            --
+                        </h2>
+                    </div>
+                    <p data-detail-region class="mt-0.5 truncate text-[11px] text-zinc-400">
+                        --
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    data-detail-close
+                    aria-label="{{ __('Tutup detail gunung api') }}"
+                    class="liquid-glass-pill inline-flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:text-white transition cursor-pointer"
+                >
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                    data-detail-status-badge
+                    class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300"
+                >
+                    {{ __('Menunggu API Resmi MAGMA') }}
+                </span>
+                <span class="text-[10px] text-zinc-400">MAGMA Indonesia, PVMBG</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5">
+                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
+                    <div class="text-[10px] text-zinc-400">{{ __('Jarak') }}</div>
+                    <div data-detail-distance class="mt-0.5 text-xs font-bold text-white tabular-nums">-- km</div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
+                    <div class="text-[10px] text-zinc-400">{{ __('Ketinggian') }}</div>
+                    <div data-detail-elevation class="mt-0.5 text-xs font-bold text-white tabular-nums">-- mdpl</div>
+                </div>
+                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
+                    <div class="text-[10px] text-zinc-400">{{ __('Koordinat') }}</div>
+                    <div data-detail-coords class="mt-0.5 truncate text-[11px] font-semibold text-zinc-200 tabular-nums">--</div>
+                </div>
+            </div>
+
+            {{-- Last Eruption Record (VEN MAGMA) --}}
+            <div data-detail-eruption-box class="rounded-2xl border border-rose-400/25 bg-rose-500/10 px-3 py-2.5 text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-rose-300">{{ __('Erupsi Terakhir (VEN)') }}</span>
+                    <span
+                        data-detail-eruption-age
+                        class="hidden rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200"
+                    ></span>
+                </div>
+                <div data-detail-eruption-date class="mt-1 font-semibold text-white">
+                    {{ __('Memuat riwayat erupsi...') }}
+                </div>
+                <p data-detail-eruption-desc class="mt-1 hidden line-clamp-3 leading-snug text-zinc-300"></p>
+            </div>
+
+            <div data-detail-ash-box class="rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 text-[11px]">
+                <div data-detail-ash-title class="font-semibold text-white">{{ __('Arah Angin Abu') }}</div>
+                <p data-detail-ash-desc class="mt-0.5 leading-snug text-zinc-300">--</p>
+            </div>
+
+            <div data-detail-rec-box class="hidden rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-[11px]">
+                <div class="font-semibold text-amber-300">{{ __('Rekomendasi PVMBG') }}</div>
+                <p data-detail-rec-text class="mt-0.5 line-clamp-4 leading-snug text-zinc-200"></p>
+            </div>
+
+            <div class="flex items-center gap-2 pt-0.5">
+                <button
+                    type="button"
+                    data-detail-pin
+                    class="liquid-glass-pill flex-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/15 transition cursor-pointer"
+                >
+                    {{ __('Pantau Gunung Ini') }}
+                </button>
+                <a
+                    href="{{ route('gunung-api', ['bagian' => 'VAR (Laporan Aktivitas)']) }}"
+                    wire:navigate
+                    class="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-300 transition"
+                >
+                    <span>{{ __('Detail') }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+        </aside>
+
         {{-- Floating Right Map Controls --}}
         <div class="pointer-events-auto absolute right-3 sm:right-6 bottom-[calc(5rem_+_var(--pwa-ui-offset,0px))] sm:bottom-22 flex flex-col items-end gap-2">
             <button
@@ -37,6 +155,19 @@
 
             <button
                 type="button"
+                data-map-overview
+                title="{{ __('Lihat Sebaran Gunung Api Indonesia') }}"
+                aria-label="{{ __('Lihat Sebaran Gunung Api Indonesia') }}"
+                class="liquid-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-zinc-800 dark:text-zinc-100 cursor-pointer"
+            >
+                <svg class="size-3.5 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M12 3 2 20h20L12 3Z" />
+                </svg>
+                <span>{{ __('Gunung RI') }}</span>
+            </button>
+
+            <button
+                type="button"
                 data-map-layer-toggle
                 aria-label="{{ __('Switch map layer') }}"
                 class="liquid-glass-pill inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium text-zinc-800 dark:text-zinc-100 cursor-pointer"
@@ -44,7 +175,7 @@
                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Zm0 9 9 4.5-9 4.5-9-4.5 9-4.5Z" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-                <span data-map-layer-label>{{ __('Peta') }}</span>
+                <span data-map-layer-label>{{ __('Gelap') }}</span>
             </button>
 
             <button

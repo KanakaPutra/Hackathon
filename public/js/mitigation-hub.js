@@ -488,6 +488,11 @@
         });
 
         renderVolcanoStatusBoard(payload, isCachedOffline);
+
+        window.__latestMitigationPayload = payload;
+        window.dispatchEvent(new CustomEvent('mitigation:updated', {
+            detail: { payload, isCachedOffline },
+        }));
     }
 
     async function fetchNearbyOverview(lat = null, lon = null) {
@@ -776,6 +781,15 @@
             fetchNearbyOverview();
         }
     }
+
+    window.addEventListener('mitigation:pin-volcano', (event) => {
+        const slug = event?.detail?.slug;
+        if (typeof slug === 'string') {
+            setPinnedVolcano(slug);
+            const loc = window.__latestWindPayload?.location;
+            fetchNearbyOverview(loc?.latitude ?? null, loc?.longitude ?? null);
+        }
+    });
 
     window.addEventListener('wind:updated', (event) => {
         const loc = event?.detail?.payload?.location;

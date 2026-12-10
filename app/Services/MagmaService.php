@@ -2,12 +2,19 @@
 
 namespace App\Services;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class MagmaService
 {
+    private const TOKEN_CACHE_KEY = 'magma_api_bearer_token';
+
+    private const LOGIN_COOLDOWN_KEY = 'magma_api_login_cooldown';
+
+    private const LOGIN_LOCK_KEY = 'magma_api_login_lock';
+
     public function __construct(private readonly WindWeatherService $windWeatherService) {}
 
     public function hasCredentials(): bool
@@ -19,7 +26,9 @@ class MagmaService
     }
 
     /**
-     * Authenticate against MAGMA API from backend only and cache bearer token (max 1x/hour).
+     * Authenticate against official MAGMA Open API v2 from backend only and persist bearer token.
+     * Official endpoint: POST {{url}}/api/login/stakeholder?app_id=...&secret_key=...
+     * Rate limit: max 1 successful login per hour per app_id. Token remains valid until expired_at.
      */
     public function getAccessToken(): ?string
     {
@@ -27,36 +36,91 @@ class MagmaService
             return null;
         }
 
-        $ttlMinutes = (int) config('magma.token_ttl_minutes', 55);
+        /** @var mixed $cachedToken */
+        $cachedToken = Cache::get(self::TOKEN_CACHE_KEY);
+        if (is_string($cachedToken) && $cachedToken !== '') {
+            return $cachedToken;
+        }
 
-        /** @var string|null $token */
-        $token = Cache::remember('magma_api_bearer_token', now()->addMinutes($ttlMinutes), function (): ?string {
-            $baseUrl = (string) config('magma.base_url', 'https://magma.esdm.go.id/api');
+        $persistedToken = $this->readPersistedToken();
+        if ($persistedToken !== null) {
+            Cache::put(self::TOKEN_CACHE_KEY, $persistedToken['token'], $persistedToken['expires_at']);
 
-            try {
-                $response = Http::timeout(6)->acceptJson()->post("{$baseUrl}/login", [
-                    'app_id' => (string) config('magma.app_id'),
-                    'secret_key' => (string) config('magma.secret_key'),
-                ]);
+            return $persistedToken['token'];
+        }
 
-                if (! $response->successful()) {
-                    return null;
-                }
+        if (Cache::has(self::LOGIN_COOLDOWN_KEY)) {
+            return null;
+        }
 
-                /** @var mixed $token */
-                $token = $response->json('token') ?? $response->json('access_token') ?? $response->json('data.token');
+        $lock = Cache::lock(self::LOGIN_LOCK_KEY, 15);
+        if (! $lock->get()) {
+            /** @var mixed $tokenAfterWait */
+            $tokenAfterWait = Cache::get(self::TOKEN_CACHE_KEY);
 
-                return is_string($token) && $token !== '' ? $token : null;
-            } catch (Throwable) {
+            return is_string($tokenAfterWait) && $tokenAfterWait !== '' ? $tokenAfterWait : null;
+        }
+
+        try {
+            /** @var mixed $recheckedToken */
+            $recheckedToken = Cache::get(self::TOKEN_CACHE_KEY);
+            if (is_string($recheckedToken) && $recheckedToken !== '') {
+                return $recheckedToken;
+            }
+
+            $baseUrl = $this->baseUrl();
+            $query = http_build_query([
+                'app_id' => (string) config('magma.app_id'),
+                'secret_key' => (string) config('magma.secret_key'),
+            ]);
+
+            $response = Http::timeout(10)
+                ->acceptJson()
+                ->post("{$baseUrl}/api/login/stakeholder?{$query}");
+
+            if ($response->status() === 429) {
+                $retryAfterHeader = $response->header('Retry-After');
+                $retryAfter = is_numeric($retryAfterHeader) ? max(60, (int) $retryAfterHeader) : 3600;
+                Cache::put(self::LOGIN_COOLDOWN_KEY, true, now()->addSeconds($retryAfter));
+
                 return null;
             }
-        });
 
-        return $token;
+            if (! $response->successful()) {
+                Cache::put(self::LOGIN_COOLDOWN_KEY, true, now()->addMinutes(5));
+
+                return null;
+            }
+
+            /** @var mixed $token */
+            $token = $response->json('token')
+                ?? $response->json('access_token')
+                ?? $response->json('data.token');
+
+            if (! is_string($token) || $token === '') {
+                Cache::put(self::LOGIN_COOLDOWN_KEY, true, now()->addMinutes(5));
+
+                return null;
+            }
+
+            $expiresAt = $this->resolveTokenExpiry($response->json('expired_at'));
+
+            Cache::put(self::TOKEN_CACHE_KEY, $token, $expiresAt);
+            Cache::put(self::LOGIN_COOLDOWN_KEY, true, now()->addMinutes(60));
+            $this->persistToken($token, $expiresAt);
+
+            return $token;
+        } catch (Throwable) {
+            Cache::put(self::LOGIN_COOLDOWN_KEY, true, now()->addMinutes(5));
+
+            return null;
+        } finally {
+            $lock->release();
+        }
     }
 
     /**
-     * Compute nearest monitored volcanoes, ash-wind trajectory relative to user, and attribution metadata.
+     * Compute nearest monitored volcanoes, PVMBG 4-level summary, ash-wind trajectory, and attribution.
      *
      * @return array<string, mixed>
      */
@@ -100,35 +164,65 @@ class MagmaService
             $windSpeedKmh = isset($wind['speed_kmh']) ? (float) $wind['speed_kmh'] : null;
         }
 
-        $officialLevels = $this->fetchOfficialVolcanoLevels();
-        $apiConnected = $officialLevels !== null;
+        $officialVolcanoes = $this->fetchOfficialVolcanoes();
+        $apiConnected = $officialVolcanoes !== null && $officialVolcanoes !== [];
 
-        /** @var array<int, array{slug: string, name: string, region: string, latitude: float, longitude: float}> $volcanoes */
-        $volcanoes = config('magma.volcano_coordinates', []);
+        $sourceVolcanoes = [];
+        if ($apiConnected) {
+            $sourceVolcanoes = $officialVolcanoes;
+        } else {
+            /** @var array<int, array{slug: string, name: string, region: string, latitude: float, longitude: float, elevation_m?: int}> $fallbackVolcanoes */
+            $fallbackVolcanoes = config('magma.volcano_coordinates', []);
+            foreach ($fallbackVolcanoes as $volcano) {
+                $sourceVolcanoes[] = [
+                    'slug' => $volcano['slug'],
+                    'code' => strtoupper($volcano['slug']),
+                    'name' => $volcano['name'],
+                    'region' => $volcano['region'],
+                    'latitude' => $volcano['latitude'],
+                    'longitude' => $volcano['longitude'],
+                    'elevation_m' => $volcano['elevation_m'] ?? null,
+                    'official_status' => null,
+                    'level_number' => null,
+                    'recommendation' => null,
+                    'visual_summary' => null,
+                    'photo_url' => null,
+                    'report_date' => null,
+                    'has_vona' => false,
+                ];
+            }
+        }
+
         $computed = [];
         $levelCounts = [4 => 0, 3 => 0, 2 => 0, 1 => 0];
 
-        foreach ($volcanoes as $volcano) {
+        foreach ($sourceVolcanoes as $volcano) {
             $distanceKm = round($this->haversineKm($userLat, $userLon, $volcano['latitude'], $volcano['longitude']), 1);
             $bearingToUserDeg = $this->bearingDegrees($volcano['latitude'], $volcano['longitude'], $userLat, $userLon);
             $ashAssessment = $this->assessAshWindDirection($bearingToUserDeg, $windDirDeg, $distanceKm);
 
-            $officialStatus = $officialLevels[$volcano['slug']] ?? null;
-            $levelNumber = $this->parseOfficialLevelNumber($officialStatus);
-            if ($levelNumber !== null) {
+            $levelNumber = $volcano['level_number'];
+            if ($levelNumber !== null && isset($levelCounts[$levelNumber])) {
                 $levelCounts[$levelNumber]++;
             }
 
             $computed[] = [
                 'slug' => $volcano['slug'],
+                'code' => $volcano['code'],
                 'name' => $volcano['name'],
                 'region' => $volcano['region'],
                 'latitude' => $volcano['latitude'],
                 'longitude' => $volcano['longitude'],
+                'elevation_m' => $volcano['elevation_m'],
                 'distance_km' => $distanceKm,
                 'bearing_to_user_deg' => $bearingToUserDeg,
-                'official_status' => $officialStatus,
+                'official_status' => $volcano['official_status'],
                 'level_number' => $levelNumber,
+                'recommendation' => $volcano['recommendation'],
+                'visual_summary' => $volcano['visual_summary'],
+                'photo_url' => $volcano['photo_url'],
+                'report_date' => $volcano['report_date'],
+                'has_vona' => $volcano['has_vona'],
                 'ash_wind' => $ashAssessment,
             ];
         }
@@ -137,8 +231,13 @@ class MagmaService
 
         $selected = $computed[0] ?? null;
         if ($focusSlug !== null && $focusSlug !== '') {
+            $needle = strtolower(trim($focusSlug));
             foreach ($computed as $item) {
-                if ($item['slug'] === $focusSlug) {
+                if (
+                    $item['slug'] === $needle
+                    || strtolower($item['code']) === $needle
+                    || strtolower($item['name']) === $needle
+                ) {
                     $selected = $item;
                     break;
                 }
@@ -170,19 +269,7 @@ class MagmaService
             ],
             'selected_volcano' => $selected,
             'nearby_volcanoes' => array_slice($computed, 0, 5),
-            'all_volcanoes' => array_map(
-                static fn (array $v): array => [
-                    'slug' => $v['slug'],
-                    'name' => $v['name'],
-                    'region' => $v['region'],
-                    'latitude' => $v['latitude'],
-                    'longitude' => $v['longitude'],
-                    'distance_km' => $v['distance_km'],
-                    'official_status' => $v['official_status'],
-                    'level_number' => $v['level_number'],
-                ],
-                $computed
-            ),
+            'all_volcanoes' => $computed,
             'attribution' => [
                 'source' => $attribution['source'],
                 'official_url' => $attribution['official_url'],
@@ -194,10 +281,408 @@ class MagmaService
     }
 
     /**
-     * Parse official MAGMA status label into PVMBG level number (1..4) without fabricating values.
+     * Fetch detailed official info for a single volcano: latest VAR photo/visual/recommendation
+     * and latest eruption record from VEN (/api/v2/volcano/ven/filter?code={CODE}).
+     *
+     * @return array<string, mixed>
      */
-    public function parseOfficialLevelNumber(?string $status): ?int
+    public function getVolcanoDetail(string $code): array
     {
+        $normalizedCode = strtoupper(trim($code));
+        $cacheKey = 'magma_v2_volcano_detail_'.strtolower($normalizedCode);
+
+        /** @var mixed $cached */
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $varResp = $this->fetchAuthenticatedJson(
+            '/api/v2/volcano/var/'.rawurlencode($normalizedCode),
+            'magma_v2_var_single_'.strtolower($normalizedCode)
+        );
+        $venResp = $this->fetchAuthenticatedJson(
+            '/api/v2/volcano/ven/filter?code='.rawurlencode($normalizedCode),
+            'magma_v2_ven_filter_'.strtolower($normalizedCode)
+        );
+
+        $photoUrl = null;
+        $photoSource = null;
+        $visualSummary = null;
+        $recommendation = null;
+        $reportDate = null;
+        $officialStatus = null;
+        $levelNumber = null;
+
+        if (is_array($varResp) && is_array($varResp['data'] ?? null) && isset($varResp['data'][0]) && is_array($varResp['data'][0])) {
+            $latestVar = $varResp['data'][0];
+            $ga = is_array($latestVar['gunung_api'] ?? null) ? $latestVar['gunung_api'] : [];
+            $lap = is_array($latestVar['laporan_terakhir'] ?? null) ? $latestVar['laporan_terakhir'] : [];
+            $vis = is_array($lap['visual'] ?? null) ? $lap['visual'] : [];
+
+            $rawStatus = $ga['status'] ?? null;
+            $levelNumber = is_int($rawStatus) || is_string($rawStatus)
+                ? $this->parseOfficialLevelNumber($rawStatus)
+                : (is_numeric($rawStatus) ? $this->parseOfficialLevelNumber((int) $rawStatus) : null);
+            $officialStatus = $this->levelNumberToOfficialLabel($levelNumber);
+
+            if (is_string($vis['foto'] ?? null) && trim($vis['foto']) !== '') {
+                $photoUrl = trim($vis['foto']);
+                $photoSource = 'Foto Visual VAR PVMBG';
+            }
+            if (is_string($vis['deskripsi'] ?? null) && trim($vis['deskripsi']) !== '') {
+                $visualSummary = trim($vis['deskripsi']);
+            }
+            if (is_string($lap['rekomendasi'] ?? null) && trim($lap['rekomendasi']) !== '') {
+                $recommendation = trim($lap['rekomendasi']);
+            }
+            if (is_string($lap['tanggal'] ?? null) && trim($lap['tanggal']) !== '') {
+                $reportDate = trim($lap['tanggal']);
+            }
+        }
+
+        $lastEruption = null;
+        if (is_array($venResp) && is_array($venResp['data'] ?? null) && isset($venResp['data'][0]) && is_array($venResp['data'][0])) {
+            $ven = $venResp['data'][0];
+            $desc = is_array($ven['deskripsi'] ?? null) ? $ven['deskripsi'] : [];
+            $localDate = is_string($ven['local_date'] ?? null) ? trim($ven['local_date']) : '';
+            $localTime = is_string($ven['local_time'] ?? null) ? trim($ven['local_time']) : '';
+            $timeZone = is_string($ven['time_zone'] ?? null) ? trim($ven['time_zone']) : '';
+            $isoDatetime = is_string($ven['iso_datetime'] ?? null) ? trim($ven['iso_datetime']) : null;
+            $venPhoto = is_string($ven['foto'] ?? null) && trim($ven['foto']) !== '' ? trim($ven['foto']) : null;
+
+            if ($photoUrl === null && $venPhoto !== null) {
+                $photoUrl = $venPhoto;
+                $photoSource = 'Foto Erupsi VEN PVMBG';
+            }
+
+            $relativeLabel = $this->formatRelativeEruptionAge($isoDatetime, $localDate);
+
+            $lastEruption = [
+                'date' => $localDate !== '' ? $localDate : null,
+                'time' => $localTime !== '' ? $localTime : null,
+                'time_zone' => $timeZone !== '' ? $timeZone : null,
+                'display_datetime' => trim(implode(' ', array_filter([$localDate, $localTime, $timeZone]))),
+                'iso_datetime' => $isoDatetime,
+                'relative_label' => $relativeLabel,
+                'activity_level' => is_string($ven['tingkat_aktivitas'] ?? null) ? trim($ven['tingkat_aktivitas']) : null,
+                'visual_summary' => is_string($desc['visual'] ?? null) ? trim($desc['visual']) : null,
+                'photo_url' => $venPhoto,
+            ];
+        }
+
+        $result = [
+            'available' => $varResp !== null || $venResp !== null,
+            'code' => $normalizedCode,
+            'official_status' => $officialStatus,
+            'level_number' => $levelNumber,
+            'photo_url' => $photoUrl,
+            'photo_source' => $photoSource,
+            'visual_summary' => $visualSummary,
+            'recommendation' => $recommendation,
+            'report_date' => $reportDate,
+            'last_eruption' => $lastEruption,
+            'updated_at' => now()->toIso8601String(),
+        ];
+
+        if ($result['available']) {
+            $ttlSeconds = max(120, (int) config('magma.cache_ttl_seconds', 120));
+            Cache::put($cacheKey, $result, now()->addSeconds($ttlSeconds));
+        }
+
+        return $result;
+    }
+
+    private function formatRelativeEruptionAge(?string $isoDatetime, string $localDate): ?string
+    {
+        $source = $isoDatetime !== null && $isoDatetime !== '' ? $isoDatetime : ($localDate !== '' ? $localDate : null);
+        if ($source === null) {
+            return null;
+        }
+
+        try {
+            $eventTime = CarbonImmutable::parse($source);
+            $now = CarbonImmutable::now();
+
+            if ($eventTime->isFuture()) {
+                return 'Baru saja';
+            }
+
+            $diffHours = (int) $eventTime->diffInHours($now);
+            if ($diffHours < 1) {
+                return 'Baru saja';
+            }
+            if ($diffHours < 24) {
+                return "{$diffHours} jam lalu";
+            }
+
+            $diffDays = (int) $eventTime->diffInDays($now);
+            if ($diffDays < 30) {
+                return "{$diffDays} hari lalu";
+            }
+
+            $diffMonths = (int) $eventTime->diffInMonths($now);
+            if ($diffMonths < 12) {
+                return "{$diffMonths} bulan lalu";
+            }
+
+            $diffYears = (int) $eventTime->diffInYears($now);
+
+            return "{$diffYears} tahun lalu";
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Fetch cached official data for the Gunung Api page sections.
+     *
+     * @return array{connected: bool, updated_at: string, items: array<int, array<string, mixed>>}
+     */
+    public function getVolcanoSectionData(string $section): array
+    {
+        $updatedAt = now()->toIso8601String();
+
+        if ($section === 'Perubahan Tingkat Aktivitas') {
+            $data = $this->fetchAuthenticatedJson('/api/v2/volcano/list/status-date', 'magma_v2_status_date');
+            if (! is_array($data)) {
+                return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+            }
+
+            /** @var array<int, mixed> $latest */
+            $latest = is_array($data['latest'] ?? null) ? $data['latest'] : [];
+            $items = [];
+            foreach ($latest as $group) {
+                if (! is_array($group)) {
+                    continue;
+                }
+                $items[] = [
+                    'level' => (int) ($group['level'] ?? 0),
+                    'status' => is_string($group['status'] ?? null) ? $group['status'] : '',
+                    'count' => (int) ($group['jumlah'] ?? 0),
+                    'volcanoes' => is_array($group['daftar_gunungapi'] ?? null) ? $group['daftar_gunungapi'] : [],
+                ];
+            }
+            usort($items, static fn (array $a, array $b): int => $b['level'] <=> $a['level']);
+
+            return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+        }
+
+        if ($section === 'VEN (Laporan Erupsi)') {
+            $data = $this->fetchAuthenticatedJson('/api/v2/volcano/ven?page=1', 'magma_v2_ven_page_1');
+            if (! is_array($data)) {
+                return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+            }
+
+            /** @var array<int, mixed> $rows */
+            $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
+            $items = [];
+            foreach (array_slice($rows, 0, 12) as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $desc = is_array($row['deskripsi'] ?? null) ? $row['deskripsi'] : [];
+                $items[] = [
+                    'code' => is_string($row['code_ga'] ?? null) ? $row['code_ga'] : '',
+                    'name' => $this->formatVolcanoName(is_string($row['nama_gunung_api'] ?? null) ? $row['nama_gunung_api'] : 'Gunung Api'),
+                    'status' => is_string($row['tingkat_aktivitas'] ?? null) ? $row['tingkat_aktivitas'] : '',
+                    'datetime' => trim((is_string($row['local_datetime'] ?? null) ? $row['local_datetime'] : '').' '.(is_string($row['time_zone'] ?? null) ? $row['time_zone'] : '')),
+                    'visual' => is_string($desc['visual'] ?? null) ? trim($desc['visual']) : '',
+                    'recommendation' => is_string($row['rekomendasi'] ?? null) ? trim($row['rekomendasi']) : '',
+                    'photo' => is_string($row['foto'] ?? null) ? $row['foto'] : null,
+                ];
+            }
+
+            return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+        }
+
+        if ($section === 'VONA (Industri Penerbangan)') {
+            $data = $this->fetchAuthenticatedJson('/api/v2/volcano/vona', 'magma_v2_vona');
+            if (! is_array($data)) {
+                return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+            }
+
+            /** @var array<int, mixed> $rows */
+            $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
+            $items = [];
+            foreach (array_slice($rows, 0, 12) as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $items[] = [
+                    'code' => is_string($row['code_id'] ?? null) ? $row['code_id'] : '',
+                    'name' => $this->formatVolcanoName(is_string($row['volcano'] ?? null) ? $row['volcano'] : 'Gunung Api'),
+                    'color_code' => is_string($row['cu_code'] ?? null) ? strtoupper($row['cu_code']) : 'UNKNOWN',
+                    'issued' => is_string($row['issued'] ?? null) ? $row['issued'] : '',
+                    'summary' => is_string($row['vas'] ?? null) ? trim($row['vas']) : '',
+                    'notice_number' => is_string($row['noticenumber'] ?? null) ? $row['noticenumber'] : '',
+                ];
+            }
+
+            return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+        }
+
+        if ($section === 'Pengamatan Visual') {
+            $data = $this->fetchAuthenticatedJson('/api/v2/volcano/visual', 'magma_v2_visual');
+            if (! is_array($data)) {
+                return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+            }
+
+            $nested = is_array($data['data'] ?? null) ? $data['data'] : [];
+            /** @var array<int, mixed> $rows */
+            $rows = is_array($nested['data'] ?? null) ? $nested['data'] : [];
+            $items = [];
+            foreach (array_slice($rows, 0, 10) as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $urls = is_array($row['urls'] ?? null) ? $row['urls'] : [];
+                $firstUrl = isset($urls[0]) && is_string($urls[0]) ? $urls[0] : null;
+                $items[] = [
+                    'name' => $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api'),
+                    'station' => is_string($row['station'] ?? null) ? $row['station'] : '',
+                    'sensor' => is_string($row['sensor'] ?? null) ? $row['sensor'] : 'CCTV',
+                    'captured_at' => is_string($row['captured_at'] ?? null) ? $row['captured_at'] : '',
+                    'image_url' => $firstUrl,
+                ];
+            }
+
+            return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+        }
+
+        if ($section === 'Live Seismograf') {
+            $data = $this->fetchAuthenticatedJson('/api/v2/volcano/helicorder', 'magma_v2_helicorder');
+            if (! is_array($data)) {
+                return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+            }
+
+            $nested = is_array($data['data'] ?? null) ? $data['data'] : [];
+            /** @var array<int, mixed> $rows */
+            $rows = is_array($nested['data'] ?? null) ? $nested['data'] : [];
+            $items = [];
+            foreach (array_slice($rows, 0, 10) as $row) {
+                if (! is_array($row)) {
+                    continue;
+                }
+                $preview = is_array($row['preview'] ?? null) ? $row['preview'] : [];
+                $items[] = [
+                    'name' => $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api'),
+                    'station' => is_string($row['station'] ?? null) ? $row['station'] : '',
+                    'scnl' => is_string($row['scnl'] ?? null) ? $row['scnl'] : '',
+                    'image_url' => is_string($preview['url'] ?? null) ? $preview['url'] : null,
+                ];
+            }
+
+            return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+        }
+
+        // Default / VAR (Laporan Aktivitas) & Peta KRB overview
+        $vars = $this->fetchLatestVars();
+        if ($vars === null) {
+            return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+        }
+
+        $items = [];
+        foreach (array_slice(array_values($vars), 0, 15) as $var) {
+            $items[] = $var;
+        }
+
+        return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+    }
+
+    /**
+     * Fetch cached official Ground Movement (Gerakan Tanah) reports.
+     *
+     * @return array{connected: bool, updated_at: string, items: array<int, array<string, mixed>>}
+     */
+    public function getGroundMovementReports(): array
+    {
+        $updatedAt = now()->toIso8601String();
+        $data = $this->fetchAuthenticatedJson('/api/v2/ground-movement', 'magma_v2_ground_movement');
+        if (! is_array($data)) {
+            return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+        }
+
+        /** @var array<int, mixed> $rows */
+        $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
+        $items = [];
+        foreach (array_slice($rows, 0, 12) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $regionParts = array_filter([
+                is_string($row['kecamatan'] ?? null) ? $row['kecamatan'] : null,
+                is_string($row['kabupaten_kota'] ?? null) ? $row['kabupaten_kota'] : null,
+                is_string($row['provinsi'] ?? null) ? $row['provinsi'] : null,
+            ]);
+            $items[] = [
+                'title' => is_string($row['judul'] ?? null) ? trim($row['judul']) : 'Laporan Gerakan Tanah',
+                'region' => implode(', ', $regionParts),
+                'datetime' => trim((is_string($row['local_datetime'] ?? null) ? $row['local_datetime'] : '').' '.(is_string($row['time_zone'] ?? null) ? $row['time_zone'] : '')),
+                'reporter' => is_string($row['pelapor'] ?? null) ? $row['pelapor'] : '',
+                'summary' => is_string($row['deskripsi'] ?? null) ? trim(strip_tags($row['deskripsi'])) : '',
+            ];
+        }
+
+        return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+    }
+
+    /**
+     * Fetch cached official Earthquake & Tsunami Geological Analysis reports.
+     *
+     * @return array{connected: bool, updated_at: string, items: array<int, array<string, mixed>>}
+     */
+    public function getEarthquakeReports(): array
+    {
+        $updatedAt = now()->toIso8601String();
+        $data = $this->fetchAuthenticatedJson('/api/v2/earthquake-tsunami', 'magma_v2_earthquake_tsunami');
+        if (! is_array($data)) {
+            return ['connected' => false, 'updated_at' => $updatedAt, 'items' => []];
+        }
+
+        /** @var array<int, mixed> $rows */
+        $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
+        $items = [];
+        foreach (array_slice($rows, 0, 12) as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $rawDesc = is_string($row['deskripsi'] ?? null) ? html_entity_decode(strip_tags($row['deskripsi']), ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+            $items[] = [
+                'title' => is_string($row['judul'] ?? null) ? trim($row['judul']) : 'Kajian Gempa Bumi',
+                'datetime' => is_string($row['local_datetime'] ?? null)
+                    ? $row['local_datetime']
+                    : (is_string($row['updated_at'] ?? null) ? $row['updated_at'] : ''),
+                'summary' => trim(preg_replace('/\s+/', ' ', $rawDesc) ?? ''),
+            ];
+        }
+
+        return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+    }
+
+    /**
+     * Map PVMBG official integer status (1..4) to its official Indonesian label.
+     */
+    public function levelNumberToOfficialLabel(?int $level): ?string
+    {
+        return match ($level) {
+            4 => 'Level IV (Awas)',
+            3 => 'Level III (Siaga)',
+            2 => 'Level II (Waspada)',
+            1 => 'Level I (Normal)',
+            default => null,
+        };
+    }
+
+    /**
+     * Parse official MAGMA status string or integer into PVMBG level number (1..4).
+     */
+    public function parseOfficialLevelNumber(string|int|null $status): ?int
+    {
+        if (is_int($status)) {
+            return $status >= 1 && $status <= 4 ? $status : null;
+        }
+
         if ($status === null || trim($status) === '') {
             return null;
         }
@@ -224,11 +709,152 @@ class MagmaService
     }
 
     /**
-     * Fetch official MAGMA volcano statuses when API credentials are configured.
+     * Fetch official active volcano list (/api/v2/volcano/list) enriched with latest VAR (/api/v2/volcano/var).
      *
-     * @return array<string, string>|null
+     * @return array<int, array{
+     *     slug: string,
+     *     code: string,
+     *     name: string,
+     *     region: string,
+     *     latitude: float,
+     *     longitude: float,
+     *     elevation_m: int|null,
+     *     official_status: string|null,
+     *     level_number: int|null,
+     *     recommendation: string|null,
+     *     visual_summary: string|null,
+     *     photo_url: string|null,
+     *     report_date: string|null,
+     *     has_vona: bool
+     * }>|null
      */
-    private function fetchOfficialVolcanoLevels(): ?array
+    private function fetchOfficialVolcanoes(): ?array
+    {
+        $rows = $this->fetchAuthenticatedJson('/api/v2/volcano/list', 'magma_v2_volcano_list');
+        if (! is_array($rows)) {
+            return null;
+        }
+
+        $varsByCode = $this->fetchLatestVars() ?? [];
+        $volcanoes = [];
+
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $code = is_string($row['ga_code'] ?? null) ? strtoupper(trim($row['ga_code'])) : '';
+            $rawName = is_string($row['ga_nama_gapi'] ?? null) ? trim($row['ga_nama_gapi']) : '';
+            $rawLat = $row['ga_lat_gapi'] ?? null;
+            $rawLon = $row['ga_lon_gapi'] ?? null;
+
+            if ($code === '' || $rawName === '' || ! is_numeric($rawLat) || ! is_numeric($rawLon)) {
+                continue;
+            }
+
+            $lat = (float) $rawLat;
+            $lon = (float) $rawLon;
+            if ($lat < -90 || $lat > 90 || $lon < -180 || $lon > 180) {
+                continue;
+            }
+
+            $prov = is_string($row['ga_prov_gapi'] ?? null) ? trim($row['ga_prov_gapi']) : '';
+            $kab = is_string($row['ga_kab_gapi'] ?? null) ? trim($row['ga_kab_gapi']) : '';
+            $region = $prov !== '' ? $prov : ($kab !== '' ? $kab : 'Indonesia');
+
+            $elev = is_numeric($row['ga_elev_gapi'] ?? null) ? (int) round((float) $row['ga_elev_gapi']) : null;
+            $rawStatus = $row['ga_status'] ?? null;
+            $levelNumber = is_int($rawStatus) || is_string($rawStatus)
+                ? $this->parseOfficialLevelNumber($rawStatus)
+                : (is_numeric($rawStatus) ? $this->parseOfficialLevelNumber((int) $rawStatus) : null);
+            $officialStatus = $this->levelNumberToOfficialLabel($levelNumber);
+
+            $var = $varsByCode[$code] ?? null;
+
+            $volcanoes[] = [
+                'slug' => strtolower($code),
+                'code' => $code,
+                'name' => $this->formatVolcanoName($rawName),
+                'region' => $region,
+                'latitude' => $lat,
+                'longitude' => $lon,
+                'elevation_m' => $elev !== null && $elev > 0 ? $elev : null,
+                'official_status' => $officialStatus,
+                'level_number' => $levelNumber,
+                'recommendation' => $var !== null && $var['recommendation'] !== '' ? $var['recommendation'] : null,
+                'visual_summary' => $var !== null && $var['visual'] !== '' ? $var['visual'] : null,
+                'photo_url' => $var !== null ? $var['photo'] : null,
+                'report_date' => $var !== null && $var['date'] !== '' ? $var['date'] : null,
+                'has_vona' => (bool) ($row['has_vona'] ?? false),
+            ];
+        }
+
+        return $volcanoes;
+    }
+
+    /**
+     * Fetch latest VAR per volcano (/api/v2/volcano/var), keyed by uppercase volcano code.
+     *
+     * @return array<string, array{
+     *     code: string,
+     *     name: string,
+     *     status: string|null,
+     *     level: int|null,
+     *     date: string,
+     *     visual: string,
+     *     recommendation: string,
+     *     photo: string|null,
+     *     reporter: string
+     * }>|null
+     */
+    private function fetchLatestVars(): ?array
+    {
+        $rows = $this->fetchAuthenticatedJson('/api/v2/volcano/var', 'magma_v2_volcano_var');
+        if (! is_array($rows)) {
+            return null;
+        }
+
+        $byCode = [];
+        foreach ($rows as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $ga = is_array($row['gunung_api'] ?? null) ? $row['gunung_api'] : [];
+            $lap = is_array($row['laporan_terakhir'] ?? null) ? $row['laporan_terakhir'] : [];
+            $visual = is_array($lap['visual'] ?? null) ? $lap['visual'] : [];
+
+            $code = is_string($ga['code'] ?? null) ? strtoupper(trim($ga['code'])) : '';
+            if ($code === '') {
+                continue;
+            }
+
+            $rawStatus = $ga['status'] ?? null;
+            $level = is_int($rawStatus) || is_string($rawStatus)
+                ? $this->parseOfficialLevelNumber($rawStatus)
+                : (is_numeric($rawStatus) ? $this->parseOfficialLevelNumber((int) $rawStatus) : null);
+
+            $byCode[$code] = [
+                'code' => $code,
+                'name' => $this->formatVolcanoName(is_string($ga['nama'] ?? null) ? $ga['nama'] : $code),
+                'status' => $this->levelNumberToOfficialLabel($level),
+                'level' => $level,
+                'date' => is_string($lap['tanggal'] ?? null) ? $lap['tanggal'] : '',
+                'visual' => is_string($visual['deskripsi'] ?? null) ? trim($visual['deskripsi']) : '',
+                'recommendation' => is_string($lap['rekomendasi'] ?? null) ? trim($lap['rekomendasi']) : '',
+                'photo' => is_string($visual['foto'] ?? null) && $visual['foto'] !== '' ? $visual['foto'] : null,
+                'reporter' => is_string($lap['dibuat_oleh'] ?? null) ? trim($lap['dibuat_oleh']) : '',
+            ];
+        }
+
+        return $byCode;
+    }
+
+    /**
+     * Perform a cached authenticated GET request against MAGMA Open API v2.
+     *
+     * @return array<mixed>|null
+     */
+    private function fetchAuthenticatedJson(string $path, string $cacheKey): ?array
     {
         $token = $this->getAccessToken();
         if ($token === null) {
@@ -237,45 +863,133 @@ class MagmaService
 
         $ttlSeconds = (int) config('magma.cache_ttl_seconds', 120);
 
-        /** @var array<string, string>|null $levels */
-        $levels = Cache::remember('magma_official_volcano_levels', now()->addSeconds($ttlSeconds), function () use ($token): ?array {
-            $baseUrl = (string) config('magma.base_url', 'https://magma.esdm.go.id/api');
+        /** @var mixed $cached */
+        $cached = Cache::get($cacheKey);
+        if (is_array($cached)) {
+            return $cached;
+        }
 
-            try {
-                $response = Http::timeout(6)
-                    ->withToken($token)
-                    ->acceptJson()
-                    ->get("{$baseUrl}/v1/var/gunung-api");
+        try {
+            $response = Http::timeout(10)
+                ->withToken($token)
+                ->acceptJson()
+                ->get($this->baseUrl().$path);
 
-                if (! $response->successful()) {
-                    return null;
-                }
-
-                /** @var mixed $rows */
-                $rows = $response->json('data') ?? $response->json();
-                if (! is_array($rows)) {
-                    return null;
-                }
-
-                $map = [];
-                foreach ($rows as $row) {
-                    if (! is_array($row)) {
-                        continue;
-                    }
-                    $slug = $row['slug'] ?? $row['ga_code'] ?? null;
-                    $level = $row['status'] ?? $row['level'] ?? null;
-                    if (is_string($slug) && is_string($level)) {
-                        $map[strtolower($slug)] = $level;
-                    }
-                }
-
-                return $map;
-            } catch (Throwable) {
+            if (! $response->successful()) {
                 return null;
             }
-        });
 
-        return $levels;
+            /** @var mixed $decoded */
+            $decoded = $response->json();
+            if (! is_array($decoded)) {
+                return null;
+            }
+
+            Cache::put($cacheKey, $decoded, now()->addSeconds($ttlSeconds));
+
+            return $decoded;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function baseUrl(): string
+    {
+        return rtrim((string) config('magma.base_url', 'https://vsi.esdm.go.id/data'), '/');
+    }
+
+    private function formatVolcanoName(string $name): string
+    {
+        $trimmed = trim($name);
+        if ($trimmed === '') {
+            return 'Gunung Api';
+        }
+        if (str_starts_with(strtolower($trimmed), 'gunung ') || str_starts_with(strtolower($trimmed), 'g. ')) {
+            return $trimmed;
+        }
+
+        return "Gunung {$trimmed}";
+    }
+
+    private function resolveTokenExpiry(mixed $expiredAt): CarbonImmutable
+    {
+        if (is_string($expiredAt) && trim($expiredAt) !== '') {
+            try {
+                $parsed = CarbonImmutable::parse($expiredAt, 'UTC')->endOfDay();
+                if ($parsed->isFuture()) {
+                    return $parsed;
+                }
+            } catch (Throwable) {
+                // Fall back to configured TTL
+            }
+        }
+
+        $ttlMinutes = (int) config('magma.token_ttl_minutes', 1440);
+
+        return CarbonImmutable::now()->addMinutes($ttlMinutes);
+    }
+
+    /**
+     * Persist token to gitignored server storage outside tests so cache clears never trigger re-login.
+     */
+    private function persistToken(string $token, CarbonImmutable $expiresAt): void
+    {
+        if (app()->environment('testing')) {
+            return;
+        }
+
+        try {
+            $path = storage_path('app/magma-token.json');
+            $payload = json_encode([
+                'token' => $token,
+                'expires_at' => $expiresAt->toIso8601String(),
+                'saved_at' => now()->toIso8601String(),
+            ], JSON_THROW_ON_ERROR);
+            file_put_contents($path, $payload, LOCK_EX);
+        } catch (Throwable) {
+            // Non-fatal; token remains cached in Laravel Cache
+        }
+    }
+
+    /**
+     * @return array{token: string, expires_at: CarbonImmutable}|null
+     */
+    private function readPersistedToken(): ?array
+    {
+        if (app()->environment('testing')) {
+            return null;
+        }
+
+        $path = storage_path('app/magma-token.json');
+        if (! is_file($path)) {
+            return null;
+        }
+
+        try {
+            $raw = file_get_contents($path);
+            if (! is_string($raw) || $raw === '') {
+                return null;
+            }
+            /** @var mixed $data */
+            $data = json_decode($raw, true, 512, JSON_THROW_ON_ERROR);
+            if (! is_array($data) || ! is_string($data['token'] ?? null) || $data['token'] === '') {
+                return null;
+            }
+            $expiresAt = is_string($data['expires_at'] ?? null)
+                ? CarbonImmutable::parse($data['expires_at'])
+                : CarbonImmutable::now()->addHours(12);
+
+            if ($expiresAt->isPast()) {
+                return null;
+            }
+
+            return [
+                'token' => $data['token'],
+                'expires_at' => $expiresAt,
+            ];
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**
@@ -295,69 +1009,73 @@ class MagmaService
     }
 
     /**
-     * Calculate initial bearing in degrees (0-359) from origin point to target point.
+     * Calculate initial bearing in degrees (0-359) from point A to point B.
      */
     public function bearingDegrees(float $fromLat, float $fromLon, float $toLat, float $toLon): int
     {
-        $phi1 = deg2rad($fromLat);
-        $phi2 = deg2rad($toLat);
-        $dLambda = deg2rad($toLon - $fromLon);
+        $lat1 = deg2rad($fromLat);
+        $lat2 = deg2rad($toLat);
+        $dLon = deg2rad($toLon - $fromLon);
 
-        $y = sin($dLambda) * cos($phi2);
-        $x = cos($phi1) * sin($phi2) - sin($phi1) * cos($phi2) * cos($dLambda);
+        $y = sin($dLon) * cos($lat2);
+        $x = cos($lat1) * sin($lat2) - sin($lat1) * cos($lat2) * cos($dLon);
+        $bearing = rad2deg(atan2($y, $x));
 
-        $bearing = (int) round(rad2deg(atan2($y, $x)));
-
-        return ($bearing % 360 + 360) % 360;
+        return (int) round(fmod($bearing + 360.0, 360.0)) % 360;
     }
 
     /**
-     * Compare meteorological wind direction (blowing FROM windDirDeg, so moving TOWARD windDirDeg + 180)
-     * with the bearing from volcano to user.
+     * Assess whether wind blowing from a volcano pushes ash toward the user's location.
      *
-     * @return array{status: string, downwind: bool, label: string, description: string}
+     * Note: Open-Meteo wind_direction_10m is meteorological "coming FROM" degrees (0=N, 90=E).
+     * Ash travels TOWARD (windDirectionFrom + 180) % 360.
+     *
+     * @return array{downwind: bool, status: string, label: string, description: string, ash_travel_deg: int|null}
      */
-    private function assessAshWindDirection(int $bearingToUserDeg, ?int $windFromDeg, float $distanceKm): array
+    public function assessAshWindDirection(int $volcanoToUserBearing, ?int $windFromDeg, float $distanceKm): array
     {
         if ($windFromDeg === null) {
             return [
-                'status' => 'unknown',
                 'downwind' => false,
-                'label' => 'Menunggu Data Angin',
-                'description' => 'Arah sebaran abu belum dapat dihitung karena data angin belum tersedia.',
+                'status' => 'unknown',
+                'label' => 'Data Angin Belum Tersedia',
+                'description' => 'Aktifkan lokasi untuk menghitung estimasi arah angin terhadap gunung api terdekat.',
+                'ash_travel_deg' => null,
             ];
         }
 
-        // Meteorological wind direction is where wind comes FROM; particles travel +180 degrees.
-        $windTowardDeg = ($windFromDeg + 180) % 360;
-        $diff = abs($windTowardDeg - $bearingToUserDeg);
-        $angularDelta = min($diff, 360 - $diff);
+        $ashTravelDeg = ($windFromDeg + 180) % 360;
+        $diff = abs($volcanoToUserBearing - $ashTravelDeg);
+        $angularDiff = min($diff, 360 - $diff);
 
-        $downwind = $angularDelta <= 45;
+        $isDownwind = $angularDiff <= 45;
 
-        if ($downwind && $distanceKm <= 80.0) {
+        if ($isDownwind && $distanceKm <= 60.0) {
             return [
+                'downwind' => true,
                 'status' => 'downwind',
-                'downwind' => true,
-                'label' => 'Searah Angin dari Kawah',
-                'description' => 'Arah angin saat ini bertiup menuju wilayah Anda. Siapkan masker & tutup sumber air bila terjadi hujan abu.',
+                'label' => 'Searah Angin Abu',
+                'description' => 'Arah angin saat ini bertiup dari arah kawah menuju lokasi Anda. Siapkan masker & pantau info resmi PVMBG jika terjadi erupsi.',
+                'ash_travel_deg' => $ashTravelDeg,
             ];
         }
 
-        if ($downwind) {
+        if ($isDownwind) {
             return [
-                'status' => 'downwind_far',
                 'downwind' => true,
+                'status' => 'downwind_far',
                 'label' => 'Searah Angin (Jarak Jauh)',
-                'description' => 'Angin mengarah ke wilayah Anda namun jarak cukup jauh (>80 km). Tetap pantau informasi abu vulkanik.',
+                'description' => 'Angin bergerak searah menuju wilayah Anda, namun jarak kawah cukup jauh (> 60 km).',
+                'ash_travel_deg' => $ashTravelDeg,
             ];
         }
 
         return [
-            'status' => 'crosswind',
             'downwind' => false,
+            'status' => 'crosswind',
             'label' => 'Tidak Searah Angin',
             'description' => 'Angin saat ini tidak bertiup langsung dari kawah menuju lokasi Anda.',
+            'ash_travel_deg' => $ashTravelDeg,
         ];
     }
 }

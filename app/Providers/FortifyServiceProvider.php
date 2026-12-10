@@ -4,18 +4,14 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
-use App\Models\User;
-use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
+use Laravel\Fortify\Contracts\RegisterResponse;
 use Laravel\Fortify\Fortify;
 use Livewire\Livewire;
 
@@ -26,7 +22,19 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(RegisterResponse::class, fn (): RegisterResponse => new class implements RegisterResponse
+        {
+            public function toResponse($request)
+            {
+                $user = $request->user();
+
+                if ($user instanceof MustVerifyEmail && ! $user->hasVerifiedEmail()) {
+                    return redirect()->route('verification.notice');
+                }
+
+                return redirect()->intended(Fortify::redirects('register'));
+            }
+        });
     }
 
     /**
@@ -35,49 +43,9 @@ class FortifyServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureActions();
-        $this->configureAuthentication();
         $this->configureViews();
         $this->configureRateLimiting();
         $this->configurePasswordConfirmation();
-    }
-
-    /**
-     * Restrict authentication (password and passkey login) strictly to admin accounts.
-     */
-    private function configureAuthentication(): void
-    {
-        Fortify::authenticateUsing(function (Request $request): ?User {
-            $usernameField = Fortify::username();
-            $identifier = (string) $request->input($usernameField, '');
-
-            if (config('fortify.lowercase_usernames', true)) {
-                $identifier = Str::lower($identifier);
-            }
-
-            $user = User::where($usernameField, $identifier)->first();
-
-            if ($user === null || ! Hash::check((string) $request->input('password', ''), $user->password)) {
-                return null;
-            }
-
-            if (! $user->isAdmin()) {
-                throw ValidationException::withMessages([
-                    $usernameField => __('Hanya akun admin yang diizinkan untuk login.'),
-                ]);
-            }
-
-            return $user;
-        });
-
-        Event::listen(Login::class, function (Login $event): void {
-            if ($event->user instanceof User && ! $event->user->isAdmin()) {
-                Auth::guard($event->guard)->logout();
-
-                throw ValidationException::withMessages([
-                    Fortify::username() => __('Hanya akun admin yang diizinkan untuk login.'),
-                ]);
-            }
-        });
     }
 
     /**
@@ -105,6 +73,7 @@ class FortifyServiceProvider extends ServiceProvider
     private function configureViews(): void
     {
         Fortify::loginView(fn () => view('pages::auth.login'));
+        Fortify::registerView(fn () => view('pages::auth.register'));
         Fortify::verifyEmailView(fn () => view('pages::auth.verify-email'));
         Fortify::twoFactorChallengeView(fn () => view('pages::auth.two-factor-challenge'));
         Fortify::confirmPasswordView(fn () => view('pages::auth.confirm-password'));
@@ -125,14 +94,6 @@ class FortifyServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
-        });
-
-        RateLimiter::for('passkeys', function (Request $request) {
-            $credentialId = $request->input('credential.id');
-
-            return Limit::perMinute(10)->by(
-                ($credentialId ?: $request->session()->getId()).'|'.$request->ip(),
-            );
         });
     }
 }
