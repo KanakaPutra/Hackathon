@@ -43,12 +43,10 @@
     }
 
     let currentLayerMode = readSavedLayerMode(); // 'relief' | 'modern' | 'topo'
-    let hasCenteredOnUser = false;
-    let lastCenteredKey = null;
+    let pendingUserRecenter = false;
     let mobilePanUnlocked = true;
 
-    const DEFAULT_CENTER = [-6.2088, 106.8456];
-    const DEFAULT_ZOOM = 12;
+    const DEFAULT_CENTER = [-2.5, 118.0];
     const WORLD_BOUNDS = [
         [-85.05112878, -180],
         [85.05112878, 180],
@@ -60,6 +58,13 @@
         const requiredZoom = Math.ceil(Math.log2(Math.max(width, height, 256) / 256));
 
         return Math.max(3, requiredZoom);
+    }
+
+    function getIndonesiaZoom(container) {
+        const safeMin = getSafeMinZoom(container);
+        const preferred = window.innerWidth < 640 ? 4 : 5;
+
+        return Math.max(preferred, safeMin);
     }
 
     function buildTileLayer(L, mode) {
@@ -180,15 +185,9 @@
             monitoringCircle.setLatLng(coords);
         }
 
-        const coordKey = `${lat.toFixed(4)},${lon.toFixed(4)}`;
-
-        if (!hasCenteredOnUser) {
-            hasCenteredOnUser = true;
-            lastCenteredKey = coordKey;
-            mapInstance.setView(coords, 13, { animate: false });
-        } else if (lastCenteredKey !== coordKey) {
-            lastCenteredKey = coordKey;
-            mapInstance.flyTo(coords, Math.max(mapInstance.getZoom(), 13), { duration: 0.9 });
+        if (pendingUserRecenter) {
+            pendingUserRecenter = false;
+            mapInstance.flyTo(coords, 14, { duration: 0.9 });
         }
     }
 
@@ -265,17 +264,17 @@
             volcanoMarkersLayer = null;
             volcanoRadiusCircle = null;
             activeDetailSlug = null;
-            hasCenteredOnUser = false;
-            lastCenteredKey = null;
+            pendingUserRecenter = false;
         }
 
         const L = window.L;
         const safeMinZoom = getSafeMinZoom(container);
+        const defaultZoom = getIndonesiaZoom(container);
         mobilePanUnlocked = true;
 
         mapInstance = L.map(container, {
             center: DEFAULT_CENTER,
-            zoom: Math.max(DEFAULT_ZOOM, safeMinZoom),
+            zoom: defaultZoom,
             minZoom: safeMinZoom,
             maxBounds: WORLD_BOUNDS,
             maxBoundsViscosity: 1.0,
@@ -322,6 +321,7 @@
         }
 
         if (target.closest('[data-map-recenter]')) {
+            pendingUserRecenter = true;
             if (window.WindStatus && typeof window.WindStatus.useGps === 'function') {
                 window.WindStatus.useGps();
             }
@@ -333,9 +333,7 @@
         }
 
         if (target.closest('[data-map-overview]') && mapInstance) {
-            const minZoom = mapInstance.getMinZoom();
-            const targetZoom = window.innerWidth < 640 ? Math.max(4, minZoom) : Math.max(5, minZoom);
-            mapInstance.flyTo([-2.5, 118.0], targetZoom, { duration: 1.0 });
+            mapInstance.flyTo(DEFAULT_CENTER, getIndonesiaZoom(mapInstance.getContainer()), { duration: 1.0 });
             return;
         }
 
@@ -436,7 +434,7 @@
         });
     }
 
-    function closeVolcanoDetailPanel() {
+    function closeVolcanoDetailPanel(resetZoom = true) {
         const card = document.querySelector('[data-map-volcano-detail]');
         if (card) {
             card.classList.add('hidden');
@@ -447,6 +445,15 @@
             volcanoRadiusCircle = null;
         }
         activeDetailSlug = null;
+
+        const all = window.__latestMitigationPayload?.all_volcanoes;
+        if (Array.isArray(all)) {
+            renderAllVolcanoMarkers(all);
+        }
+
+        if (resetZoom && mapInstance) {
+            mapInstance.flyTo(DEFAULT_CENTER, getIndonesiaZoom(mapInstance.getContainer()), { duration: 0.9 });
+        }
     }
 
     function formatIndonesianDate(dateStr, timeStr, timeZone) {

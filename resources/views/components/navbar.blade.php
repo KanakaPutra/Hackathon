@@ -282,7 +282,7 @@
 
                         @if (Route::has('register'))
                             <a href="{{ route('register') }}" wire:navigate
-                                class="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-white px-3.5 xl:px-4 text-xs xl:text-[13px] font-semibold text-zinc-950 shadow-xs hover:bg-zinc-200 transition whitespace-nowrap">
+                                class="inline-flex h-9 sm:h-10 items-center justify-center rounded-full bg-zinc-950 px-3.5 xl:px-4 text-xs xl:text-[13px] font-semibold text-white shadow-sm ring-1 ring-white/15 hover:bg-zinc-800 transition whitespace-nowrap">
                                 {{ __('Register') }}
                             </a>
                         @endif

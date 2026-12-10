@@ -903,20 +903,25 @@ class MagmaService
         /** @var array<int, mixed> $rows */
         $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
         $items = [];
-        foreach (array_slice($rows, 0, 12) as $row) {
+        foreach (array_slice($rows, 0, 40) as $row) {
             if (! is_array($row)) {
                 continue;
             }
+            $province = is_string($row['provinsi'] ?? null) ? trim($row['provinsi']) : '';
             $regionParts = array_filter([
-                is_string($row['kecamatan'] ?? null) ? $row['kecamatan'] : null,
-                is_string($row['kabupaten_kota'] ?? null) ? $row['kabupaten_kota'] : null,
-                is_string($row['provinsi'] ?? null) ? $row['provinsi'] : null,
+                is_string($row['kecamatan'] ?? null) ? trim($row['kecamatan']) : null,
+                is_string($row['kabupaten_kota'] ?? null) ? trim($row['kabupaten_kota']) : null,
+                $province !== '' ? $province : null,
             ]);
+            $localDatetime = is_string($row['local_datetime'] ?? null) ? trim($row['local_datetime']) : '';
+            $timeZone = is_string($row['time_zone'] ?? null) ? trim($row['time_zone']) : '';
             $items[] = [
                 'title' => is_string($row['judul'] ?? null) ? trim($row['judul']) : 'Laporan Gerakan Tanah',
                 'region' => implode(', ', $regionParts),
-                'datetime' => trim((is_string($row['local_datetime'] ?? null) ? $row['local_datetime'] : '').' '.(is_string($row['time_zone'] ?? null) ? $row['time_zone'] : '')),
-                'reporter' => is_string($row['pelapor'] ?? null) ? $row['pelapor'] : '',
+                'province' => $province,
+                'datetime' => trim($localDatetime.' '.$timeZone),
+                'sort_date' => is_string($row['iso_datetime'] ?? null) ? trim($row['iso_datetime']) : $localDatetime,
+                'reporter' => is_string($row['pelapor'] ?? null) ? trim($row['pelapor']) : '',
                 'summary' => is_string($row['deskripsi'] ?? null) ? trim(strip_tags($row['deskripsi'])) : '',
             ];
         }
@@ -940,16 +945,34 @@ class MagmaService
         /** @var array<int, mixed> $rows */
         $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
         $items = [];
-        foreach (array_slice($rows, 0, 12) as $row) {
+        foreach (array_slice($rows, 0, 40) as $row) {
             if (! is_array($row)) {
                 continue;
             }
             $rawDesc = is_string($row['deskripsi'] ?? null) ? html_entity_decode(strip_tags($row['deskripsi']), ENT_QUOTES | ENT_HTML5, 'UTF-8') : '';
+            $localDatetime = is_string($row['local_datetime'] ?? null) ? trim($row['local_datetime']) : '';
+            $timeZone = is_string($row['time_zone'] ?? null) ? trim($row['time_zone']) : '';
+            $fallbackDate = is_string($row['updated_at'] ?? null) ? trim($row['updated_at']) : '';
+            $displayDatetime = $localDatetime !== '' ? trim($localDatetime.' '.$timeZone) : $fallbackDate;
+            $sortDate = is_string($row['iso_datetime'] ?? null) && trim($row['iso_datetime']) !== ''
+                ? trim($row['iso_datetime'])
+                : ($localDatetime !== '' ? $localDatetime : $fallbackDate);
+            $region = is_string($row['wilayah'] ?? null) && trim($row['wilayah']) !== ''
+                ? trim($row['wilayah'])
+                : (is_string($row['lokasi'] ?? null) ? trim($row['lokasi']) : '');
+            $magnitude = is_numeric($row['magnitudo'] ?? null)
+                ? (float) $row['magnitudo']
+                : (is_numeric($row['magnitude'] ?? null) ? (float) $row['magnitude'] : null);
+            $reporter = is_string($row['pelapor'] ?? null) && trim($row['pelapor']) !== ''
+                ? trim($row['pelapor'])
+                : (is_string($row['sumber'] ?? null) ? trim($row['sumber']) : '');
             $items[] = [
                 'title' => is_string($row['judul'] ?? null) ? trim($row['judul']) : 'Kajian Gempa Bumi',
-                'datetime' => is_string($row['local_datetime'] ?? null)
-                    ? $row['local_datetime']
-                    : (is_string($row['updated_at'] ?? null) ? $row['updated_at'] : ''),
+                'region' => $region,
+                'magnitude' => $magnitude,
+                'datetime' => $displayDatetime,
+                'sort_date' => $sortDate,
+                'reporter' => $reporter,
                 'summary' => trim(preg_replace('/\s+/', ' ', $rawDesc) ?? ''),
             ];
         }

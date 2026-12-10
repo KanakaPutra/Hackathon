@@ -581,3 +581,13 @@ select:focus[data-flux-control] {
         }
     }
 }
+/* Flat surfaces: no outline strokes on glass surfaces (Gunung Api page) */
+.flat-surfaces .liquid-glass::before,
+.flat-surfaces .liquid-glass-pill::before {
+    display: none;
+}
+
+.flat-surfaces .liquid-glass,
+.flat-surfaces .liquid-glass-pill {
+    box-shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.55);
+}

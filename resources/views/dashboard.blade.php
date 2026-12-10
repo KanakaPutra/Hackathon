@@ -279,7 +279,5 @@
 
         {{-- Below 3 Widgets: PVMBG 4-Level Volcano Status Board + Quick Map Jump --}}
         <x-volcano-status-board class="min-w-0" />
-
-        <x-magma-attribution />
     </section>
 </x-layouts::app>

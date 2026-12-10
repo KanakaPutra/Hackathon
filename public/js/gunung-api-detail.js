@@ -122,7 +122,7 @@
         navEl.classList.add('flex');
 
         const info = document.createElement('div');
-        info.className = 'text-xs text-zinc-400 tabular-nums';
+        info.className = 'text-xs text-slate-500 tabular-nums';
         info.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} data`;
 
         const controls = document.createElement('div');
@@ -139,10 +139,10 @@
                 btn.setAttribute('aria-current', 'page');
             }
             btn.className = isActive
-                ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-bold text-zinc-950 shadow-xs tabular-nums transition'
+                ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-slate-900 px-2.5 text-xs font-bold text-white tabular-nums transition'
                 : disabled
-                    ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-900/40 px-2.5 text-xs font-medium text-zinc-600 cursor-not-allowed'
-                    : 'inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/15 bg-zinc-900/65 px-2.5 text-xs font-medium text-zinc-200 hover:border-emerald-400/45 hover:bg-white/12 hover:text-white tabular-nums transition cursor-pointer';
+                    ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-slate-100 px-2.5 text-xs font-medium text-slate-300 cursor-not-allowed'
+                    : 'inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-slate-100 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-200 hover:text-slate-950 tabular-nums transition cursor-pointer';
             btn.textContent = label;
             if (!disabled && !isActive) {
                 btn.addEventListener('click', () => onPageChange(targetPage));
@@ -308,12 +308,13 @@
     function initGunungApiLists() {
         document.querySelectorAll('[data-activity-tabs-root]').forEach((root) => {
             positionActivityIndicator(root, true);
-            root.querySelectorAll('[data-activity-list]').forEach((listEl) => {
-                const level = listEl.getAttribute('data-activity-list');
-                if (level) {
-                    applyActivityFilterAndSort(level, false, false);
-                }
-            });
+        });
+
+        document.querySelectorAll('[data-activity-list]').forEach((listEl) => {
+            const level = listEl.getAttribute('data-activity-list');
+            if (level) {
+                applyActivityFilterAndSort(level, false, false);
+            }
         });
 
         document.querySelectorAll('[data-section-paginate]').forEach((listEl) => {
@@ -340,17 +341,7 @@
         root.querySelectorAll('[data-activity-tab]').forEach((tab) => {
             const active = tab.getAttribute('data-activity-tab') === level;
             tab.setAttribute('aria-selected', String(active));
-            tab.classList.toggle('bg-zinc-900/90', active);
-            tab.classList.toggle('text-white', active);
-            tab.classList.toggle('font-semibold', active);
-
-            tab.classList.toggle('text-zinc-400', !active);
-            tab.classList.toggle('font-medium', !active);
-            tab.classList.toggle('hover:bg-white/5', !active);
-            tab.classList.toggle('hover:text-zinc-200', !active);
         });
-
-        positionActivityIndicator(root, false);
 
         root.querySelectorAll('[data-activity-panel]').forEach((panel) => {
             const show = panel.getAttribute('data-activity-panel') === level;
@@ -374,12 +365,57 @@
 
     function closeModal() {
         const modal = getModal();
+        if (modal instanceof HTMLElement) {
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+        const reportModal = document.querySelector('[data-report-detail-modal]');
+        if (reportModal instanceof HTMLElement) {
+            reportModal.classList.add('hidden');
+            reportModal.setAttribute('aria-hidden', 'true');
+        }
+        document.body.style.overflow = '';
+    }
+
+    function openReportModal(data) {
+        const modal = document.querySelector('[data-report-detail-modal]');
         if (!(modal instanceof HTMLElement)) {
             return;
         }
-        modal.classList.add('hidden');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
+        closeAllSortDropdowns();
+
+        const catEl = modal.querySelector('[data-report-modal-category]');
+        const titleEl = modal.querySelector('[data-report-modal-title]');
+        const metaEl = modal.querySelector('[data-report-modal-meta]');
+        const summaryEl = modal.querySelector('[data-report-modal-summary]');
+        const tipBox = modal.querySelector('[data-report-modal-tip-box]');
+        const tipEl = modal.querySelector('[data-report-modal-tip]');
+        const reporterEl = modal.querySelector('[data-report-modal-reporter]');
+
+        if (catEl) {
+            catEl.textContent = data.category || 'Laporan Kebencanaan';
+        }
+        if (titleEl) {
+            titleEl.textContent = data.title || 'Detail Laporan';
+        }
+        if (metaEl) {
+            metaEl.textContent = [data.region, data.datetime].filter(Boolean).join(' • ') || 'PVMBG / MAGMA Indonesia';
+        }
+        if (summaryEl) {
+            summaryEl.textContent = data.summary || 'Belum ada deskripsi lengkap pada laporan ini.';
+        }
+        if (tipBox && tipEl) {
+            const tip = typeof data.safety_tip === 'string' ? data.safety_tip.trim() : '';
+            tipEl.textContent = tip;
+            tipBox.classList.toggle('hidden', tip === '');
+        }
+        if (reporterEl) {
+            reporterEl.textContent = data.reporter ? `Pelapor: ${data.reporter}` : '';
+        }
+
+        modal.classList.remove('hidden');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
     }
 
     function applyPhoto(modal, photoUrl, captionText, volcanoName) {
@@ -670,10 +706,10 @@
                 wrapper.querySelectorAll('[data-activity-sort-option]').forEach((opt) => {
                     const selected = opt === sortOption;
                     opt.setAttribute('aria-selected', String(selected));
-                    opt.classList.toggle('bg-white/12', selected);
-                    opt.classList.toggle('text-white', selected);
-                    opt.classList.toggle('text-zinc-300', !selected);
-                    opt.classList.toggle('hover:bg-white/8', !selected);
+                    opt.classList.toggle('bg-slate-100', selected);
+                    opt.classList.toggle('text-slate-950', selected);
+                    opt.classList.toggle('text-slate-600', !selected);
+                    opt.classList.toggle('hover:bg-slate-50', !selected);
                     const check = opt.querySelector('[data-sort-check]');
                     if (check) {
                         check.classList.toggle('opacity-0', !selected);
@@ -716,7 +752,26 @@
             return;
         }
 
-        if (target.closest('[data-gunung-modal-close]') || target.matches('[data-gunung-modal-backdrop]')) {
+        const reportTrigger = target.closest('[data-report-detail-trigger]');
+        if (reportTrigger) {
+            const raw = reportTrigger.getAttribute('data-report-payload');
+            if (!raw) {
+                return;
+            }
+            try {
+                openReportModal(JSON.parse(raw));
+            } catch {
+                // Ignore malformed payload
+            }
+            return;
+        }
+
+        if (
+            target.closest('[data-gunung-modal-close]') ||
+            target.matches('[data-gunung-modal-backdrop]') ||
+            target.closest('[data-report-modal-close]') ||
+            target.matches('[data-report-modal-backdrop]')
+        ) {
             closeModal();
         }
     });

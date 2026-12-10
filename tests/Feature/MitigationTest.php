@@ -191,11 +191,8 @@ class MitigationTest extends TestCase
         $response->assertSee('Level III');
         $response->assertSee('Level II');
         $response->assertSee('Level I');
-        $response->assertSee('data-magma-attribution', false);
         $response->assertSee('Pantau Bahaya Terdekat');
         $response->assertSee('Aksi Cepat Saat Bencana');
-        $response->assertSee('MAGMA Indonesia, PVMBG');
-        $response->assertSee('Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG.');
         $response->assertSee('tel:112', false);
         $response->assertSee('tel:115', false);
         $response->assertSee('tel:117', false);
@@ -372,7 +369,7 @@ class MitigationTest extends TestCase
 
             $response->assertOk();
             $response->assertSee($section);
-            $response->assertSee('MAGMA Indonesia, PVMBG');
+            $response->assertSee('Nomor Darurat Nasional');
         }
     }
 

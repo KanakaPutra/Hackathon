@@ -7,19 +7,124 @@
         'Video & Infografis',
     ];
     $emergencyContacts = config('magma.emergency_contacts', []);
+
+    $kitItems = [
+        ['title' => 'Air Minum & Makanan Tahan Lama', 'desc' => 'Siapkan persediaan untuk minimal 3 hari (72 jam) per anggota keluarga.'],
+        ['title' => 'Masker N95 / Medis & Kacamata', 'desc' => 'Melindungi saluran pernapasan dan mata saat hujan abu vulkanik atau debu reruntuhan.'],
+        ['title' => 'Kotak P3K & Obat Rutin', 'desc' => 'Lengkapi perban, cairan antiseptik, dan obat resep anggota keluarga.'],
+        ['title' => 'Senter, Baterai & Peluit Darurat', 'desc' => 'Peluit membantu tim SAR menemukan posisi Anda bila terjebak di ruangan gelap.'],
+        ['title' => 'Powerbank Penuh & Uang Tunai', 'desc' => 'Antisipasi listrik padam dan jaringan perbankan/ATM yang belum pulih.'],
+        ['title' => 'Dokumen Penting Kedap Air', 'desc' => 'Simpan fotokopi KTP, KK, akta, dan sertifikat dalam map plastik kedap air.'],
+    ];
+
+    $evacuationSteps = [
+        [
+            'title' => 'Sebelum Berangkat',
+            'desc' => 'Matikan kompor, listrik, dan kunci rumah. Bawa Tas Siaga Bencana dan utamakan anak-anak, lansia, serta disabilitas.',
+            'bg' => 'bg-amber-50',
+            'badge' => 'bg-amber-500 text-white',
+            'titleColor' => 'text-amber-900',
+        ],
+        [
+            'title' => 'Saat Menuju Titik Kumpul',
+            'desc' => 'Ikuti rambu jalur evakuasi resmi. Hindari jembatan rapuh, tiang listrik miring, dan aliran sungai saat potensi lahar/longsor.',
+            'bg' => 'bg-emerald-50',
+            'badge' => 'bg-emerald-600 text-white',
+            'titleColor' => 'text-emerald-900',
+        ],
+        [
+            'title' => 'Jika Terjebak di Dalam Ruangan',
+            'desc' => 'Tiup peluit secara berkala atau ketuk dinding/pipa agar tim SAR mudah menemukan posisi Anda.',
+            'bg' => 'bg-sky-50',
+            'badge' => 'bg-sky-600 text-white',
+            'titleColor' => 'text-sky-900',
+        ],
+    ];
+
+    $volcanoLevels = [
+        [
+            'badge' => 'I',
+            'title' => 'Level I (Normal)',
+            'desc' => 'Aktivitas dasar stabil, tetap ikuti batas aman wisata di sekitar kawah.',
+            'bg' => 'bg-emerald-50',
+            'badgeBg' => 'bg-emerald-600 text-white',
+            'titleColor' => 'text-emerald-900',
+        ],
+        [
+            'badge' => 'II',
+            'title' => 'Level II (Waspada)',
+            'desc' => 'Terjadi peningkatan aktivitas vulkanik. Hindari radius larangan di sekitar kawah.',
+            'bg' => 'bg-amber-50',
+            'badgeBg' => 'bg-amber-500 text-white',
+            'titleColor' => 'text-amber-900',
+        ],
+        [
+            'badge' => 'III',
+            'title' => 'Level III (Siaga)',
+            'desc' => 'Potensi erupsi meningkat nyata. Siapkan Tas Siaga & ikuti arahan BPBD setempat.',
+            'bg' => 'bg-orange-50',
+            'badgeBg' => 'bg-orange-500 text-white',
+            'titleColor' => 'text-orange-900',
+        ],
+        [
+            'badge' => 'IV',
+            'title' => 'Level IV (Awas)',
+            'desc' => 'Ancaman erupsi besar yang mengancam permukiman. Segera evakuasi dari zona bahaya.',
+            'bg' => 'bg-rose-50',
+            'badgeBg' => 'bg-rose-600 text-white',
+            'titleColor' => 'text-rose-900',
+        ],
+    ];
+
+    $mainGuides = [
+        [
+            'title' => 'Gempa Bumi (Drop, Cover, Hold On)',
+            'desc' => 'Merunduk, berlindung di bawah meja kuat, pegangi kaki meja sampai guncangan berhenti. Jangan gunakan lift.',
+            'bg' => 'bg-rose-50',
+            'badge' => 'bg-rose-600 text-white',
+            'titleColor' => 'text-rose-900',
+        ],
+        [
+            'title' => 'Erupsi & Hujan Abu Vulkanik',
+            'desc' => 'Cek arah angin di kartu Wind Status, gunakan masker N95, tutup celah pintu, dan hindari mengemudi saat jarak pandang buruk.',
+            'bg' => 'bg-amber-50',
+            'badge' => 'bg-amber-500 text-white',
+            'titleColor' => 'text-amber-900',
+        ],
+        [
+            'title' => 'Gerakan Tanah / Longsor',
+            'desc' => 'Waspadai retakan tanah baru, air sumur keruh tiba-tiba, atau pohon miring saat hujan lebat. Mengungsi lebih awal.',
+            'bg' => 'bg-sky-50',
+            'badge' => 'bg-sky-600 text-white',
+            'titleColor' => 'text-sky-900',
+        ],
+    ];
 @endphp
 
 <x-layouts::app :title="__('Edukasi')">
-    <div class="flex h-full w-full flex-1 flex-col gap-3 sm:gap-4">
-        <div class="liquid-glass rounded-3xl p-4 sm:p-6">
-            <span class="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-200">
-                <span class="size-1.5 rounded-full bg-sky-500"></span>
-                {{ __('Edukasi Kebencanaan') }}
-            </span>
-            <h1 class="mt-3 text-lg sm:text-xl font-semibold text-white">
+    <div class="flex h-full w-full min-w-0 flex-1 flex-col gap-6 py-2">
+        {{-- Unified Header (langsung di atas latar putih, tanpa kotak/border) --}}
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-medium text-slate-700">
+                    <span class="size-1.5 rounded-full bg-sky-500"></span>
+                    {{ __('Edukasi Kebencanaan') }}
+                </span>
+
+                <a
+                    href="{{ route('home') }}"
+                    wire:navigate
+                    class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                >
+                    <span>{{ __('Lihat di Peta') }}</span>
+                    <span aria-hidden="true">&rarr;</span>
+                </a>
+            </div>
+
+            <h1 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 {{ __('Edukasi') }} — {{ $activeSection }}
             </h1>
-            <p class="mt-1 text-xs sm:text-sm text-zinc-300">
+            <p class="mt-1 max-w-3xl text-xs sm:text-sm text-slate-500">
                 {{ __('Materi kesiapsiagaan bencana yang ringkas, praktis, dan mudah dipahami saat situasi darurat.') }}
             </p>
 
@@ -29,9 +134,9 @@
                         href="{{ route('edukasi', ['bagian' => $section]) }}"
                         wire:navigate
                         @class([
-                            'rounded-full px-3 py-1.5 text-xs font-medium transition',
-                            'bg-white text-zinc-950' => $activeSection === $section,
-                            'liquid-glass-pill text-zinc-200 hover:bg-white/20' => $activeSection !== $section,
+                            'rounded-full px-3.5 py-1.5 text-xs font-medium transition',
+                            'bg-slate-900 text-white' => $activeSection === $section,
+                            'bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900' => $activeSection !== $section,
                         ])
                     >
                         {{ $section }}
@@ -40,106 +145,143 @@
             </div>
         </div>
 
-        <div class="grid gap-3 sm:gap-4 lg:grid-cols-3">
-            @if ($activeSection === 'Tas Siaga Bencana')
-                <div class="liquid-glass rounded-3xl p-5 lg:col-span-2">
-                    <h2 class="text-base font-semibold text-white">{{ __('Checklist Perlengkapan Darurat Keluarga') }}</h2>
-                    <p class="mt-1 text-xs text-zinc-400">{{ __('Simpan di tempat yang mudah dijangkau untuk bertahan minimal 72 jam.') }}</p>
-                    <ul class="mt-4 grid gap-2 sm:grid-cols-2 text-xs text-zinc-200">
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">1. Air minum & makanan tahan lama untuk 3 hari</li>
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">2. Masker N95 / medis & kacamata pelindung abu</li>
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">3. Kotak P3K, obat rutin, dan cairan antiseptik</li>
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">4. Senter, baterai cadangan, dan peluit darurat</li>
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">5. Powerbank penuh & uang tunai secukupnya</li>
-                        <li class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3">6. Fotokopi KTP, KK, sertifikat dalam map kedap air</li>
-                    </ul>
-                </div>
-            @elseif ($activeSection === 'Prosedur Evakuasi')
-                <div class="liquid-glass rounded-3xl p-5 lg:col-span-2">
-                    <h2 class="text-base font-semibold text-white">{{ __('Langkah Evakuasi Cepat') }}</h2>
-                    <div class="mt-3 grid gap-2.5 text-xs text-zinc-200">
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-amber-300">{{ __('Sebelum Berangkat') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Matikan kompor, listrik, dan kunci rumah. Bawa Tas Siaga Bencana dan utamakan anak-anak, lansia, serta disabilitas.') }}</p>
+        {{-- Konten Utama & Nomor Darurat Nasional (tanpa kotak pembungkus/border) --}}
+        <div class="grid min-w-0 gap-6 lg:grid-cols-3">
+            <div class="min-w-0 space-y-4 lg:col-span-2">
+                @if ($activeSection === 'Tas Siaga Bencana')
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            {{ __('Persiapan 72 Jam') }}
                         </div>
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-emerald-300">{{ __('Saat Menuju Titik Kumpul') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Ikuti rambu jalur evakuasi resmi. Hindari jembatan rapuh, tiang listrik miring, dan aliran sungai saat potensi lahar/longsor.') }}</p>
-                        </div>
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-sky-300">{{ __('Jika Terjebak di Dalam Ruangan') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Tiup peluit secara berkala atau ketuk dinding/pipa agar tim SAR mudah menemukan posisi Anda.') }}</p>
-                        </div>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">
+                            {{ __('Checklist Perlengkapan Darurat Keluarga') }}
+                        </h2>
+                        <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                            {{ __('Simpan di tempat yang mudah dijangkau untuk bertahan minimal 72 jam.') }}
+                        </p>
                     </div>
-                </div>
-            @elseif ($activeSection === 'Video & Infografis')
-                <div class="liquid-glass rounded-3xl p-5 lg:col-span-2">
-                    <h2 class="text-base font-semibold text-white">{{ __('Ringkasan Tingkat Aktivitas Gunung Api (PVMBG)') }}</h2>
-                    <div class="mt-3 grid gap-2 sm:grid-cols-2 text-xs">
-                        <div class="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-                            <div class="font-semibold text-emerald-300">Level I (Normal)</div>
-                            <p class="mt-1 text-zinc-300">Aktivitas dasar stabil, ikuti batas aman wisata kawah.</p>
-                        </div>
-                        <div class="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-3.5">
-                            <div class="font-semibold text-sky-300">Level II (Waspada)</div>
-                            <p class="mt-1 text-zinc-300">Peningkatan aktivitas. Hindari radius larangan sekitar kawah.</p>
-                        </div>
-                        <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5">
-                            <div class="font-semibold text-amber-300">Level III (Siaga)</div>
-                            <p class="mt-1 text-zinc-300">Potensi erupsi meningkat. Siapkan Tas Siaga & ikuti arahan BPBD.</p>
-                        </div>
-                        <div class="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5">
-                            <div class="font-semibold text-rose-300">Level IV (Awas)</div>
-                            <p class="mt-1 text-zinc-300">Ancaman erupsi besar. Segera evakuasi dari zona bahaya.</p>
-                        </div>
-                    </div>
-                </div>
-            @else
-                <div class="liquid-glass rounded-3xl p-5 lg:col-span-2">
-                    <h2 class="text-base font-semibold text-white">{{ __('3 Langkah Utama Saat Bencana Geologi') }}</h2>
-                    <div class="mt-3 grid gap-2.5 text-xs">
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-amber-300">1. {{ __('Gempa Bumi (Drop, Cover, Hold On)') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Merunduk, berlindung di bawah meja kuat, pegangi kaki meja sampai guncangan berhenti. Jangan gunakan lift.') }}</p>
-                        </div>
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-emerald-300">2. {{ __('Erupsi & Hujan Abu Vulkanik') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Cek arah angin di kartu Wind Status, gunakan masker N95, tutup celah pintu, dan hindari mengemudi saat jarak pandang buruk.') }}</p>
-                        </div>
-                        <div class="rounded-2xl border border-white/10 bg-zinc-900/40 p-3.5">
-                            <div class="font-semibold text-sky-300">3. {{ __('Gerakan Tanah / Longsor') }}</div>
-                            <p class="mt-1 text-zinc-300">{{ __('Waspadai retakan tanah baru, air sumur keruh tiba-tiba, atau pohon miring saat hujan lebat. Mengungsi lebih awal.') }}</p>
-                        </div>
-                    </div>
-                </div>
-            @endif
 
-            {{-- Right Column: 1-Tap Emergency Numbers --}}
-            <div class="liquid-glass rounded-3xl p-5 flex flex-col justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-semibold text-white">{{ __('Nomor Darurat Nasional') }}</h2>
-                    <p class="mt-0.5 text-xs text-zinc-400">{{ __('Ketuk untuk memanggil langsung dari ponsel.') }}</p>
-
-                    <div class="mt-3 flex flex-col gap-2">
-                        @foreach ($emergencyContacts as $contact)
-                            <a
-                                href="tel:{{ $contact['number'] }}"
-                                class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 hover:border-red-500/30 hover:bg-red-500/10 transition"
-                            >
-                                <div class="min-w-0">
-                                    <div class="text-xs font-semibold text-white">{{ $contact['label'] }}</div>
-                                    <div class="truncate text-[11px] text-zinc-400">{{ $contact['description'] }}</div>
-                                </div>
-                                <span class="shrink-0 rounded-full border border-red-500/30 bg-red-500/20 px-2.5 py-1 text-xs font-bold text-red-300 tabular-nums">
-                                    {{ $contact['number'] }}
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($kitItems as $idx => $kit)
+                            <div class="flex items-start gap-3 rounded-2xl bg-slate-50 p-4">
+                                <span class="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold tabular-nums text-white">
+                                    0{{ $idx + 1 }}
                                 </span>
-                            </a>
+                                <div class="min-w-0">
+                                    <div class="text-xs sm:text-sm font-bold text-slate-900">{{ __($kit['title']) }}</div>
+                                    <p class="mt-0.5 text-xs leading-relaxed text-slate-600">{{ __($kit['desc']) }}</p>
+                                </div>
+                            </div>
                         @endforeach
                     </div>
+                @elseif ($activeSection === 'Prosedur Evakuasi')
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            {{ __('Protokol Keselamatan') }}
+                        </div>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">
+                            {{ __('Langkah Evakuasi Cepat') }}
+                        </h2>
+                        <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                            {{ __('Urutan tindakan prioritas sebelum berangkat hingga tiba di titik kumpul aman.') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        @foreach ($evacuationSteps as $idx => $step)
+                            <div class="flex items-start gap-3.5 rounded-2xl p-4 {{ $step['bg'] }}">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums {{ $step['badge'] }}">
+                                    0{{ $idx + 1 }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold {{ $step['titleColor'] }}">{{ __($step['title']) }}</div>
+                                    <p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600">{{ __($step['desc']) }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @elseif ($activeSection === 'Video & Infografis')
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            {{ __('Panduan Status Resmi') }}
+                        </div>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">
+                            {{ __('Ringkasan Tingkat Aktivitas Gunung Api (PVMBG)') }}
+                        </h2>
+                        <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                            {{ __('Kenali arti 4 level status gunung api agar tahu kapan harus waspada dan kapan wajib evakuasi.') }}
+                        </p>
+                    </div>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        @foreach ($volcanoLevels as $lvl)
+                            <div class="flex items-start gap-3 rounded-2xl p-4 {{ $lvl['bg'] }}">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold {{ $lvl['badgeBg'] }}">
+                                    {{ $lvl['badge'] }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold {{ $lvl['titleColor'] }}">{{ $lvl['title'] }}</div>
+                                    <p class="mt-1 text-xs leading-relaxed text-slate-600">{{ $lvl['desc'] }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            {{ __('Aksi Darurat Inti') }}
+                        </div>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">
+                            {{ __('3 Langkah Utama Saat Bencana Geologi') }}
+                        </h2>
+                        <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                            {{ __('Panduan cepat yang mudah diingat saat gempa bumi, erupsi gunung api, maupun tanah longsor.') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-3">
+                        @foreach ($mainGuides as $idx => $guide)
+                            <div class="flex items-start gap-3.5 rounded-2xl p-4 {{ $guide['bg'] }}">
+                                <span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums {{ $guide['badge'] }}">
+                                    0{{ $idx + 1 }}
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="text-sm font-bold {{ $guide['titleColor'] }}">{{ __($guide['title']) }}</div>
+                                    <p class="mt-1 text-xs sm:text-sm leading-relaxed text-slate-600">{{ __($guide['desc']) }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
+            {{-- Kolom Kanan: Nomor Darurat Nasional (1-Tap Call) --}}
+            <div class="min-w-0 space-y-4">
+                <div>
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-red-500">
+                        {{ __('Panggilan 1 Ketuk') }}
+                    </div>
+                    <h2 class="mt-1 text-lg font-bold text-slate-900">{{ __('Nomor Darurat Nasional') }}</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">{{ __('Ketuk untuk memanggil langsung dari ponsel.') }}</p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    @foreach ($emergencyContacts as $contact)
+                        <a
+                            href="tel:{{ $contact['number'] }}"
+                            class="group flex items-center justify-between gap-3 rounded-2xl bg-rose-50/75 px-3.5 py-3 transition hover:bg-rose-100/80"
+                        >
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-semibold text-slate-900">{{ $contact['label'] }}</div>
+                                <div class="truncate text-[11px] text-slate-600">{{ $contact['description'] }}</div>
+                            </div>
+                            <span class="shrink-0 rounded-full bg-red-600 px-3 py-1 text-xs font-bold text-white tabular-nums transition group-hover:bg-red-700">
+                                {{ $contact['number'] }}
+                            </span>
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>
-
-        <x-magma-attribution />
     </div>
 </x-layouts::app>

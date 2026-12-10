@@ -8,10 +8,13 @@
     const PINNED_VOLCANO_KEY = 'mitigation_pinned_volcano_v1';
     const LAST_NEARBY_KEY = 'mitigation_last_nearby_v1';
 
+    const BOARD_PAGE_SIZE = 8;
+
     let latestOverview = null;
     let activeController = null;
     let activeBoardLevelFilter = null;
-    let showAllBoardVolcanoes = false;
+    let boardSearchQuery = '';
+    let boardCurrentPage = 1;
 
     function getPinnedVolcano() {
         try {
@@ -290,6 +293,139 @@
         }
     }
 
+    function getLevelPillClass(levelNumber) {
+        if (levelNumber === 4) {
+            return 'border-red-500/40 bg-red-500/20 text-red-200';
+        }
+        if (levelNumber === 3) {
+            return 'border-orange-500/40 bg-orange-500/20 text-orange-200';
+        }
+        if (levelNumber === 2) {
+            return 'border-amber-400/35 bg-amber-500/15 text-amber-200';
+        }
+        if (levelNumber === 1) {
+            return 'border-emerald-500/35 bg-emerald-500/15 text-emerald-200';
+        }
+        return 'border-white/12 bg-white/8 text-zinc-300';
+    }
+
+    function getBoardGuidance(level) {
+        if (level === 4) {
+            return {
+                dot: 'size-2 shrink-0 rounded-full bg-red-500 animate-pulse',
+                text: 'Level IV (Awas): Erupsi berpotensi mengancam pemukiman — wajib patuhi zona evakuasi resmi PVMBG & BPBD.',
+            };
+        }
+        if (level === 3) {
+            return {
+                dot: 'size-2 shrink-0 rounded-full bg-orange-400',
+                text: 'Level III (Siaga): Aktivitas meningkat signifikan — siapkan Tas Siaga, masker N95, dan pantau radius bahaya.',
+            };
+        }
+        if (level === 2) {
+            return {
+                dot: 'size-2 shrink-0 rounded-full bg-amber-300',
+                text: 'Level II (Waspada): Aktivitas di atas normal — jauhi area kawah yang dilarang dan ikuti pembaruan PVMBG.',
+            };
+        }
+        if (level === 1) {
+            return {
+                dot: 'size-2 shrink-0 rounded-full bg-emerald-400',
+                text: 'Level I (Normal): Aktivitas dasar stabil — tetap jaga kesiapsiagaan dasar saat beraktivitas di sekitar gunung.',
+            };
+        }
+        return {
+            dot: 'size-2 shrink-0 rounded-full bg-emerald-400',
+            text: 'Menampilkan prioritas gunung api dari level tertinggi & terdekat dari lokasi Anda. Ketuk kartu untuk melihat di peta.',
+        };
+    }
+
+    function computeBoardPages(currentPage, totalPages) {
+        if (totalPages <= 7) {
+            return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+        }
+        const pages = [1];
+        const start = Math.max(2, currentPage - 1);
+        const end = Math.min(totalPages - 1, currentPage + 1);
+        if (start > 2) {
+            pages.push('ellipsis-l');
+        }
+        for (let p = start; p <= end; p += 1) {
+            pages.push(p);
+        }
+        if (end < totalPages - 1) {
+            pages.push('ellipsis-r');
+        }
+        pages.push(totalPages);
+        return pages;
+    }
+
+    function renderBoardPagination(navEl, totalItems, totalPages, startIdx, endIdx) {
+        if (!navEl) {
+            return;
+        }
+        if (totalItems <= BOARD_PAGE_SIZE || totalPages <= 1) {
+            navEl.classList.add('hidden');
+            navEl.classList.remove('flex');
+            navEl.replaceChildren();
+            return;
+        }
+
+        navEl.classList.remove('hidden');
+        navEl.classList.add('flex');
+
+        const info = document.createElement('div');
+        info.className = 'text-xs text-zinc-400 tabular-nums';
+        info.textContent = `Menampilkan ${startIdx + 1}–${endIdx} dari ${totalItems} gunung api`;
+
+        const controls = document.createElement('div');
+        controls.className = 'flex flex-wrap items-center gap-1';
+
+        const makeBtn = (label, targetPage, disabled, isActive = false, ariaLabel = null) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = disabled;
+            if (ariaLabel) {
+                btn.setAttribute('aria-label', ariaLabel);
+            }
+            if (isActive) {
+                btn.setAttribute('aria-current', 'page');
+            }
+            btn.className = isActive
+                ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-white px-2.5 text-xs font-bold text-zinc-950 shadow-xs tabular-nums transition'
+                : disabled
+                    ? 'inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/10 bg-zinc-900/40 px-2.5 text-xs font-medium text-zinc-600 cursor-not-allowed'
+                    : 'inline-flex h-8 min-w-8 items-center justify-center rounded-full border border-white/15 bg-zinc-900/65 px-2.5 text-xs font-medium text-zinc-200 hover:border-emerald-400/45 hover:bg-white/12 hover:text-white tabular-nums transition cursor-pointer';
+            btn.textContent = label;
+            if (!disabled && !isActive) {
+                btn.addEventListener('click', () => {
+                    boardCurrentPage = targetPage;
+                    if (latestOverview) {
+                        renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
+                    }
+                });
+            }
+            return btn;
+        };
+
+        controls.appendChild(makeBtn('‹', boardCurrentPage - 1, boardCurrentPage <= 1, false, 'Halaman sebelumnya'));
+
+        computeBoardPages(boardCurrentPage, totalPages).forEach((entry) => {
+            if (typeof entry === 'string') {
+                const dots = document.createElement('span');
+                dots.className = 'inline-flex h-8 min-w-6 items-center justify-center text-xs text-zinc-500';
+                dots.textContent = '…';
+                controls.appendChild(dots);
+                return;
+            }
+            controls.appendChild(makeBtn(String(entry), entry, false, entry === boardCurrentPage, `Halaman ${entry}`));
+        });
+
+        controls.appendChild(makeBtn('›', boardCurrentPage + 1, boardCurrentPage >= totalPages, false, 'Halaman berikutnya'));
+
+        navEl.replaceChildren(info, controls);
+    }
+
     function renderVolcanoStatusBoard(payload, isCachedOffline = false) {
         const boards = document.querySelectorAll('[data-volcano-status-board]');
         if (boards.length === 0 || !payload || !payload.available) {
@@ -309,19 +445,30 @@
             return Number(a.distance_km ?? 99999) - Number(b.distance_km ?? 99999);
         });
 
-        const filtered = activeBoardLevelFilter !== null
+        const byLevel = activeBoardLevelFilter !== null
             ? sorted.filter((v) => v.level_number === activeBoardLevelFilter)
             : sorted;
 
-        const visible = showAllBoardVolcanoes ? filtered : filtered.slice(0, 8);
+        const q = boardSearchQuery.trim().toLowerCase();
+        const filtered = q === ''
+            ? byLevel
+            : byLevel.filter((v) => `${v.name || ''} ${v.region || ''} ${v.official_status || ''}`.toLowerCase().includes(q));
+
+        const totalItems = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / BOARD_PAGE_SIZE));
+        boardCurrentPage = Math.min(Math.max(1, boardCurrentPage), totalPages);
+        const startIdx = (boardCurrentPage - 1) * BOARD_PAGE_SIZE;
+        const endIdx = Math.min(startIdx + BOARD_PAGE_SIZE, totalItems);
+        const visible = filtered.slice(startIdx, endIdx);
 
         boards.forEach((board) => {
             const badgeLabel = board.querySelector('[data-board-api-label]');
             const badgeDot = board.querySelector('[data-board-api-dot]');
             const clearBtn = board.querySelector('[data-board-clear-filter]');
-            const toggleAllBtn = board.querySelector('[data-board-toggle-all]');
             const captionEl = board.querySelector('[data-board-list-caption]');
+            const guidanceDot = board.querySelector('[data-board-guidance-dot]');
             const listEl = board.querySelector('[data-board-volcano-list]');
+            const paginationEl = board.querySelector('[data-board-pagination]');
 
             if (badgeLabel && badgeDot) {
                 if (isCachedOffline) {
@@ -348,7 +495,8 @@
                     const isActive = activeBoardLevelFilter === lvl;
                     filterBtn.setAttribute('aria-pressed', String(isActive));
                     filterBtn.classList.toggle('ring-2', isActive);
-                    filterBtn.classList.toggle('ring-white/70', isActive);
+                    filterBtn.classList.toggle('ring-white/75', isActive);
+                    filterBtn.classList.toggle('scale-[1.01]', isActive);
                 }
             });
 
@@ -356,22 +504,12 @@
                 clearBtn.classList.toggle('hidden', activeBoardLevelFilter === null);
             }
 
+            const guidance = getBoardGuidance(activeBoardLevelFilter);
             if (captionEl) {
-                if (activeBoardLevelFilter !== null) {
-                    const labels = { 4: 'Level IV (Awas)', 3: 'Level III (Siaga)', 2: 'Level II (Waspada)', 1: 'Level I (Normal)' };
-                    captionEl.textContent = `Filter aktif: ${labels[activeBoardLevelFilter]} — ketuk gunung api untuk melihat di peta:`;
-                } else {
-                    captionEl.textContent = 'Pantauan gunung api terdekat dari lokasi Anda — ketuk untuk melihat di peta:';
-                }
+                captionEl.textContent = guidance.text;
             }
-
-            if (toggleAllBtn) {
-                const canExpand = filtered.length > 8;
-                toggleAllBtn.classList.toggle('hidden', !canExpand);
-                toggleAllBtn.setAttribute('aria-expanded', String(showAllBoardVolcanoes));
-                toggleAllBtn.textContent = showAllBoardVolcanoes
-                    ? 'Tampilkan ringkas'
-                    : `Lihat semua (${filtered.length})`;
+            if (guidanceDot) {
+                guidanceDot.className = guidance.dot;
             }
 
             if (!listEl) {
@@ -380,11 +518,14 @@
 
             if (visible.length === 0) {
                 const empty = document.createElement('div');
-                empty.className = 'col-span-full rounded-2xl border border-white/10 bg-zinc-900/35 px-4 py-3 text-xs text-zinc-300';
-                empty.textContent = apiConnected
-                    ? 'Tidak ada gunung api pada tingkat aktivitas yang dipilih saat ini.'
-                    : 'Status level resmi per gunung belum tersedia karena kredensial MAGMA API belum dikonfigurasi. Klik "Tampilkan Semua" untuk melihat semua titik gunung api di peta.';
+                empty.className = 'col-span-full rounded-2xl border border-dashed border-white/15 bg-zinc-900/40 px-4 py-6 text-center text-xs text-zinc-300';
+                empty.textContent = q !== ''
+                    ? `Tidak ditemukan gunung api yang cocok dengan "${boardSearchQuery.trim()}".`
+                    : apiConnected
+                        ? 'Tidak ada gunung api pada tingkat aktivitas yang dipilih saat ini.'
+                        : 'Status level resmi per gunung belum tersedia karena kredensial MAGMA API belum dikonfigurasi.';
                 listEl.replaceChildren(empty);
+                renderBoardPagination(paginationEl, 0, 1, 0, 0);
                 return;
             }
 
@@ -401,10 +542,10 @@
                 btn.dataset.distance = String(v.distance_km ?? '');
                 btn.dataset.status = v.official_status || '';
                 btn.dataset.level = v.level_number !== null && v.level_number !== undefined ? String(v.level_number) : '';
-                btn.className = 'group flex min-w-0 items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer';
+                btn.className = 'group flex min-w-0 flex-col justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/45 p-3.5 text-left hover:border-emerald-400/45 hover:bg-white/10 transition cursor-pointer';
 
-                const left = document.createElement('div');
-                left.className = 'min-w-0 flex-1';
+                const top = document.createElement('div');
+                top.className = 'min-w-0';
 
                 const titleRow = document.createElement('div');
                 titleRow.className = 'flex items-center gap-1.5';
@@ -413,21 +554,26 @@
                 dot.className = `size-2 shrink-0 rounded-full ${getLevelDotClass(v.level_number)}`;
 
                 const nameSpan = document.createElement('span');
-                nameSpan.className = 'truncate text-xs font-semibold text-white';
+                nameSpan.className = 'truncate text-sm font-bold text-white';
                 nameSpan.textContent = v.name || '';
 
                 titleRow.append(dot, nameSpan);
 
                 const regionDiv = document.createElement('div');
                 regionDiv.className = 'mt-0.5 truncate text-[11px] text-zinc-400';
-                regionDiv.textContent = v.official_status
-                    ? `${v.region} • ${v.official_status}`
-                    : v.region || '';
+                regionDiv.textContent = v.region || 'Indonesia';
 
-                left.append(titleRow, regionDiv);
+                top.append(titleRow, regionDiv);
+
+                const bottom = document.createElement('div');
+                bottom.className = 'flex items-center justify-between gap-2 border-t border-white/8 pt-2 text-[11px]';
+
+                const statusPill = document.createElement('span');
+                statusPill.className = `truncate rounded-full border px-2 py-0.5 font-semibold ${getLevelPillClass(v.level_number)}`;
+                statusPill.textContent = v.official_status || 'Pantauan';
 
                 const right = document.createElement('span');
-                right.className = 'flex shrink-0 items-center gap-1 text-[11px] font-medium tabular-nums text-emerald-300';
+                right.className = 'flex shrink-0 items-center gap-1 font-semibold tabular-nums text-emerald-300 group-hover:translate-x-0.5 transition-transform';
 
                 const distSpan = document.createElement('span');
                 distSpan.textContent = v.distance_km !== undefined && v.distance_km !== null
@@ -435,11 +581,13 @@
                     : 'Peta';
 
                 right.append(distSpan, createMapPinIcon());
-                btn.append(left, right);
+                bottom.append(statusPill, right);
+                btn.append(top, bottom);
                 fragment.appendChild(btn);
             });
 
             listEl.replaceChildren(fragment);
+            renderBoardPagination(paginationEl, totalItems, totalPages, startIdx, endIdx);
         });
     }
 
@@ -748,6 +896,7 @@
             const parsed = Number(levelBtn.getAttribute('data-board-level-filter'));
             if (Number.isFinite(parsed)) {
                 activeBoardLevelFilter = activeBoardLevelFilter === parsed ? null : parsed;
+                boardCurrentPage = 1;
                 if (latestOverview) {
                     renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
                 }
@@ -757,14 +906,7 @@
 
         if (target.closest('[data-board-clear-filter]')) {
             activeBoardLevelFilter = null;
-            if (latestOverview) {
-                renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
-            }
-            return;
-        }
-
-        if (target.closest('[data-board-toggle-all]')) {
-            showAllBoardVolcanoes = !showAllBoardVolcanoes;
+            boardCurrentPage = 1;
             if (latestOverview) {
                 renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
             }
@@ -812,6 +954,17 @@
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeProximityDropdowns();
+        }
+    });
+
+    document.addEventListener('input', (event) => {
+        const target = event.target;
+        if (target instanceof HTMLInputElement && target.matches('[data-board-search]')) {
+            boardSearchQuery = target.value;
+            boardCurrentPage = 1;
+            if (latestOverview) {
+                renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
+            }
         }
     });
 
