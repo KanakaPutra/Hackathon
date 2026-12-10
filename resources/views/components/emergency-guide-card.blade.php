@@ -85,13 +85,13 @@
         @foreach ($emergencyContacts as $contact)
             <a
                 href="tel:{{ $contact['number'] }}"
-                class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 hover:bg-zinc-800/70 transition"
+                class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 hover:border-red-500/30 hover:bg-red-500/10 transition"
             >
                 <div class="min-w-0">
                     <div class="text-xs font-semibold text-white">{{ $contact['label'] }}</div>
                     <div class="truncate text-[11px] text-zinc-400">{{ $contact['description'] }}</div>
                 </div>
-                <span class="shrink-0 rounded-full bg-emerald-500/20 px-2.5 py-1 text-xs font-bold text-emerald-300 tabular-nums">
+                <span class="shrink-0 rounded-full border border-red-500/30 bg-red-500/20 px-2.5 py-1 text-xs font-bold text-red-300 tabular-nums">
                     {{ $contact['number'] }}
                 </span>
             </a>
