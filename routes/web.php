@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\WindStatusController;
@@ -23,5 +24,6 @@ Route::prefix('api/weather')->group(function () {
 
 Route::get('api/mitigation/nearby', [MitigationController::class, 'nearby'])->name('api.mitigation.nearby');
 Route::get('api/mitigation/volcano/{code}', [MitigationController::class, 'volcanoDetail'])->name('api.mitigation.volcano.detail');
+Route::post('api/chat', ChatController::class)->middleware('throttle:30,1')->name('api.chat');
 
 require __DIR__.'/settings.php';

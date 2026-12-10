@@ -49,8 +49,8 @@
             <div class="min-w-0 text-center">
                 <x-kaldera-logo size="lg" />
                 <div class="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-medium text-zinc-400">
-                    <span class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span>{{ __('Asisten Siaga Bencana') }}</span>
+                    <span data-chatbot-status-dot class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span data-chatbot-status-text>{{ __('Asisten Siaga • 114 Panduan Resmi') }}</span>
                 </div>
             </div>
 
@@ -83,18 +83,21 @@
             class="kaldera-prompt-scroller flex items-center gap-1.5 overflow-x-auto overscroll-x-contain border-t border-white/10 px-3.5 pt-2.5 pb-1.5 no-scrollbar select-none"
         >
             @foreach ([
-                'Gunung terdekat',
-                'Arah angin abu',
-                'Nomor darurat',
-                'Gempa & tsunami',
-                'Tas siaga',
-            ] as $prompt)
+                ['label' => 'Gunung terdekat', 'prompt' => 'Gunung terdekat'],
+                ['label' => 'Status gunung api', 'prompt' => 'Apa arti tingkat status gunung api?'],
+                ['label' => 'Saat gempa', 'prompt' => 'Apa yang harus dilakukan saat gempa?'],
+                ['label' => 'Tanda tsunami', 'prompt' => 'Bagaimana cara mengetahui tsunami akan terjadi?'],
+                ['label' => 'Hujan abu', 'prompt' => 'Bagaimana melindungi air bersih saat hujan abu vulkanik?'],
+                ['label' => 'Tanda longsor', 'prompt' => 'Apa yang perlu dilakukan saat hujan lebat berlangsung lama di daerah lereng?'],
+                ['label' => 'Nomor darurat', 'prompt' => 'Nomor darurat'],
+                ['label' => 'Tas siaga', 'prompt' => 'Tas siaga'],
+            ] as $chip)
                 <button
                     type="button"
-                    data-chatbot-quick="{{ $prompt }}"
+                    data-chatbot-quick="{{ $chip['prompt'] }}"
                     class="liquid-glass-pill shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-white/12 hover:text-white transition cursor-pointer"
                 >
-                    {{ __($prompt) }}
+                    {{ __($chip['label']) }}
                 </button>
             @endforeach
         </div>

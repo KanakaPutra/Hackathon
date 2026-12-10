@@ -15,7 +15,7 @@ const CONFIG =
               excludedPaths: ['/sw.js', '/login', '/register', '/logout', '/settings', '/up'],
               immutableAssetPrefixes: ['/build/assets/'],
               frameworkAssetPrefixes: ['/flux/'],
-              staticAssetExtensions: ['css', 'js', 'woff2', 'woff', 'png', 'svg', 'ico', 'webp', 'webmanifest'],
+              staticAssetExtensions: ['css', 'js', 'json', 'woff2', 'woff', 'png', 'svg', 'ico', 'webp', 'webmanifest'],
               apiCachePrefixes: ['/api/'],
               maxEntries: {
                   pages: 40,
@@ -194,7 +194,12 @@ async function matchAssetCaches(request) {
     }
 
     const precache = await caches.open(CACHE_NAMES.precache);
-    return precache.match(request);
+    const exactPrecache = await precache.match(request);
+    if (exactPrecache) {
+        return exactPrecache;
+    }
+
+    return precache.match(request, { ignoreSearch: true });
 }
 
 /**

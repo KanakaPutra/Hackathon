@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    'llm' => [
+        'url' => env('LLM_API_URL'),
+        'model' => env('LLM_MODEL', 'llama3.2:3b'),
+        'timeout' => (int) env('LLM_TIMEOUT', 20),
+    ],
+
 ];

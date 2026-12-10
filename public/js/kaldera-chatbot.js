@@ -4,7 +4,7 @@
     }
     window.__kalderaChatbotInitialized = true;
 
-    const HISTORY_KEY = 'kaldera_chat_history_v1';
+    const HISTORY_KEY = 'kaldera_chat_history_v2';
     const NEARBY_CACHE_KEY = 'mitigation_last_nearby_v1';
     const KIT_STORAGE_KEY = 'mitigation_kit_checklist_v1';
 
@@ -13,7 +13,8 @@
 
     const DEFAULT_WELCOME = {
         role: 'bot',
-        text: 'Halo! Saya HaloKALDERA., asisten siaga bencana Anda. Saya bisa bantu cek jarak gunung api terdekat, arah angin abu saat ini, nomor darurat, checklist tas siaga, dan langkah evakuasi cepat.',
+        text: 'Halo! Saya HaloKALDERA., asisten siaga bencana yang bekerja Online & Offline (114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS). Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
+        modeLabel: 'Siaga Online & Offline',
         links: [
             { label: 'Buka Edukasi', href: '/edukasi' },
         ],
@@ -60,34 +61,66 @@
         }
     }
 
-    function buildBotResponse(userText) {
-        const q = userText.toLowerCase();
+    function formatShortSource(rawSource) {
+        return String(rawSource || '')
+            .replace(/\s*\(https?:\/\/[^)]+\)/gi, '')
+            .replace(/\s{2,}/g, ' ')
+            .trim();
+    }
+
+    function linksForTopic(topic, questionText) {
+        const t = String(topic || '').toLowerCase();
+        const q = String(questionText || '').toLowerCase();
+
+        if (/(darurat|112|115|117|119|113|basarnas|bnpb|ambulans|tolong|panggil)/.test(q) || t.includes('darurat')) {
+            return [
+                { label: '112 Terpadu', href: 'tel:112', danger: true },
+                { label: '115 SAR', href: 'tel:115', danger: true },
+                { label: '117 BNPB', href: 'tel:117', danger: true },
+            ];
+        }
+
+        if (t.includes('gunung') || t.includes('erupsi') || t.includes('abu') || t.includes('lahar')) {
+            return [{ label: 'Info Gunung Api', href: '/gunung-api' }];
+        }
+
+        if (t.includes('gempa') || t.includes('tsunami')) {
+            return [{ label: 'Gempa & Tsunami', href: '/gempa-bumi-tsunami' }];
+        }
+
+        if (t.includes('longsor') || t.includes('gerakan tanah')) {
+            return [{ label: 'Gerakan Tanah', href: '/gerakan-tanah' }];
+        }
+
+        if (t.includes('kesiapsiagaan') || t.includes('evakuasi') || t.includes('tas siaga')) {
+            return [{ label: 'Panduan Edukasi', href: '/edukasi' }];
+        }
+
+        return [];
+    }
+
+    function tryLiveContextualAnswer(userText) {
+        const q = userText.toLowerCase().trim();
         const windPayload = window.__latestWindPayload;
         const nearby = getNearbySnapshot();
 
-        if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|assalam|p)\b/.test(q)) {
+        if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|assalam\w*|permisi|p)\s*[!?.]*$/.test(q)) {
+            const offlineNote = navigator.onLine
+                ? 'Saat ini terhubung online dengan 114 panduan resmi.'
+                : 'Saat ini berjalan dalam Mode Offline menggunakan 114 panduan resmi tersimpan di perangkat Anda.';
             return {
                 role: 'bot',
-                text: 'Halo! Semoga Anda selalu dalam keadaan aman. Ada informasi kebencanaan atau langkah kesiapsiagaan yang ingin dicek sekarang?',
+                text: `Halo! Semoga Anda selalu dalam keadaan aman. ${offlineNote} Ada informasi kebencanaan atau langkah keselamatan yang ingin dicek?`,
+                modeLabel: navigator.onLine ? 'Online • 114 Panduan' : 'Mode Offline • AI Lokal',
+                offline: !navigator.onLine,
                 links: [
                     { label: 'Panduan Lengkap', href: '/edukasi' },
                 ],
             };
         }
 
-        if (/(darurat|tolong|panggil|telepon|basarnas|bnpb|ambulans|damkar|112|115|117|119|113)/.test(q)) {
-            return {
-                role: 'bot',
-                text: 'Berikut nomor darurat nasional Indonesia yang bisa langsung dihubungi (ketuk tombol di bawah dari ponsel): 112 (Darurat Terpadu), 115 (BASARNAS), 117 (BNPB), 119 (Ambulans), dan 113 (Pemadam).',
-                links: [
-                    { label: '112 Terpadu', href: 'tel:112', danger: true },
-                    { label: '115 SAR', href: 'tel:115', danger: true },
-                    { label: '117 BNPB', href: 'tel:117', danger: true },
-                ],
-            };
-        }
-
-        if (/(gunung|terdekat|jarak|kawah|abu|angin|erupsi|letusan|kaldera|merapi)/.test(q)) {
+        // Real-time GPS + MAGMA proximity & wind direction query
+        if (/(gunung terdekat|jarak gunung|arah angin abu|angin abu|sebaran abu|lokasi saya|posisi saya|status angin|kecepatan angin)/.test(q)) {
             const selected = nearby?.selected_volcano;
             const windSpeed = windPayload?.wind?.speed_kmh;
             const windDir = windPayload?.wind?.direction_label;
@@ -95,8 +128,8 @@
 
             if (selected) {
                 const statusInfo = selected.official_status
-                    ? `Status resmi MAGMA: ${selected.official_status}.`
-                    : 'Status resmi level aktivitas masih menunggu koneksi kredensial MAGMA API (cek portal resmi magma.esdm.go.id).';
+                    ? `Status MAGMA: ${selected.official_status}.`
+                    : 'Pantau status level resmi di portal MAGMA Indonesia (magma.esdm.go.id).';
                 const windPart = windSpeed !== undefined
                     ? `Angin di ${locationName} saat ini ${Number(windSpeed).toFixed(1)} km/h (${windDir || '-'}).`
                     : '';
@@ -104,7 +137,14 @@
 
                 return {
                     role: 'bot',
-                    text: `${selected.name} (${selected.region}) berjarak ${Number(selected.distance_km).toFixed(1)} km dari Anda. ${windPart} ${ashPart} ${statusInfo}`.trim(),
+                    text: `${selected.name} (${selected.region}) berjarak ${Number(selected.distance_km).toFixed(1)} km dari lokasi Anda. ${windPart} ${ashPart} ${statusInfo}`.trim(),
+                    sources: [{ id: 'MAGMA', source: 'MAGMA Indonesia (PVMBG) & Sensor Angin Lokasi' }],
+                    modeLabel: navigator.onLine ? 'Data Live Lokasi & MAGMA' : 'Cache Lokasi Terakhir (Offline)',
+                    offline: !navigator.onLine,
+                    related: [
+                        { question: 'Apa arti tingkat status gunung api?' },
+                        { question: 'Bagaimana melindungi air bersih saat hujan abu vulkanik?' },
+                    ],
                     links: [
                         { label: 'Info Gunung Api', href: '/gunung-api' },
                     ],
@@ -114,7 +154,9 @@
             if (windSpeed !== undefined) {
                 return {
                     role: 'bot',
-                    text: `Saat ini di ${locationName}, kecepatan angin ${Number(windSpeed).toFixed(1)} km/h ke arah ${windDir || '-'}. Gulir ke bagian Status Cuaca & Mitigasi Bencana di halaman Peta untuk melihat jarak gunung api terdekat.`,
+                    text: `Di ${locationName}, kecepatan angin ${Number(windSpeed).toFixed(1)} km/h ke arah ${windDir || '-'}. Gulir ke bagian Status Cuaca & Mitigasi Bencana di halaman Peta untuk melihat jarak gunung api terdekat.`,
+                    modeLabel: navigator.onLine ? 'Data Live Lokasi' : 'Cache Lokasi (Offline)',
+                    offline: !navigator.onLine,
                     links: [
                         { label: 'Info Gunung Api', href: '/gunung-api' },
                     ],
@@ -123,50 +165,106 @@
 
             return {
                 role: 'bot',
-                text: 'Aktifkan GPS atau pilih kota di kartu Wind Status untuk menghitung jarak lokasi Anda ke gunung api terdekat & arah angin sebaran abu secara real-time.',
+                text: 'Aktifkan GPS atau pilih kota di kartu Wind Status untuk menghitung jarak ke gunung api terdekat & arah angin sebaran abu secara langsung.',
+                modeLabel: navigator.onLine ? 'Asisten Lokasi' : 'Mode Offline',
+                offline: !navigator.onLine,
                 links: [
                     { label: 'Buka Gunung Api', href: '/gunung-api' },
                 ],
             };
         }
 
-        if (/(gempa|tsunami|guncangan|pantai|lindung)/.test(q)) {
+        // Direct 1-tap emergency phone numbers
+        if (/^(nomor darurat|kontak darurat|darurat|telepon darurat|hubungi darurat|112|115|117|119|113)$/.test(q)) {
             return {
                 role: 'bot',
-                text: 'Saat gempa: (1) Merunduk, lindungi kepala di bawah meja kokoh & jauhi kaca. (2) Jangan pakai lift. (3) Jika berada di pesisir dan gempa kuat (>20 detik), segera mengungsi ke tempat tinggi minimal 20 m tanpa menunggu sirine.',
+                text: 'Nomor darurat nasional Indonesia yang bisa langsung dihubungi dari ponsel: 112 (Darurat Terpadu), 115 (BASARNAS), 117 (BNPB), 119 (Ambulans), dan 113 (Pemadam Kebakaran).',
+                sources: [{ id: 'DARURAT', source: 'Layanan Darurat Nasional RI (BNPB / BASARNAS / Kemenkes)' }],
+                modeLabel: navigator.onLine ? 'Kontak Darurat Resmi' : 'Tersedia Offline',
+                offline: !navigator.onLine,
                 links: [
-                    { label: 'Gempa & Tsunami', href: '/gempa-bumi-tsunami' },
+                    { label: '112 Terpadu', href: 'tel:112', danger: true },
+                    { label: '115 SAR', href: 'tel:115', danger: true },
+                    { label: '117 BNPB', href: 'tel:117', danger: true },
+                    { label: '119 Ambulans', href: 'tel:119', danger: true },
                 ],
             };
         }
 
-        if (/(longsor|gerakan tanah|lereng|retak|banjir bandang)/.test(q)) {
-            return {
-                role: 'bot',
-                text: 'Waspada gerakan tanah jika hujan deras turun >2 jam di sekitar lereng, muncul retakan tanah baru, air keruh tiba-tiba dari lereng, atau pohon/tiang miring. Segera menjauh dari alur lembah dan lereng curam.',
-                links: [
-                    { label: 'Gerakan Tanah', href: '/gerakan-tanah' },
-                ],
-            };
-        }
-
-        if (/(tas siaga|siaga|perlengkapan|bawa|persiapan|checklist|logistik)/.test(q)) {
+        // Live offline Tas Siaga checklist status
+        if (/^(tas siaga|checklist tas siaga|cek tas siaga)$/.test(q)) {
             const readyCount = getKitProgressCount();
             return {
                 role: 'bot',
-                text: `Checklist Tas Siaga Anda saat ini: ${readyCount}/6 item siap. Prioritaskan air & makanan 3 hari, masker N95, kotak P3K, senter & peluit, powerbank penuh, serta dokumen penting kedap air.`,
+                text: `Checklist Tas Siaga Anda saat ini: ${readyCount}/6 item siap. Prioritaskan air minum & makanan siap saji (3 hari), masker N95 & kacamata abu, kotak P3K & obat pribadi, senter & peluit, powerbank penuh, serta dokumen penting dalam plastik kedap air.`,
+                sources: [{ id: 'KIT', source: 'BNPB — Panduan Kesiapsiagaan Bencana untuk Keluarga' }],
+                modeLabel: navigator.onLine ? 'Checklist Perangkat + BNPB' : 'AI Offline • Checklist Tersimpan',
+                offline: !navigator.onLine,
+                related: [
+                    { question: 'Apa yang harus diprioritaskan saat evakuasi bencana?' },
+                    { question: 'Bagaimana keluarga membuat rencana kesiapsiagaan bencana?' },
+                ],
                 links: [
                     { label: 'Panduan Tas Siaga', href: '/edukasi?bagian=Tas+Siaga+Bencana' },
                 ],
             };
         }
 
+        return null;
+    }
+
+    async function buildBotResponse(userText) {
+        const core = window.KalderaChatCore;
+
+        // 1. Check blocked prediction guardrail first before anything else
+        if (core) {
+            const kb = await core.loadKnowledgeBase();
+            if (core.isBlocked(userText, kb)) {
+                const blockedReply = core.answerLocal(userText, kb);
+                return {
+                    role: 'bot',
+                    text: blockedReply.answer,
+                    sources: blockedReply.sources,
+                    modeLabel: 'Guardrail Anti-Prediksi • Konten Resmi',
+                    offline: !navigator.onLine,
+                    links: [{ label: 'Info Gunung Api', href: '/gunung-api' }],
+                };
+            }
+        }
+
+        // 2. Check live contextual intents (GPS proximity, emergency numbers, checklist progress)
+        const liveAnswer = tryLiveContextualAnswer(userText);
+        if (liveAnswer) {
+            return liveAnswer;
+        }
+
+        // 3. Query hybrid Siaga Offline v1.3 AI (Online API -> automatic Offline Service Worker AI fallback)
+        if (core) {
+            const res = await core.ask(userText);
+            const isModel = res.mode === 'model';
+            const isOffline = Boolean(res.offline) || !navigator.onLine;
+            const modeLabel = isModel
+                ? 'AI Model • Konten Resmi'
+                : isOffline
+                    ? 'AI Offline • Panduan Tersimpan'
+                    : 'AI Siaga • Panduan Resmi';
+
+            return {
+                role: 'bot',
+                text: res.answer || core.FALLBACK_TEXT,
+                sources: Array.isArray(res.sources) ? res.sources : [],
+                related: Array.isArray(res.related) ? res.related : [],
+                modeLabel,
+                offline: isOffline,
+                links: linksForTopic(res.topic, userText),
+            };
+        }
+
         return {
             role: 'bot',
-            text: 'Saya bisa membantu info gunung terdekat, arah angin abu, langkah cepat gempa/tsunami/longsor, nomor darurat, dan checklist Tas Siaga. Ketuk salah satu tombol topik di bawah agar lebih cepat. Catatan: peringatan resmi tetap mengacu pada MAGMA Indonesia (PVMBG), BMKG, dan BNPB.',
-            links: [
-                { label: 'Buka Edukasi', href: '/edukasi' },
-            ],
+            text: 'Maaf, modul panduan belum selesai dimuat. Silakan coba lagi beberapa detik lagi atau buka halaman Edukasi.',
+            modeLabel: 'Panduan Siaga',
+            links: [{ label: 'Buka Edukasi', href: '/edukasi' }],
         };
     }
 
@@ -219,14 +317,52 @@
 
         const bubble = document.createElement('div');
         bubble.className = isUser
-            ? 'max-w-[78%] rounded-2xl rounded-tr-sm border border-emerald-400/25 bg-emerald-500/18 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-white backdrop-blur-md shadow-xs'
-            : 'max-w-[80%] rounded-2xl rounded-tl-sm border border-white/12 bg-zinc-900/75 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-zinc-100 backdrop-blur-md shadow-xs';
+            ? 'max-w-[78%] rounded-2xl rounded-tr-sm border border-emerald-400/25 bg-emerald-500/18 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-white backdrop-blur-md shadow-xs break-words'
+            : 'max-w-[82%] rounded-2xl rounded-tl-sm border border-white/12 bg-zinc-900/75 px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed text-zinc-100 backdrop-blur-md shadow-xs break-words';
 
         const textEl = document.createElement('p');
         textEl.className = 'whitespace-pre-line';
         textEl.textContent = msg.text;
         bubble.appendChild(textEl);
 
+        // Source citation + mode metadata (official BNPB / BMKG / PVMBG / BASARNAS attribution)
+        if (!isUser && ((Array.isArray(msg.sources) && msg.sources.length > 0) || msg.modeLabel)) {
+            const metaBox = document.createElement('div');
+            metaBox.className = 'mt-2 flex flex-col gap-1 border-t border-white/10 pt-2 text-[10px] leading-snug text-zinc-400';
+
+            if (Array.isArray(msg.sources) && msg.sources.length > 0) {
+                const srcEl = document.createElement('div');
+                const formatted = msg.sources
+                    .filter((s) => s && (s.id || s.source))
+                    .map((s) => `[${s.id}] ${formatShortSource(s.source)}`)
+                    .join(' • ');
+                if (formatted) {
+                    srcEl.textContent = `Sumber ${formatted}`;
+                    metaBox.appendChild(srcEl);
+                }
+            }
+
+            if (msg.modeLabel) {
+                const modeRow = document.createElement('div');
+                modeRow.className = 'inline-flex items-center gap-1.5 font-medium';
+
+                const dot = document.createElement('span');
+                dot.className = msg.offline
+                    ? 'size-1.5 shrink-0 rounded-full bg-amber-400'
+                    : 'size-1.5 shrink-0 rounded-full bg-emerald-400';
+
+                const label = document.createElement('span');
+                label.className = msg.offline ? 'text-amber-300/95' : 'text-emerald-300/90';
+                label.textContent = msg.modeLabel;
+
+                modeRow.append(dot, label);
+                metaBox.appendChild(modeRow);
+            }
+
+            bubble.appendChild(metaBox);
+        }
+
+        // Action navigation / emergency dial links
         if (!isUser && Array.isArray(msg.links) && msg.links.length > 0) {
             const actions = document.createElement('div');
             actions.className = 'mt-2 flex flex-wrap gap-1.5';
@@ -245,6 +381,31 @@
             });
 
             bubble.appendChild(actions);
+        }
+
+        // Related follow-up question chips (1-tap offline & online)
+        if (!isUser && Array.isArray(msg.related) && msg.related.length > 0) {
+            const relWrap = document.createElement('div');
+            relWrap.className = 'mt-2 flex flex-col gap-1 border-t border-white/10 pt-2';
+
+            const relTitle = document.createElement('div');
+            relTitle.className = 'text-[10px] font-medium text-zinc-400';
+            relTitle.textContent = 'Pertanyaan terkait:';
+            relWrap.appendChild(relTitle);
+
+            msg.related.forEach((rel) => {
+                if (!rel || !rel.question) {
+                    return;
+                }
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-chatbot-quick', rel.question);
+                btn.className = 'w-full rounded-xl border border-white/10 bg-white/6 px-2.5 py-1.5 text-left text-[11px] leading-snug text-zinc-200 hover:border-emerald-400/35 hover:bg-white/12 hover:text-white transition cursor-pointer';
+                btn.textContent = rel.question;
+                relWrap.appendChild(btn);
+            });
+
+            bubble.appendChild(relWrap);
         }
 
         if (isUser) {
@@ -273,6 +434,25 @@
 
         row.append(createBotAvatar(), bubble);
         return row;
+    }
+
+    function syncConnectionBadge() {
+        const online = navigator.onLine;
+        document.querySelectorAll('[data-chatbot-status-dot]').forEach((dot) => {
+            dot.className = online
+                ? 'size-1.5 rounded-full bg-emerald-400 animate-pulse'
+                : 'size-1.5 rounded-full bg-amber-400 animate-pulse';
+        });
+        document.querySelectorAll('[data-chatbot-status-text]').forEach((label) => {
+            label.textContent = online
+                ? 'Asisten Siaga • 114 Panduan Resmi'
+                : 'Mode Offline • AI Lokal Aktif';
+        });
+        document.querySelectorAll('.kaldera-launcher-dot').forEach((dot) => {
+            dot.className = online
+                ? 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-zinc-900 bg-emerald-400'
+                : 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-zinc-900 bg-amber-400';
+        });
     }
 
     function renderAllMessages() {
@@ -309,15 +489,17 @@
         }
 
         if (isOpen) {
+            syncConnectionBadge();
             renderAllMessages();
             initPromptScrollers();
+            window.KalderaChatCore?.loadKnowledgeBase();
             if (input instanceof HTMLInputElement) {
                 setTimeout(() => input.focus({ preventScroll: true }), 120);
             }
         }
     }
 
-    function submitPrompt(rawText) {
+    async function submitPrompt(rawText) {
         const clean = rawText.trim();
         if (!clean || isReplying) {
             return;
@@ -341,24 +523,36 @@
         const userNode = createMessageNode(userMessage);
         userNode.classList.add('kaldera-msg-in');
         container.appendChild(userNode);
+
         const typingNode = createTypingNode();
         typingNode.classList.add('kaldera-msg-in');
         container.appendChild(typingNode);
         container.scrollTop = container.scrollHeight;
 
         isReplying = true;
-        setTimeout(() => {
+        const startedAt = Date.now();
+
+        try {
+            const reply = await buildBotResponse(clean);
+            const elapsed = Date.now() - startedAt;
+            if (elapsed < 220) {
+                await new Promise((resolve) => setTimeout(resolve, 220 - elapsed));
+            }
+
             typingNode.remove();
-            const reply = buildBotResponse(clean);
             const updated = readHistory();
             updated.push(reply);
             saveHistory(updated);
+
             const replyNode = createMessageNode(reply);
             replyNode.classList.add('kaldera-msg-in');
             container.appendChild(replyNode);
             container.scrollTop = container.scrollHeight;
+        } catch {
+            typingNode.remove();
+        } finally {
             isReplying = false;
-        }, 320);
+        }
     }
 
     document.addEventListener('click', (event) => {
@@ -440,7 +634,6 @@
             return;
         }
 
-        // Use the dominant axis so both normal mouse wheels and trackpads work.
         const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
         const multiplier = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? scroller.clientWidth : 1;
         const delta = rawDelta * multiplier;
@@ -515,7 +708,6 @@
     document.addEventListener('pointerup', endPromptDrag);
     document.addEventListener('pointercancel', endPromptDrag);
 
-    // Prevent a chip from being "clicked" right after the user dragged the row.
     document.addEventListener('click', (event) => {
         if (suppressNextClick) {
             event.preventDefault();
@@ -533,8 +725,11 @@
     }
 
     window.addEventListener('resize', initPromptScrollers);
+    window.addEventListener('online', syncConnectionBadge);
+    window.addEventListener('offline', syncConnectionBadge);
 
     function syncChatbotMount() {
+        syncConnectionBadge();
         setChatbotOpen(isOpen);
         renderAllMessages();
     }
@@ -542,8 +737,12 @@
     document.addEventListener('livewire:navigated', syncChatbotMount);
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderAllMessages, { once: true });
+        document.addEventListener('DOMContentLoaded', () => {
+            syncConnectionBadge();
+            renderAllMessages();
+        }, { once: true });
     } else {
+        syncConnectionBadge();
         renderAllMessages();
     }
 })();

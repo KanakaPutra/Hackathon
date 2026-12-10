@@ -146,7 +146,93 @@
                 color: var(--text);
                 text-decoration: none;
             }
+            .ai-box {
+                margin-top: 1.5rem;
+                padding-top: 1.25rem;
+                border-top: 1px solid var(--border);
+            }
+            .ai-title {
+                margin: 0 0 0.35rem;
+                font-size: 0.9rem;
+                font-weight: 600;
+                color: var(--text);
+            }
+            .ai-subtitle {
+                margin: 0 0 0.75rem;
+                font-size: 0.78rem;
+                color: var(--muted);
+            }
+            .ai-chips {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                margin-bottom: 0.75rem;
+            }
+            .ai-chip {
+                appearance: none;
+                border: 1px solid var(--border);
+                background: var(--chip-bg);
+                color: var(--text);
+                border-radius: 9999px;
+                padding: 0.32rem 0.7rem;
+                font-size: 0.75rem;
+                cursor: pointer;
+            }
+            .ai-form {
+                display: flex;
+                gap: 0.5rem;
+            }
+            .ai-input {
+                flex: 1;
+                min-width: 0;
+                border: 1px solid var(--border);
+                border-radius: 0.6rem;
+                background: #0a0a0a;
+                color: var(--text);
+                padding: 0.55rem 0.75rem;
+                font-size: 0.85rem;
+            }
+            .ai-answer {
+                margin-top: 0.85rem;
+                padding: 0.85rem;
+                border-radius: 0.75rem;
+                border: 1px solid var(--border);
+                background: rgba(255, 255, 255, 0.03);
+                font-size: 0.84rem;
+                display: none;
+            }
+            .ai-answer-text {
+                margin: 0;
+                color: var(--text);
+                white-space: pre-line;
+            }
+            .ai-answer-meta {
+                margin-top: 0.55rem;
+                padding-top: 0.5rem;
+                border-top: 1px solid var(--border);
+                font-size: 0.72rem;
+                color: var(--muted);
+            }
+            .emergency-row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                margin-top: 0.75rem;
+            }
+            .emergency-pill {
+                display: inline-flex;
+                align-items: center;
+                padding: 0.3rem 0.65rem;
+                border-radius: 9999px;
+                border: 1px solid rgba(239, 68, 68, 0.4);
+                background: rgba(239, 68, 68, 0.16);
+                color: #fca5a5;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-decoration: none;
+            }
         </style>
+        <script src="/js/kaldera-chat-core.js" defer></script>
     </head>
     <body>
         <main class="card">
@@ -177,6 +263,45 @@
                 </a>
             </div>
 
+            <section class="ai-box" aria-label="{{ __('HaloKALDERA AI Mode Offline') }}">
+                <h2 class="ai-title">{{ __('HaloKALDERA. • AI Panduan Offline') }}</h2>
+                <p class="ai-subtitle">
+                    {{ __('Tetap aktif tanpa internet dengan 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS. Bukan kanal peringatan resmi PVMBG.') }}
+                </p>
+
+                <div class="ai-chips">
+                    <button type="button" class="ai-chip" data-offline-q="Apa yang harus dilakukan saat gempa?">{{ __('Saat gempa') }}</button>
+                    <button type="button" class="ai-chip" data-offline-q="Bagaimana cara mengetahui tsunami akan terjadi?">{{ __('Tanda tsunami') }}</button>
+                    <button type="button" class="ai-chip" data-offline-q="Apa arti tingkat status gunung api?">{{ __('Status gunung api') }}</button>
+                    <button type="button" class="ai-chip" data-offline-q="Bagaimana melindungi air bersih saat hujan abu vulkanik?">{{ __('Hujan abu') }}</button>
+                    <button type="button" class="ai-chip" data-offline-q="Apa yang perlu dilakukan saat hujan lebat berlangsung lama di daerah lereng?">{{ __('Tanda longsor') }}</button>
+                </div>
+
+                <form class="ai-form" id="offline-ai-form">
+                    <input
+                        id="offline-ai-input"
+                        type="text"
+                        class="ai-input"
+                        maxlength="400"
+                        placeholder="{{ __('Tanya langkah saat gempa, erupsi, longsor...') }}"
+                        aria-label="{{ __('Pertanyaan mitigasi bencana') }}"
+                    />
+                    <button type="submit" class="btn btn-primary">{{ __('Tanya') }}</button>
+                </form>
+
+                <div class="ai-answer" id="offline-ai-answer" aria-live="polite">
+                    <p class="ai-answer-text" id="offline-ai-text"></p>
+                    <div class="ai-answer-meta" id="offline-ai-meta"></div>
+                </div>
+
+                <div class="emergency-row">
+                    <a href="tel:112" class="emergency-pill">112 Darurat</a>
+                    <a href="tel:115" class="emergency-pill">115 BASARNAS</a>
+                    <a href="tel:117" class="emergency-pill">117 BNPB</a>
+                    <a href="tel:119" class="emergency-pill">119 Ambulans</a>
+                </div>
+            </section>
+
             <section class="cached-section" id="cached-pages-section">
                 <h2 class="cached-title">{{ __('Halaman tersedia offline') }}</h2>
                 <div class="cached-links" id="cached-pages-list"></div>
@@ -184,6 +309,54 @@
         </main>
 
         <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const form = document.getElementById('offline-ai-form');
+                const input = document.getElementById('offline-ai-input');
+                const answerBox = document.getElementById('offline-ai-answer');
+                const answerText = document.getElementById('offline-ai-text');
+                const answerMeta = document.getElementById('offline-ai-meta');
+
+                async function runOfflineAi(question) {
+                    const clean = String(question || '').trim();
+                    if (clean.length < 2 || !window.KalderaChatCore) {
+                        return;
+                    }
+                    const kb = await window.KalderaChatCore.loadKnowledgeBase();
+                    const res = window.KalderaChatCore.answerLocal(clean, kb);
+                    if (answerText) {
+                        answerText.textContent = res.answer;
+                    }
+                    if (answerMeta) {
+                        const src = (res.sources || [])
+                            .map((s) => `[${s.id}] ${String(s.source || '').replace(/\s*\(https?:\/\/[^)]+\)/gi, '')}`)
+                            .join(' • ');
+                        answerMeta.textContent = src
+                            ? `Sumber ${src} • AI Offline (Panduan Tersimpan)`
+                            : 'AI Offline • Panduan Tersimpan';
+                    }
+                    if (answerBox) {
+                        answerBox.style.display = 'block';
+                    }
+                }
+
+                form?.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    if (input instanceof HTMLInputElement) {
+                        runOfflineAi(input.value);
+                    }
+                });
+
+                document.querySelectorAll('[data-offline-q]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const q = btn.getAttribute('data-offline-q') || '';
+                        if (input instanceof HTMLInputElement) {
+                            input.value = q;
+                        }
+                        runOfflineAi(q);
+                    });
+                });
+            });
+
             window.addEventListener('online', () => {
                 const badgeText = document.getElementById('network-badge-text');
                 if (badgeText) {

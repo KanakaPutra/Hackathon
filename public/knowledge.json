@@ -1,0 +1,1088 @@
+{
+  "meta": {
+    "version": "1.3",
+    "language": "id",
+    "status": "draft",
+    "note": "Versi pengembangan 1.3: 114 item knowledge (98 item versi 1.2 + 16 materi baru). Seluruh item berstatus draft dan wajib ditinjau ahli/instansi terkait sebelum dipublikasikan. Materi baru dibatasi pada panduan yang ditemukan dari instansi pemerintah (BNPB, BMKG, Badan Geologi/PVMBG, dan BASARNAS). Penelusuran sumber resmi yang dilakukan tidak menemukan panduan spesifik yang cukup untuk instruksi penyelamatan mandiri bagi orang yang sudah tertimbun longsor; karena itu instruksi tersebut tidak ditambahkan. Untuk korban tertimbun yang ditemukan orang lain, chatbot mengarahkan pelaporan kepada petugas dan tidak menyarankan warga memasuki area longsor atau membongkar timbunan sendiri.",
+    "stopwords": [
+      "apa",
+      "yang",
+      "dan",
+      "dari",
+      "untuk",
+      "dengan",
+      "pada",
+      "dalam",
+      "atau",
+      "saat",
+      "harus",
+      "dilakukan",
+      "bagaimana",
+      "cara",
+      "jika",
+      "bisa",
+      "apakah",
+      "kapan",
+      "ini",
+      "itu",
+      "tidak",
+      "akan",
+      "juga",
+      "sudah",
+      "ada",
+      "kami",
+      "saya",
+      "kita",
+      "oleh",
+      "ketika",
+      "terjadi",
+      "sebaiknya",
+      "perlu",
+      "di",
+      "ke",
+      "membuat",
+      "buat",
+      "melakukan",
+      "menjadi",
+      "indonesia"
+    ],
+    "blocked_phrases": [
+      "kapan gunung",
+      "akan meletus",
+      "bakal meletus",
+      "kapan gempa",
+      "kapan tsunami",
+      "prediksi",
+      "ramalan"
+    ],
+    "added_items": "16"
+  },
+  "items": [
+    {
+      "id": "S1",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan saat gempa?",
+      "keywords": "gempa goyang getar lindungi diri langkah apa yang harus dilakukan saat gempa",
+      "answer": "Tetap tenang dan segera lakukan Drop, Cover, Hold On: merunduk ke lantai, lindungi kepala dan leher di bawah meja yang kokoh, lalu berpegangan pada kaki meja sampai guncangan berhenti. Jauhi kaca, lemari tinggi, dan benda yang bisa jatuh. Setelah guncangan reda, keluar dengan tenang lewat tangga menuju titik kumpul di ruang terbuka.",
+      "source": "BNPB, Panduan Anti Panik Saat Gempa, Banjir, dan Keadaan Darurat Keluarga (https://perpustakaan.bnpb.go.id); BPBD DKI Jakarta (https://bpbd.jakarta.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S2",
+      "topic": "gunung api",
+      "question": "Apa arti tingkat status gunung api?",
+      "keywords": "gunung api status normal waspada siaga awas arti level tingkat aktivitas",
+      "answer": "Status gunung api ada empat tingkat. Normal (Level I): aktivitas dasar, belum ada tanda erupsi. Waspada (Level II): ada peningkatan aktivitas, masyarakat perlu berhati-hati dan mengikuti rekomendasi. Siaga (Level III): aktivitas meningkat signifikan dan berpotensi erupsi, warga di zona bahaya perlu bersiap mengungsi. Awas (Level IV): erupsi akan atau sedang terjadi, warga di zona bahaya harus mengungsi. Rekomendasi radius bahaya berbeda tiap gunung, jadi selalu ikuti keputusan resmi PVMBG dan BPBD.",
+      "source": "PVMBG/Badan Geologi melalui MAGMA Indonesia (https://magma.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S3",
+      "topic": "tsunami",
+      "question": "Bagaimana cara mengetahui tsunami akan terjadi?",
+      "keywords": "tsunami tanda tanda alam air laut surut gempa kuat lama gemuruh cara mengetahui peringatan dini datang",
+      "answer": "Tanda alam yang perlu diwaspadai: gempa kuat atau berlangsung lama di dekat pantai, air laut surut tiba-tiba sampai dasar laut terlihat, dan suara gemuruh dari laut. Jika terjadi, jangan menunggu peringatan resmi: segera menjauhi pantai dan lari ke tempat tinggi atau bangunan tinggi yang kokoh. Peringatan resmi dikeluarkan BMKG secepat mungkin setelah gempa, tetapi jangan menunggunya untuk mulai menjauh. Jangan mendekat untuk melihat atau memungut ikan.",
+      "source": "BMKG (https://www.bmkg.go.id); KKP, Siaga Bencana Tsunami (https://ppid.kkp.go.id/media/uploads/document_information_public/2._Siaga_Bencana_Tsunami.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "S4",
+      "topic": "gempa",
+      "question": "Apa itu Drop, Cover, Hold On?",
+      "keywords": "drop cover hold on merunduk berlindung berpegangan teknik",
+      "answer": "Drop, Cover, Hold On adalah teknik perlindungan diri standar saat gempa. Drop: merunduk atau merangkak ke lantai agar tidak terjatuh. Cover: lindungi kepala dan leher, sebaiknya di bawah meja kokoh; kalau tidak ada, tutupi kepala dengan lengan atau bantal dan merapat ke sisi perabot rendah. Hold On: berpegangan pada kaki meja dan tahan posisi sampai guncangan berhenti.",
+      "source": "BNPB (https://www.bnpb.go.id); BPBD DKI Jakarta (https://bpbd.jakarta.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S5",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan jika gempa terjadi saat saya di luar ruangan?",
+      "keywords": "gempa di luar ruangan jalan kaki lapangan terbuka tiang listrik pohon gedung",
+      "answer": "Menjauhlah dari gedung, tiang listrik, kabel, papan reklame, dan pohon besar, lalu menuju area terbuka. Merunduk dan lindungi kepala dengan tangan atau tas sampai guncangan berhenti. Jangan berlindung di dekat dinding atau kaca gedung karena pecahan dan reruntuhan bisa jatuh.",
+      "source": "BNPB (https://www.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S6",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan jika gempa terjadi saat saya di dalam kendaraan?",
+      "keywords": "gempa saat mengemudi mobil motor kendaraan berhenti jembatan terowongan",
+      "answer": "Pelan-pelan menepi ke tempat terbuka, berhenti, tarik rem tangan, dan tetap di dalam kendaraan sampai guncangan berhenti. Hindari berhenti di bawah jembatan layang, terowongan, pohon besar, atau dekat tiang dan gedung. Setelah guncangan reda, lanjutkan dengan hati-hati dan waspada terhadap jalan retak atau rusak.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S7",
+      "topic": "gempa",
+      "question": "Bagaimana jika gempa terjadi saat saya di gedung bertingkat atau di lift?",
+      "keywords": "gempa gedung bertingkat lift mal kantor apartemen tangga evakuasi",
+      "answer": "Lakukan Drop, Cover, Hold On di tempat, jangan berlari keluar saat masih berguncang. Setelah guncangan berhenti, evakuasi lewat tangga darurat dengan tertib dan jangan menggunakan lift. Jika terjebak di lift saat gempa, tekan semua tombol lantai, berhenti di lantai pertama yang terbuka, lalu keluar. Jika lift terhenti, gunakan interkom atau tombol darurat dan tetap tenang.",
+      "source": "BNPB (https://www.bnpb.go.id); BPBD DKI Jakarta (https://bpbd.jakarta.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S8",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan setelah gempa berhenti?",
+      "keywords": "setelah gempa pasca gempa cek cedera listrik gas gempa susulan evakuasi",
+      "answer": "Periksa kondisi diri dan orang di sekitar, beri pertolongan pertama bila ada yang terluka. Matikan listrik dan kompor, dan waspada bau gas; jangan menyalakan api atau korek. Gunakan alas kaki karena pecahan kaca, keluar lewat tangga, dan menuju titik kumpul. Dengarkan informasi resmi dari BMKG atau BPBD dan jangan masuk ke bangunan retak atau rusak.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S9",
+      "topic": "gempa",
+      "question": "Apa itu gempa susulan dan bagaimana menyikapinya?",
+      "keywords": "gempa susulan aftershock kembali ke rumah bangunan retak",
+      "answer": "Gempa susulan adalah gempa yang menyusul setelah gempa utama dan bisa terjadi berkali-kali dalam hitungan jam sampai berminggu-minggu. Tetap waspada, siapkan diri untuk Drop, Cover, Hold On lagi, dan jangan masuk ke bangunan yang retak atau miring sampai dinyatakan aman oleh pihak berwenang.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S10",
+      "topic": "gempa",
+      "question": "Apakah gempa bisa diprediksi?",
+      "keywords": "prediksi gempa bisa diprediksi kapan terjadi ramalan hoaks gempa besar",
+      "answer": "Hingga saat ini belum ada teknologi di dunia yang dapat memprediksi waktu, lokasi, dan kekuatan gempa secara pasti. Yang bisa dilakukan adalah memetakan wilayah rawan dan bersiap. Informasi gempa yang beredar dengan tanggal dan jam tertentu biasanya hoaks; cek langsung ke BMKG.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S11",
+      "topic": "gempa",
+      "question": "Apa beda magnitudo dan intensitas gempa?",
+      "keywords": "magnitudo intensitas skala gempa SR richter MMI dirasakan perbedaan",
+      "answer": "Magnitudo adalah ukuran energi gempa di sumbernya dan nilainya satu untuk setiap kejadian. Intensitas adalah tingkat guncangan dan kerusakan yang dirasakan di suatu tempat, sehingga berbeda-beda tergantung jarak dari pusat gempa dan kondisi tanah. Gempa bermagnitudo sama bisa terasa berbeda di tiap lokasi.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S12",
+      "topic": "gempa",
+      "question": "Mengapa Indonesia sering terjadi gempa?",
+      "keywords": "kenapa sering gempa lempeng cincin api subduksi sesar",
+      "answer": "Indonesia berada di pertemuan beberapa lempeng tektonik besar dan di jalur cincin api Pasifik, serta memiliki banyak sesar aktif di daratan. Pergeseran dan tumbukan lempeng ini menyimpan dan melepaskan energi sebagai gempa, sehingga Indonesia memang rawan gempa dan perlu terus bersiap.",
+      "source": "BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S13",
+      "topic": "gempa",
+      "question": "Apa itu megathrust dan apakah akan segera terjadi?",
+      "keywords": "megathrust zona subduksi selatan jawa sumatera potensi gempa besar tsunami kapan",
+      "answer": "Megathrust adalah zona pertemuan dua lempeng di dasar laut, tempat gempa besar dan tsunami berpotensi terjadi. Para ahli menyebut beberapa segmen megathrust sebagai seismic gap yang menyimpan energi, tetapi itu bukan prediksi bahwa gempa akan terjadi pada waktu tertentu. Pesan BMKG: tingkatkan kesiapsiagaan, bukan panik.",
+      "source": "BMKG (https://www.bmkg.go.id/siaran-pers/mitigasi-gempabumi-kerja-bersama-untuk-indonesia-tangguh)",
+      "status": "draft"
+    },
+    {
+      "id": "S14",
+      "topic": "gempa",
+      "question": "Apa itu likuifaksi?",
+      "keywords": "likuifaksi tanah mencair gempa palu tanah lembek jenuh air",
+      "answer": "Likuifaksi adalah kondisi saat tanah berpasir yang jenuh air kehilangan kekuatannya karena guncangan gempa kuat, sehingga berperilaku seperti cairan. Akibatnya bangunan bisa amblas atau miring dan tanah bisa bergerak. Jika merasakan gempa kuat di daerah seperti ini, segera menuju tempat yang lebih tinggi dan jauhi area tanah lunak setelah guncangan berhenti.",
+      "source": "BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S15",
+      "topic": "gempa",
+      "question": "Apa yang perlu disiapkan di rumah sebelum gempa terjadi?",
+      "keywords": "persiapan sebelum gempa rumah aman lemari ikat perabot titik aman tahan gempa",
+      "answer": "Kenali titik aman di tiap ruangan (misalnya di bawah meja kokoh) dan jalur keluar. Ikat atau pasang pengaman pada lemari tinggi, rak, dan TV, simpan benda berat di bagian bawah, dan jauhkan perabot dari tempat tidur. Siapkan tas siaga, tentukan titik kumpul keluarga, dan latihan evakuasi bersama. Jika memungkinkan, pastikan bangunan memenuhi standar tahan gempa.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "S16",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan jika gempa terjadi saat saya sedang tidur?",
+      "keywords": "gempa malam hari tidur kasur tempat tidur bantal",
+      "answer": "Jika terbangun karena gempa dan berada di tempat tidur, tetap di sana, lindungi kepala dan leher dengan bantal, dan tunggu guncangan berhenti. Pindah ke bawah meja hanya jika jaraknya sangat dekat. Setelah berhenti, pakai alas kaki sebelum berjalan dan keluar dengan hati-hati.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "T1",
+      "topic": "tsunami",
+      "question": "Apa yang harus dilakukan saat ada peringatan dini tsunami?",
+      "keywords": "peringatan dini tsunami sirine evakuasi tempat tinggi bukit jalur evakuasi",
+      "answer": "Segera menjauh dari pantai, muara, dan sungai besar menuju tempat tinggi atau bangunan evakuasi vertikal yang kokoh, mengikuti rambu dan jalur evakuasi. Jangan membawa barang berat dan jangan menunggu bukti bahwa gelombang datang. Tetap di tempat aman sampai BMKG atau BPBD menyatakan peringatan berakhir.",
+      "source": "BMKG (https://www.bmkg.go.id); KKP (https://ppid.kkp.go.id/media/uploads/document_information_public/2._Siaga_Bencana_Tsunami.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "T3",
+      "topic": "tsunami",
+      "question": "Apa arti status peringatan dini tsunami Waspada, Siaga, dan Awas?",
+      "keywords": "status tsunami waspada siaga awas tinggi gelombang bmkg tingkat peringatan",
+      "answer": "BMKG memakai tiga status peringatan tsunami berdasarkan perkiraan tinggi gelombang. Waspada: tinggi kurang dari sekitar 0,5 meter, jauhi pantai dan sungai. Siaga: sekitar 0,5 sampai 3 meter, evakuasi dari wilayah pesisir. Awas: lebih dari 3 meter, evakuasi segera ke tempat yang tinggi. Selalu ikuti informasi terbaru dari BMKG karena status dapat diperbarui.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "T4",
+      "topic": "tsunami",
+      "question": "Apakah semua gempa di laut menyebabkan tsunami?",
+      "keywords": "semua gempa laut tsunami tidak semua kapan tsunami terjadi sesar naik turun",
+      "answer": "Tidak semua gempa di laut memicu tsunami. Tsunami umumnya dipicu gempa kuat dan dangkal yang menggeser dasar laut secara vertikal. Karena sulit dipastikan hanya dari perasaan, bila berada di pesisir dan merasakan gempa kuat atau lama, tetap segera menjauh dari pantai dan tunggu informasi resmi BMKG.",
+      "source": "BMKG (https://www.bmkg.go.id); KKP (https://ppid.kkp.go.id/media/uploads/document_information_public/2._Siaga_Bencana_Tsunami.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "T5",
+      "topic": "tsunami",
+      "question": "Kapan boleh kembali ke pantai atau rumah setelah tsunami?",
+      "keywords": "kembali setelah tsunami gelombang susulan aman pulang peringatan berakhir",
+      "answer": "Tsunami terdiri dari rangkaian gelombang, dan gelombang berikutnya bisa lebih besar dari gelombang pertama. Jangan turun ke area rendah hanya karena air tampak surut. Kembali hanya setelah BMKG atau BPBD menyatakan situasi aman. Hindari genangan air karena dapat tercemar dan menyimpan puing atau kabel listrik.",
+      "source": "BMKG (https://www.bmkg.go.id); KKP (https://ppid.kkp.go.id/media/uploads/document_information_public/2._Siaga_Bencana_Tsunami.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "T6",
+      "topic": "tsunami",
+      "question": "Apakah tsunami hanya disebabkan oleh gempa?",
+      "keywords": "penyebab tsunami longsor bawah laut letusan gunung api laut selain gempa anak krakatau",
+      "answer": "Penyebab paling umum adalah gempa bumi di dasar laut. Tsunami juga bisa dipicu longsoran bawah laut atau di tepi pantai, letusan gunung api di laut atau pulau, dan jatuhnya benda besar ke laut. Karena itu, tsunami kadang datang tanpa gempa yang terasa kuat, jadi kenali tanda dan peringatan lain.",
+      "source": "BMKG (https://www.bmkg.go.id); KKP (https://ppid.kkp.go.id/media/uploads/document_information_public/2._Siaga_Bencana_Tsunami.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "T7",
+      "topic": "tsunami",
+      "question": "Apa itu evakuasi vertikal untuk tsunami?",
+      "keywords": "evakuasi vertikal tes shelter tempat evakuasi sementara gedung tinggi lantai atas",
+      "answer": "Evakuasi vertikal adalah menyelamatkan diri ke lantai atas bangunan yang kuat dan tinggi ketika tidak ada bukit atau waktu yang cukup untuk lari jauh. Gunakan bangunan yang ditetapkan sebagai tempat evakuasi sementara jika ada, dan pilih lantai di atas perkiraan tinggi gelombang. Pelajari lokasinya sebelum bencana.",
+      "source": "BNPB (https://www.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V1",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan saat gunung api berstatus Siaga atau Awas?",
+      "keywords": "gunung siaga awas erupsi evakuasi zona bahaya radius mengungsi",
+      "answer": "Ikuti rekomendasi PVMBG dan instruksi BPBD, terutama batas radius zona bahaya. Jangan mendekati kawah atau beraktivitas di zona terlarang. Jika berada di zona bahaya, segera mengungsi sesuai jalur evakuasi, bawa dokumen dan tas siaga, dan bantu kelompok rentan.",
+      "source": "PVMBG/Badan Geologi melalui MAGMA Indonesia (https://magma.esdm.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V2",
+      "topic": "gunung api",
+      "question": "Bagaimana cara mengecek status gunung api terkini?",
+      "keywords": "cek status gunung api magma indonesia pvmbg aplikasi info erupsi terbaru",
+      "answer": "Cek informasi resmi melalui MAGMA Indonesia (situs dan aplikasi) milik PVMBG, atau kanal resmi BNPB dan BPBD setempat. Hindari memercayai informasi tanpa sumber yang beredar di media sosial.",
+      "source": "PVMBG/Badan Geologi (https://magma.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V3",
+      "topic": "gunung api",
+      "question": "Bagaimana melindungi diri dari abu vulkanik?",
+      "keywords": "abu vulkanik masker kacamata hujan abu pernapasan mata atap sumber air",
+      "answer": "Tetap di dalam ruangan dan tutup pintu, jendela, serta ventilasi. Jika harus keluar, pakai masker (idealnya masker yang rapat seperti N95), kacamata pelindung, dan pakaian tertutup. Jangan mengucek mata, tutup sumber air bersih, dan hindari berkendara karena abu licin dan mengurangi jarak pandang. Bersihkan atap secara hati-hati karena abu basah berat.",
+      "source": "BNPB (https://www.bnpb.go.id); Kementerian Kesehatan (https://www.kemkes.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V4",
+      "topic": "gunung api",
+      "question": "Apa bahaya awan panas dan lahar dingin?",
+      "keywords": "awan panas lahar dingin sungai berhulu gunung hujan banjir lahar aliran piroklastik",
+      "answer": "Awan panas adalah aliran gas dan material panas yang meluncur cepat dari gunung dan sangat berbahaya, sehingga zona bahaya harus dikosongkan sesuai rekomendasi PVMBG. Lahar dingin adalah aliran lumpur dan material vulkanik yang terbawa hujan melalui sungai berhulu di gunung. Saat hujan deras di sekitar gunung, jauhi bantaran dan alur sungai tersebut.",
+      "source": "PVMBG/Badan Geologi (https://vsi.esdm.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B1",
+      "topic": "banjir",
+      "question": "Apa yang harus dilakukan saat banjir datang?",
+      "keywords": "banjir saat banjir listrik evakuasi tempat tinggi arus air mengungsi",
+      "answer": "Matikan listrik dari sumbernya jika aman, amankan dokumen dan barang penting ke tempat tinggi, lalu segera mengungsi bila air terus naik. Jangan berjalan atau berkendara menerobos arus air karena arus yang tampak pelan bisa menyeret. Hindari sungai, saluran air, dan dekat tiang atau kabel listrik. Ikuti arahan BPBD dan petugas.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B2",
+      "topic": "banjir",
+      "question": "Apa tanda-tanda banjir bandang akan datang?",
+      "keywords": "banjir bandang tanda hujan deras hulu sungai keruh gemuruh debit naik tiba tiba",
+      "answer": "Waspada bila hujan sangat deras berlangsung lama di daerah hulu, air sungai mendadak keruh atau membawa lumpur, kayu, dan sampah, debit naik cepat, atau terdengar suara gemuruh dari arah hulu. Segera menjauh dari bantaran sungai menuju tempat yang lebih tinggi, jangan menunggu air masuk ke rumah.",
+      "source": "BNPB (https://www.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B3",
+      "topic": "banjir",
+      "question": "Apa yang perlu dipersiapkan sebelum musim hujan untuk menghadapi banjir?",
+      "keywords": "persiapan banjir musim hujan saluran air tas siaga dokumen tinggikan barang",
+      "answer": "Bersihkan saluran air dan selokan, kenali tingkat risiko banjir di wilayah Anda lewat InaRISK, dan tentukan jalur serta tempat pengungsian. Simpan dokumen penting dalam wadah kedap air, siapkan tas siaga, dan tinggikan barang elektronik atau barang berharga. Pantau prakiraan cuaca BMKG.",
+      "source": "BNPB (https://www.bnpb.go.id); InaRISK (https://inarisk.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B4",
+      "topic": "banjir",
+      "question": "Bolehkah menerobos banjir dengan mobil atau motor?",
+      "keywords": "menerobos banjir mobil motor genangan kendaraan mogok bahaya arus",
+      "answer": "Sebaiknya jangan. Kedalaman dan kekuatan arus sulit diperkirakan, kendaraan bisa mogok atau terseret, dan jalan di bawah air bisa berlubang atau hilang. Putar balik dan cari jalur lain. Jika mobil terendam air dan mati, segera tinggalkan kendaraan menuju tempat yang lebih tinggi.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B5",
+      "topic": "banjir",
+      "question": "Bagaimana menjaga kesehatan setelah banjir surut?",
+      "keywords": "setelah banjir kesehatan penyakit leptospirosis diare kulit air bersih bersih rumah",
+      "answer": "Hindari kontak dengan air banjir yang kotor, pakai sepatu boot dan sarung tangan saat membersihkan rumah, dan cuci tangan dengan sabun serta air bersih. Gunakan air minum yang sudah dimasak atau air kemasan. Waspadai gejala seperti diare, demam, demam dengan nyeri otot, atau gatal pada kulit dan segera periksa ke fasilitas kesehatan. Jangan menyalakan listrik di rumah yang basah sebelum diperiksa.",
+      "source": "BNPB (https://www.bnpb.go.id); Kementerian Kesehatan (https://www.kemkes.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L1",
+      "topic": "tanah longsor",
+      "question": "Apa tanda-tanda tanah longsor?",
+      "keywords": "tanda longsor retakan tanah lereng pohon miring mata air keruh gemuruh tebing",
+      "answer": "Tanda yang perlu diwaspadai: muncul retakan baru di tanah atau tembok di lereng, pohon atau tiang tampak miring, mata air atau sumur tiba-tiba keruh atau muncul, tebing terlihat menggembung, dan terdengar suara gemuruh. Hujan deras yang lama dapat meningkatkan risiko. Segera menjauh dan laporkan ke BPBD atau aparat setempat.",
+      "source": "BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L2",
+      "topic": "tanah longsor",
+      "question": "Apa yang harus dilakukan jika tanah longsor terjadi saat berada di lereng?",
+      "keywords": "saat longsor menyelamatkan diri lari samping menjauhi arah longsoran tebing lereng terjadi",
+      "answer": "Segera menjauh dari lokasi, bergerak ke arah samping dan menjauhi alur longsoran serta tebing, jangan lari searah luncuran. Jika di dalam rumah di dekat lereng, segera keluar ke tempat aman. Setelah longsor, jauhi area itu karena longsor susulan mungkin terjadi, dan hubungi BPBD atau 112.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L3",
+      "topic": "tanah longsor",
+      "question": "Bagaimana mengurangi risiko longsor di sekitar rumah?",
+      "keywords": "mencegah longsor lereng tanam pohon drainase tebing rumah pencegahan tanah",
+      "answer": "Jangan membangun atau menumpuk beban di tepi lereng curam, pastikan drainase air hujan lancar agar air tidak meresap berlebihan ke lereng, dan tanam vegetasi berakar kuat. Hindari menggali atau memotong tebing tanpa perhitungan. Cek peta rawan di InaRISK dan konsultasikan dengan BPBD.",
+      "source": "BNPB (https://www.bnpb.go.id); InaRISK (https://inarisk.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C1",
+      "topic": "cuaca ekstrem",
+      "question": "Apa arti warna peringatan dini cuaca BMKG?",
+      "keywords": "warna peringatan dini cuaca hijau kuning oranye merah waspada siaga awas bmkg dampak",
+      "answer": "Peringatan dini cuaca BMKG memakai warna untuk menggambarkan tingkat kewaspadaan dan dampak. Hijau: kondisi aman. Kuning: waspada, bersiap dan pantau informasi. Oranye: siaga, kemungkinan dampak cukup besar sehingga perlu bersiap bertindak. Merah: awas, dampak berbahaya sehingga perlu tindakan segera sesuai arahan. Cek wilayah Anda di situs atau aplikasi resmi BMKG.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C2",
+      "topic": "cuaca ekstrem",
+      "question": "Apa yang harus dilakukan saat angin puting beliung atau angin kencang?",
+      "keywords": "puting beliung angin kencang pohon tumbang baliho atap bangunan berlindung awan cumulonimbus",
+      "answer": "Berlindung di bangunan yang kokoh, jauhi jendela, dan hindari berada di bawah pohon besar, baliho, tiang listrik, atau bangunan semi permanen. Jika di luar, cari tempat berlindung yang rendah dan kuat, dan lindungi kepala. Tanda yang perlu dicurigai antara lain awan hitam menjulang, udara terasa gerah lalu mendadak dingin, dan angin yang tiba-tiba kencang.",
+      "source": "BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C3",
+      "topic": "cuaca ekstrem",
+      "question": "Bagaimana melindungi diri dari sambaran petir?",
+      "keywords": "petir sambaran guntur hujan lapangan terbuka pohon alat listrik ponsel berlindung",
+      "answer": "Masuk ke dalam bangunan tertutup atau kendaraan yang tertutup saat petir terdengar. Jauhi lapangan terbuka, puncak bukit, pohon tunggal, tiang, dan air seperti kolam atau laut. Hindari memakai peralatan listrik yang tersambung ke stop kontak dan jangan menyentuh instalasi logam selama petir.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C4",
+      "topic": "cuaca ekstrem",
+      "question": "Di mana mengecek peringatan gelombang tinggi atau cuaca laut?",
+      "keywords": "gelombang tinggi cuaca laut nelayan perahu pelayaran peringatan bmkg maritim",
+      "answer": "Pantau prakiraan cuaca maritim dan peringatan gelombang tinggi dari BMKG sebelum melaut atau menyeberang. Jika ada peringatan, tunda pelayaran, terutama untuk perahu kecil, dan ikuti keputusan otoritas pelabuhan.",
+      "source": "BMKG Maritim (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "K1",
+      "topic": "kebakaran hutan dan lahan",
+      "question": "Apa yang harus dilakukan saat kabut asap kebakaran hutan dan lahan?",
+      "keywords": "kabut asap karhutla kebakaran hutan lahan masker n95 ispu udara di dalam ruangan",
+      "answer": "Kurangi aktivitas di luar, tutup pintu dan jendela, dan gunakan masker yang sesuai (idealnya N95) jika harus keluar. Minum cukup air dan pantau kualitas udara. Anak-anak, lansia, ibu hamil, dan penderita gangguan pernapasan perlu perlindungan ekstra dan segera ke fasilitas kesehatan jika sesak napas.",
+      "source": "BNPB (https://www.bnpb.go.id); Kementerian Kesehatan (https://www.kemkes.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "K2",
+      "topic": "kebakaran hutan dan lahan",
+      "question": "Bagaimana mencegah kebakaran hutan dan lahan?",
+      "keywords": "mencegah karhutla dilarang membakar lahan puntung rokok api unggun hutan laporan",
+      "answer": "Jangan membuka atau membersihkan lahan dengan cara membakar, jangan membuang puntung rokok sembarangan, dan pastikan api unggun benar-benar padam sebelum ditinggalkan. Jika melihat api atau asap di hutan atau lahan, segera laporkan ke aparat desa, BPBD, atau 112.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "D1",
+      "topic": "kekeringan",
+      "question": "Apa yang bisa dilakukan menghadapi musim kemarau dan kekeringan?",
+      "keywords": "kekeringan kemarau hemat air krisis air bersih sumur sumber air",
+      "answer": "Hemat dan prioritaskan air untuk kebutuhan dasar, tampung air hujan saat musim hujan, dan perbaiki kebocoran. Pantau informasi kemarau dari BMKG dan ikuti arahan pemerintah daerah tentang distribusi air bersih. Hindari membakar sampah atau lahan karena risiko kebakaran lebih tinggi saat kering.",
+      "source": "BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P1",
+      "topic": "kesiapsiagaan",
+      "question": "Apa saja isi tas siaga bencana?",
+      "keywords": "tas siaga bencana isi checklist perlengkapan darurat 72 jam senter p3k air makanan dokumen",
+      "answer": "Tas siaga idealnya cukup untuk sekitar 72 jam. Isinya: air minum dan makanan tahan lama, senter atau headlamp dan baterai cadangan, power bank, radio, peluit, kotak P3K dan obat pribadi, masker, pakaian ganti dan selimut ringan, perlengkapan kebersihan, uang tunai, serta salinan dokumen penting dan daftar kontak darurat. Cek isinya secara berkala, terutama kedaluwarsa makanan dan obat.",
+      "source": "BNPB, Panduan Anti Panik, bagian Tas Siaga 72 Jam (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P2",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana membuat rencana evakuasi keluarga?",
+      "keywords": "rencana evakuasi keluarga titik kumpul jalur evakuasi kontak darurat peran latihan simulasi",
+      "answer": "Tentukan titik aman di rumah, titik kumpul di luar rumah, dan jalur evakuasi dari berbagai ruangan. Catat kontak darurat dan sepakati satu kerabat di luar daerah sebagai penghubung. Bagi peran tiap anggota keluarga (misalnya siapa membantu anak atau lansia) dan latihan simulasi berkala.",
+      "source": "BNPB, Panduan Anti Panik, bagian Rencana Evakuasi Keluarga (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P3",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana mengetahui apakah tempat tinggal saya rawan bencana?",
+      "keywords": "cek risiko bencana daerah rawan inarisk peta rawan bencana wilayah tempat tinggal",
+      "answer": "Gunakan InaRISK dari BNPB untuk melihat tingkat risiko berbagai bencana di lokasi Anda, lalu tanyakan ke BPBD setempat tentang jalur evakuasi dan titik kumpul resmi. Pantau juga kanal informasi BMKG dan PVMBG.",
+      "source": "BNPB, InaRISK (https://inarisk.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P4",
+      "topic": "kesiapsiagaan",
+      "question": "Dokumen apa yang sebaiknya diamankan untuk menghadapi bencana?",
+      "keywords": "dokumen penting ktp kk ijazah bpjs sertifikat salinan digital map kedap air",
+      "answer": "Siapkan salinan KTP, kartu keluarga, akta, ijazah, kartu BPJS atau asuransi, dan dokumen kepemilikan. Simpan dalam wadah kedap air di tempat yang mudah dijangkau, dan simpan salinan digitalnya di penyimpanan daring atau perangkat terpisah.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P5",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana membantu anak, lansia, ibu hamil, dan penyandang disabilitas saat bencana?",
+      "keywords": "kelompok rentan anak lansia ibu hamil disabilitas evakuasi bantuan pendamping kursi roda",
+      "answer": "Rencanakan evakuasi sejak awal dengan menunjuk pendamping untuk tiap orang, simpan obat dan alat bantu mereka di tas siaga, dan latih rute yang bisa dilalui. Dahulukan mereka saat evakuasi dan jelaskan situasi dengan tenang. Untuk penyandang disabilitas, panduan khusus tersedia dari BPBD.",
+      "source": "BPBD DKI Jakarta, Kesiapsiagaan Gempa Bumi untuk Penyandang Disabilitas (https://bpbd.jakarta.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P6",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana dengan hewan peliharaan saat bencana?",
+      "keywords": "hewan peliharaan kucing anjing evakuasi kandang makanan hewan bencana",
+      "answer": "Masukkan hewan peliharaan dalam rencana evakuasi: siapkan kandang atau tali, makanan dan air untuk beberapa hari, serta catatan kesehatan. Jangan membahayakan diri demi mengambil hewan saat kondisi genting. Tanyakan ke BPBD apakah pengungsian setempat menerima hewan.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P7",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana jika listrik padam saat bencana?",
+      "keywords": "listrik padam gelap senter lilin radio power bank darurat",
+      "answer": "Gunakan senter atau headlamp, bukan lilin atau api terbuka, terutama setelah gempa karena bisa ada kebocoran gas. Pakai radio atau ponsel hemat baterai untuk memantau informasi resmi, dan hemat power bank. Tetap tenang dan tunggu di tempat aman sampai situasi jelas.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P8",
+      "topic": "kesiapsiagaan",
+      "question": "Apa yang harus dilakukan jika terjadi kebakaran di rumah atau gedung?",
+      "keywords": "kebakaran rumah gedung api asap apar merunduk keluar damkar 113",
+      "answer": "Teriak untuk memperingatkan orang lain, lalu segera keluar. Jika ada asap, merunduklah dan tutup hidung dengan kain basah. Jangan menggunakan lift dan jangan kembali masuk untuk mengambil barang. Hubungi pemadam kebakaran (113) atau 112. Bila apinya masih kecil dan ada alat pemadam, gunakan hanya jika aman dan jalur keluar tetap terbuka.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "E1",
+      "topic": "evakuasi",
+      "question": "Kapan saya harus mengungsi?",
+      "keywords": "kapan mengungsi evakuasi perintah petugas bpbd air naik status awas",
+      "answer": "Mengungsilah ketika ada perintah resmi dari BPBD atau petugas, saat peringatan dini menunjukkan ancaman di wilayah Anda (misalnya tsunami atau gunung berstatus Awas), atau saat Anda melihat tanda bahaya langsung seperti air naik cepat atau retakan di lereng. Lebih baik lebih awal daripada terlambat.",
+      "source": "BNPB, Panduan Anti Panik, bagian Kapan Harus Mengungsi (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "E2",
+      "topic": "evakuasi",
+      "question": "Apa yang harus dibawa dan dilakukan sebelum meninggalkan rumah saat evakuasi?",
+      "keywords": "evakuasi bawa apa meninggalkan rumah matikan listrik gas kunci tas siaga",
+      "answer": "Ambil tas siaga, dokumen penting, obat pribadi, ponsel dan pengisi daya. Jika aman dan ada waktu, matikan listrik, gas, dan air, serta kunci rumah. Beri tahu anggota keluarga atau tetangga ke mana Anda mengungsi dan ikuti jalur evakuasi resmi. Jangan membawa barang berat yang memperlambat.",
+      "source": "BNPB, Panduan Anti Panik (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "N1",
+      "topic": "kontak darurat",
+      "question": "Nomor darurat apa yang bisa dihubungi saat bencana?",
+      "keywords": "nomor darurat telepon 112 117 115 113 118 119 110 bnpb basarnas pemadam ambulans polisi",
+      "answer": "Nomor darurat nasional 112 dapat dihubungi dari ponsel tanpa pulsa. Nomor lain yang umum: 113 pemadam kebakaran, 110 polisi, 118 atau 119 ambulans, 115 Basarnas, dan 117 Pusdalops BNPB. Nomor layanan dapat berbeda di tiap daerah, jadi simpan juga nomor BPBD setempat.",
+      "source": "BNPB (https://www.bnpb.go.id); Basarnas (https://basarnas.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "I1",
+      "topic": "informasi resmi",
+      "question": "Di mana mencari informasi bencana yang resmi dan terpercaya?",
+      "keywords": "informasi resmi bencana bmkg bnpb pvmbg bpbd aplikasi media sosial terpercaya sumber",
+      "answer": "Gunakan sumber resmi: BMKG untuk gempa, tsunami, dan cuaca; PVMBG (MAGMA Indonesia) untuk gunung api dan gerakan tanah; BNPB dan BPBD untuk situasi bencana dan evakuasi. Ikuti kanal resmi mereka (situs, aplikasi, dan akun media sosial terverifikasi).",
+      "source": "BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id); PVMBG (https://magma.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "I2",
+      "topic": "informasi resmi",
+      "question": "Bagaimana mengenali hoaks bencana?",
+      "keywords": "hoaks bencana berita palsu isu gempa besar tsunami viral cek fakta sebar pesan berantai katanya benar kabar",
+      "answer": "Waspadai pesan yang menyebut waktu dan lokasi pasti gempa besar, tanpa sumber resmi, berantai, atau memakai bahasa menakut-nakuti. Cek langsung ke kanal resmi BMKG, BNPB, atau PVMBG sebelum membagikan. Jika sumber tidak bisa dipastikan, jangan disebarkan.",
+      "source": "BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "A1",
+      "topic": "pasca bencana",
+      "question": "Apa pertolongan pertama dasar untuk korban bencana?",
+      "keywords": "pertolongan pertama p3k luka pendarahan korban patah tulang jangan digeser pingsan",
+      "answer": "Pastikan keadaan sekitar aman, lalu hubungi bantuan medis (112). Hentikan perdarahan dengan menekan luka memakai kain bersih. Jangan memindahkan korban yang dicurigai cedera leher atau tulang belakang kecuali ada bahaya langsung. Jaga korban tetap hangat dan tenang. Tindakan lebih lanjut sebaiknya oleh tenaga terlatih.",
+      "source": "BNPB (https://www.bnpb.go.id); Kementerian Kesehatan (https://www.kemkes.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "A2",
+      "topic": "pasca bencana",
+      "question": "Bagaimana mengatasi rasa takut atau trauma setelah bencana?",
+      "keywords": "trauma takut cemas panik stres psikologis setelah bencana dukungan psikososial anak",
+      "answer": "Rasa takut, sulit tidur, dan cemas setelah bencana adalah reaksi yang wajar. Bicaralah dengan keluarga atau teman, jaga rutinitas sederhana, dan batasi paparan berita yang berlebihan. Anak-anak perlu dijelaskan dengan tenang dan didampingi. Jika gejala berlangsung lama atau mengganggu, cari bantuan tenaga kesehatan atau layanan dukungan psikososial.",
+      "source": "BNPB (https://www.bnpb.go.id); Kementerian Kesehatan (https://www.kemkes.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "A3",
+      "topic": "pasca bencana",
+      "question": "Bagaimana cara membantu korban bencana dengan aman?",
+      "keywords": "membantu korban bencana donasi relawan bantuan salurkan lembaga resmi datang ke lokasi",
+      "answer": "Salurkan donasi lewat lembaga resmi atau posko yang terpercaya. Jangan langsung datang ke lokasi bencana tanpa koordinasi karena dapat menghambat evakuasi, kecuali Anda relawan terlatih yang terdaftar. Kirim bantuan sesuai kebutuhan yang diumumkan agar tepat sasaran.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "X1",
+      "topic": "aplikasi",
+      "question": "Apakah aplikasi ini bisa memberi peringatan resmi atau memprediksi bencana?",
+      "keywords": "prediksi ramalan peringatan resmi kapan meletus akan terjadi kanal",
+      "answer": "Tidak. Aplikasi ini bukan kanal peringatan resmi dan tidak memprakirakan kejadian bencana. Hingga kini belum ada teknologi yang dapat memastikan waktu, lokasi, dan kekuatan gempa. Untuk informasi resmi, lihat MAGMA Indonesia (PVMBG), BMKG, dan BPBD setempat.",
+      "source": "Keterangan internal aplikasi; BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "G1",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan jika gempa terjadi di sekolah?",
+      "keywords": "gempa sekolah kelas ruang belajar murid guru berlindung meja evakuasi",
+      "answer": "Saat guncangan berlangsung, tetap tenang dan lakukan Drop, Cover, Hold On: merunduk, berlindung di bawah meja kokoh, dan berpegangan. Jauhi kaca, lemari, dan benda yang dapat jatuh. Setelah guncangan berhenti, ikuti arahan guru, keluar melalui jalur evakuasi dengan tertib, jangan gunakan lift, lalu berkumpul di titik kumpul. Jangan kembali sebelum dinyatakan aman.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "G2",
+      "topic": "gempa",
+      "question": "Apa yang harus dilakukan jika gempa terjadi di pantai?",
+      "keywords": "gempa pantai pesisir dekat laut guncangan kuat lama tsunami lari tinggi",
+      "answer": "Jika berada di pantai dan merasakan gempa kuat atau lama, segera jauhi pantai dan bergerak menuju tempat tinggi atau jalur evakuasi tsunami tanpa menunggu pengumuman. Jangan mendekati pantai untuk melihat kondisi laut. Ikuti rambu dan arahan petugas.",
+      "source": "BMKG, Panduan Kesiapsiagaan Gempabumi dan Tsunami (https://gaia.bmkg.go.id/edukasi-mkg/panduan-kesiapsiagaan-gempabumi-tsunami-dan-sistem-peringatan-dini-bmkg)",
+      "status": "draft"
+    },
+    {
+      "id": "G3",
+      "topic": "gempa",
+      "question": "Bagaimana cara mengamankan lemari dan perabot sebelum gempa?",
+      "keywords": "lemari rak tv perabot jatuh amankan ikat baut dinding benda berat",
+      "answer": "Pasang pengikat atau penahan yang sesuai untuk lemari tinggi, rak, dan perabot berat agar tidak mudah terguling. Letakkan benda berat di rak bawah, kunci roda perabot bila ada, dan jangan menggantung benda berat di atas tempat tidur atau area duduk. Minta bantuan tenaga yang kompeten untuk pemasangan yang aman.",
+      "source": "BMKG, Panduan Kesiapsiagaan Gempabumi dan Tsunami (https://gaia.bmkg.go.id/edukasi-mkg/panduan-kesiapsiagaan-gempabumi-tsunami-dan-sistem-peringatan-dini-bmkg)",
+      "status": "draft"
+    },
+    {
+      "id": "G4",
+      "topic": "gempa",
+      "question": "Apakah aman berlindung di dekat jendela saat gempa?",
+      "keywords": "jendela kaca pecah berlindung gempa dekat kaca bahaya",
+      "answer": "Tidak. Jauhi jendela, kaca, cermin, dan benda yang dapat pecah atau jatuh. Berlindung di bawah meja kokoh jika tersedia, lindungi kepala dan leher, lalu berpegangan sampai guncangan berhenti.",
+      "source": "BMKG (https://www.bmkg.go.id/gempabumi/mitigasi/edukasi-gempabumi-tsunami)",
+      "status": "draft"
+    },
+    {
+      "id": "T8",
+      "topic": "tsunami",
+      "question": "Apa yang harus dilakukan jika sirene tsunami berbunyi?",
+      "keywords": "sirene tsunami bunyi alarm peringatan evakuasi segera pesisir",
+      "answer": "Anggap sirene sebagai tanda untuk segera mengikuti prosedur evakuasi setempat. Tinggalkan pantai dan daerah rendah, bergerak ke tempat tinggi atau tempat evakuasi yang ditetapkan, dan bantu anak-anak serta orang yang membutuhkan bantuan. Jangan menunggu untuk mengabadikan kejadian atau memeriksa laut. Ikuti informasi resmi BMKG dan pemerintah daerah.",
+      "source": "BMKG, Panduan Kesiapsiagaan Gempabumi dan Tsunami (https://gaia.bmkg.go.id/edukasi-mkg/panduan-kesiapsiagaan-gempabumi-tsunami-dan-sistem-peringatan-dini-bmkg)",
+      "status": "draft"
+    },
+    {
+      "id": "T9",
+      "topic": "tsunami",
+      "question": "Apakah saya harus menunggu sirene sebelum evakuasi tsunami?",
+      "keywords": "menunggu sirene tanda alam gempa kuat lama air surut evakuasi",
+      "answer": "Tidak selalu. Di wilayah pesisir, gempa kuat atau lama, air laut surut atau naik tidak biasa, dan suara gemuruh dari laut dapat menjadi tanda alam tsunami. Segera evakuasi ke tempat tinggi tanpa menunggu sirene atau pesan resmi. Setelah aman, cari pembaruan dari kanal resmi.",
+      "source": "BMKG, Panduan Kesiapsiagaan Gempabumi dan Tsunami (https://gaia.bmkg.go.id/edukasi-mkg/panduan-kesiapsiagaan-gempabumi-tsunami-dan-sistem-peringatan-dini-bmkg)",
+      "status": "draft"
+    },
+    {
+      "id": "T10",
+      "topic": "tsunami",
+      "question": "Apa yang harus dilakukan jika terjebak saat tsunami sudah datang?",
+      "keywords": "terjebak tsunami arus air bangunan tinggi pegangan benda terapung",
+      "answer": "Utamakan bergerak menjauh dari aliran air menuju tempat yang lebih tinggi jika masih ada jalur aman. Jika tersapu arus, berpegangan pada benda yang kuat dan usahakan menjaga kepala tetap di atas air; hindari puing dan kabel. Setelah arus reda, tetap di tempat aman dan tunggu arahan petugas. Jangan kembali ke zona terdampak.",
+      "source": "BMKG, Ayo Kita Siaga Tsunami (https://gaia.bmkg.go.id/edukasi-mkg/ayo-kita-siaga-tsunami)",
+      "status": "draft"
+    },
+    {
+      "id": "V5",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan jika hujan abu vulkanik turun?",
+      "keywords": "hujan abu vulkanik masker kacamata tutup pintu jendela air",
+      "answer": "Kurangi aktivitas di luar ruangan. Jika harus keluar, gunakan masker yang sesuai dan kacamata pelindung, tutup kulit, serta hindari menggosok mata. Tutup pintu dan jendela untuk mengurangi abu masuk, lindungi sumber air dan makanan, serta ikuti rekomendasi PVMBG dan BPBD setempat.",
+      "source": "PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V6",
+      "topic": "gunung api",
+      "question": "Bolehkah mendekati kawah gunung api untuk melihat aktivitasnya?",
+      "keywords": "mendekati kawah wisata zona bahaya radius larangan gunung berapi",
+      "answer": "Jangan memasuki zona bahaya atau mendekati kawah di luar area yang diizinkan. Batas aman dan rekomendasi dapat berubah mengikuti aktivitas gunung api. Periksa rekomendasi resmi PVMBG dan patuhi penutupan jalur serta arahan petugas setempat.",
+      "source": "PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "V7",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan jika hujan deras di sekitar gunung api?",
+      "keywords": "hujan deras gunung api lahar hujan sungai berhulu gunung",
+      "answer": "Waspadai aliran lahar hujan di sungai yang berhulu di gunung api, terutama saat hujan deras. Jauhi bantaran dan alur sungai, jangan menyeberangi aliran, dan segera menuju tempat aman jika ada peringatan atau tanda bahaya. Ikuti informasi PVMBG dan BPBD.",
+      "source": "PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "B6",
+      "topic": "banjir",
+      "question": "Apa yang harus dilakukan sebelum air banjir masuk rumah?",
+      "keywords": "siaga banjir air belum masuk tas siaga dokumen listrik barang tinggi",
+      "answer": "Pantau informasi resmi dan tinggi muka air setempat. Siapkan tas siaga, amankan dokumen dalam wadah kedap air, pindahkan barang dan peralatan listrik ke tempat lebih tinggi, siapkan air bersih, serta pastikan jalur keluar tidak terhalang. Matikan listrik hanya jika aman dilakukan dan sesuai arahan petugas.",
+      "source": "BNPB, Buku Pedoman Keluarga Siaga Bencana (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/OThjMzRiZDFlMDU2OWYzNzQ5ZjliYWI0Nzg3ODkxMTQxNTE0NDIzNg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "B7",
+      "topic": "banjir",
+      "question": "Apa yang harus dilakukan jika air banjir mulai masuk rumah?",
+      "keywords": "air masuk rumah banjir listrik stop kontak matikan evakuasi",
+      "answer": "Jangan berjalan atau berkendara menerobos arus banjir. Jauhkan diri dari stopkontak, kabel, dan peralatan listrik yang basah. Jika aman dan tidak perlu melewati air, putuskan aliran listrik dari pemutus utama; jika tidak aman, jangan menyentuhnya dan segera evakuasi mengikuti arahan petugas.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/M2YxMTQxYWY4NDE5NzEyNDA1N2JmNzdjMDIxZjFlZGFlY2Y3M2Y0Mg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "B8",
+      "topic": "banjir",
+      "question": "Apakah air banjir aman untuk diminum setelah direbus?",
+      "keywords": "air banjir minum tercemar rebus air bersih penyakit",
+      "answer": "Jangan gunakan air banjir untuk minum, memasak, atau menyikat gigi. Gunakan air kemasan atau sumber air yang dinyatakan aman. Merebus dapat membunuh banyak kuman, tetapi tidak menghilangkan bahan kimia atau pencemar tertentu. Ikuti petunjuk dinas kesehatan dan penyedia air setempat.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/M2YxMTQxYWY4NDE5NzEyNDA1N2JmNzdjMDIxZjFlZGFlY2Y3M2Y0Mg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "B9",
+      "topic": "banjir",
+      "question": "Bagaimana membersihkan rumah setelah banjir?",
+      "keywords": "bersihkan rumah pascabanjir lumpur disinfeksi sarung tangan ventilasi",
+      "answer": "Pastikan bangunan aman sebelum masuk. Gunakan sepatu bot dan sarung tangan, buka pintu serta jendela untuk ventilasi, buang makanan yang terkena air banjir, dan bersihkan lumpur dengan air bersih serta bahan pembersih sesuai petunjuk. Hindari kontak langsung dengan air atau lumpur yang mungkin tercemar. Minta bantuan petugas jika ada kerusakan listrik atau struktur.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L4",
+      "topic": "tanah longsor",
+      "question": "Apa yang harus dilakukan jika terdengar suara gemuruh dari lereng?",
+      "keywords": "suara gemuruh lereng longsor tanda bahaya menjauh evakuasi",
+      "answer": "Suara gemuruh yang tidak biasa dari lereng dapat menjadi tanda bahaya. Segera menjauh dari jalur longsoran menuju area yang lebih aman, jangan mendekati lereng untuk memeriksa, dan peringatkan orang di sekitar jika dapat dilakukan tanpa membahayakan diri. Hubungi BPBD atau aparat setempat.",
+      "source": "BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L5",
+      "topic": "tanah longsor",
+      "question": "Apakah aman kembali ke rumah setelah longsor kecil berhenti?",
+      "keywords": "kembali rumah longsor susulan lereng retak hujan aman",
+      "answer": "Jangan langsung kembali. Longsor susulan masih mungkin terjadi, terutama saat hujan berlanjut atau lereng masih bergerak. Tunggu penilaian dan izin dari petugas berwenang, jauhi retakan dan aliran material, serta gunakan jalur yang dinyatakan aman.",
+      "source": "BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "L6",
+      "topic": "tanah longsor",
+      "question": "Bagaimana mengurangi risiko longsor saat musim hujan?",
+      "keywords": "musim hujan lereng drainase retakan talud vegetasi longsor",
+      "answer": "Kenali kondisi lereng dan tanda perubahan seperti retakan baru, rembesan air, pohon atau tiang miring. Jaga saluran drainase agar tidak tersumbat, jangan mengubah bentuk lereng tanpa kajian teknis, dan laporkan tanda bahaya kepada aparat atau BPBD. Evakuasi bila ada instruksi atau ancaman langsung.",
+      "source": "BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C5",
+      "topic": "cuaca ekstrem",
+      "question": "Apa yang harus dilakukan saat hujan petir ketika berada di luar?",
+      "keywords": "petir hujan badai luar lapangan pohon tiang tempat berlindung",
+      "answer": "Segera cari bangunan tertutup atau kendaraan beratap keras. Hindari lapangan terbuka, puncak bukit, pohon tunggal, tiang, pagar logam, dan badan air. Jangan berlindung di bawah pohon. Jika tidak ada bangunan, kurangi kontak dengan tanah dan jauhi benda tinggi; lanjutkan perjalanan setelah badai berlalu.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C6",
+      "topic": "cuaca ekstrem",
+      "question": "Apa yang harus dilakukan saat angin kencang di rumah?",
+      "keywords": "angin kencang rumah jendela kaca pohon atap berlindung",
+      "answer": "Masuk ke ruangan yang kokoh, jauhi jendela dan pintu kaca, serta lindungi kepala. Jangan berada di dekat pohon, papan reklame, atau kabel listrik. Setelah angin reda, hindari kabel jatuh dan laporkan kerusakan berbahaya kepada petugas.",
+      "source": "BNPB (https://www.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "C7",
+      "topic": "cuaca ekstrem",
+      "question": "Bagaimana membaca peringatan dini cuaca BMKG?",
+      "keywords": "peringatan dini cuaca lokasi waktu hujan lebat angin kencang warna",
+      "answer": "Periksa wilayah yang disebut, waktu berlaku, jenis fenomena, dan pembaruan pada kanal resmi BMKG. Peringatan dapat berubah sesuai perkembangan cuaca. Sesuaikan aktivitas dan ikuti arahan pemerintah daerah; jangan menganggap peringatan berlaku sama untuk semua lokasi.",
+      "source": "BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "K3",
+      "topic": "kebakaran hutan dan lahan",
+      "question": "Bagaimana melaporkan titik api di kawasan hutan?",
+      "keywords": "titik api melapor lokasi kebakaran hutan petugas BPBD pemadam",
+      "answer": "Catat lokasi atau patokan yang mudah dikenali dan segera laporkan kepada pemadam, BPBD, atau aparat setempat. Menjauhlah dari asap dan arah rambatan api. Jangan mencoba memadamkan kebakaran besar atau memasuki area berasap tanpa pelatihan, perlengkapan, dan arahan petugas.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "K4",
+      "topic": "kebakaran hutan dan lahan",
+      "question": "Bagaimana mengurangi paparan asap karhutla?",
+      "keywords": "asap karhutla ISPA masker N95 aktivitas dalam ruangan kelompok rentan",
+      "answer": "Kurangi aktivitas luar ruang, tutup jendela bila udara luar berasap, dan gunakan ruang dengan udara lebih bersih. Jika harus keluar, gunakan respirator partikulat yang pas di wajah seperti N95 bila tersedia; masker kain tidak memberi perlindungan setara. Anak-anak, lansia, ibu hamil, dan orang dengan gangguan pernapasan perlu perhatian khusus. Cari bantuan medis bila sesak atau gejala berat.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "P9",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana membuat tas siaga bencana untuk bayi?",
+      "keywords": "tas siaga bayi popok susu makanan bayi obat dokumen bencana",
+      "answer": "Tambahkan kebutuhan khusus bayi seperti popok, tisu, pakaian, selimut, makanan atau susu yang biasa digunakan, botol dan perlengkapan kebersihan, serta obat atau perlengkapan medis yang memang diperlukan. Periksa masa kedaluwarsa dan sesuaikan jumlah dengan kebutuhan keluarga. Jangan lupa dokumen dan kontak pengasuh.",
+      "source": "BNPB, Buku Pedoman Keluarga Siaga Bencana (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/OThjMzRiZDFlMDU2OWYzNzQ5ZjliYWI0Nzg3ODkxMTQxNTE0NDIzNg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "P10",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana menyiapkan keluarga yang memiliki penyandang disabilitas?",
+      "keywords": "disabilitas kursi roda tuli netra evakuasi pendamping rencana bencana",
+      "answer": "Libatkan orang yang bersangkutan saat menyusun rencana. Tentukan pendamping utama dan cadangan, cara komunikasi yang dapat diakses, jalur evakuasi tanpa hambatan, serta kebutuhan alat bantu dan obat. Simpan daftar kebutuhan dan kontak penting, lalu latih rencana bersama secara berkala.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "P11",
+      "topic": "kesiapsiagaan",
+      "question": "Apa yang perlu disiapkan untuk hewan peliharaan saat evakuasi?",
+      "keywords": "hewan peliharaan kucing anjing carrier makanan tali vaksin evakuasi",
+      "answer": "Masukkan hewan peliharaan dalam rencana keluarga. Siapkan kandang atau carrier, tali, makanan dan air, wadah, obat yang diperlukan, serta catatan vaksin atau identitas hewan. Cari tahu lebih awal tempat evakuasi yang menerima hewan dan jangan meninggalkan hewan dalam kondisi terikat atau terkurung tanpa akses aman.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "P12",
+      "topic": "kesiapsiagaan",
+      "question": "Seberapa sering keluarga perlu latihan evakuasi?",
+      "keywords": "latihan simulasi evakuasi keluarga rutin sekolah rumah jalur titik kumpul",
+      "answer": "Latih rencana evakuasi secara berkala agar setiap anggota keluarga mengenali tanda peringatan, jalur keluar, titik kumpul, dan perannya. BNPB menganjurkan latihan simulasi sebagai bagian dari kesiapsiagaan; sesuaikan frekuensinya dengan risiko dan arahan daerah, lalu evaluasi hambatan setelah latihan.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "P13",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana membuat cadangan digital untuk berkas keluarga?",
+      "keywords": "salinan digital scan file identitas penyimpanan cadangan akses aman",
+      "answer": "Pindai atau foto berkas keluarga yang penting, lalu simpan salinannya di media digital yang dilindungi kata sandi. Buat cadangan pada media atau lokasi aman lain yang dapat diakses saat diperlukan. Jangan hanya mengandalkan satu perangkat, dan jangan kembali ke bangunan berbahaya untuk mengambil berkas asli.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "E3",
+      "topic": "evakuasi",
+      "question": "Apa yang harus dilakukan jika jalur evakuasi utama terhalang?",
+      "keywords": "jalur evakuasi tertutup alternatif rute cadangan titik kumpul",
+      "answer": "Gunakan jalur alternatif yang telah dikenali dan dinyatakan aman. Jangan menerobos bangunan rusak, arus banjir, lereng tidak stabil, atau area yang dibatasi petugas. Ikuti rambu dan arahan petugas, dan beri tahu anggota keluarga tentang perubahan titik kumpul jika komunikasi memungkinkan.",
+      "source": "BNPB, Buku Pedoman Keluarga Siaga Bencana (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/OThjMzRiZDFlMDU2OWYzNzQ5ZjliYWI0Nzg3ODkxMTQxNTE0NDIzNg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "E4",
+      "topic": "evakuasi",
+      "question": "Apa yang harus dilakukan jika terpisah dari keluarga saat bencana?",
+      "keywords": "terpisah keluarga anak titik kumpul kontak darurat reunifikasi",
+      "answer": "Menuju titik kumpul yang sudah disepakati jika jalurnya aman. Hubungi anggota keluarga melalui cara komunikasi yang tersedia dan sampaikan lokasi dengan jelas. Anak-anak perlu mengetahui nama serta kontak orang tepercaya. Jangan kembali ke zona bahaya untuk mencari anggota keluarga; minta bantuan petugas di posko atau titik informasi.",
+      "source": "BNPB, Buku Pedoman Keluarga Siaga Bencana (https://perpustakaan.bnpb.go.id/inlislite/uploaded_files/temporary/DigitalCollection/OThjMzRiZDFlMDU2OWYzNzQ5ZjliYWI0Nzg3ODkxMTQxNTE0NDIzNg%3D%3D.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "A4",
+      "topic": "pasca bencana",
+      "question": "Apa yang harus dilakukan jika menemukan korban tidak sadarkan diri?",
+      "keywords": "korban pingsan tidak sadar pertolongan pertama napas bantuan medis",
+      "answer": "Pastikan lokasi aman sebelum mendekat. Panggil bantuan darurat dan minta orang lain mengambil kotak P3K atau AED bila tersedia. Periksa respons dan pernapasan sesuai pelatihan pertolongan pertama. Jika tidak bernapas normal, ikuti instruksi operator darurat dan lakukan CPR hanya jika mampu atau dipandu. Jangan memindahkan korban kecuali ada bahaya langsung.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "A5",
+      "topic": "pasca bencana",
+      "question": "Apa yang harus dilakukan jika mengalami luka berdarah saat bencana?",
+      "keywords": "luka berdarah pendarahan tekan langsung kain bersih P3K",
+      "answer": "Jika aman, gunakan sarung tangan atau pelindung bila tersedia. Tekan luka dengan kasa atau kain bersih secara langsung dan terus-menerus, lalu cari pertolongan medis. Untuk perdarahan berat atau tidak berhenti, hubungi layanan darurat. Jangan mencabut benda yang tertancap pada luka.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "A6",
+      "topic": "pasca bencana",
+      "question": "Bagaimana menenangkan anak setelah mengalami bencana?",
+      "keywords": "anak takut trauma bencana tenangkan dengarkan rutinitas aman",
+      "answer": "Bawa anak ke tempat aman dan dampingi oleh orang dewasa tepercaya. Dengarkan perasaannya tanpa memaksa bercerita, berikan penjelasan sederhana sesuai usia, dan bantu menjaga rutinitas. Batasi paparan gambar atau berita yang menakutkan. Jika ketakutan berat atau berlangsung lama dan mengganggu aktivitas, cari bantuan tenaga kesehatan atau psikososial.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "I3",
+      "topic": "informasi resmi",
+      "question": "Bagaimana membedakan informasi bencana resmi dan pesan berantai?",
+      "keywords": "pesan berantai hoaks cek sumber tanggal lokasi BMKG BNPB BPBD",
+      "answer": "Periksa apakah informasi berasal dari akun atau situs resmi lembaga terkait, apakah mencantumkan waktu dan wilayah yang jelas, serta apakah isi pesannya dapat ditemukan pada kanal resmi. Jangan langsung meneruskan pesan yang tidak jelas sumbernya. Untuk gempa dan cuaca, periksa BMKG; untuk informasi penanggulangan bencana, periksa BNPB atau BPBD.",
+      "source": "BNPB (https://www.bnpb.go.id); BMKG (https://www.bmkg.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "I4",
+      "topic": "informasi resmi",
+      "question": "Apakah chatbot Siaga Offline memberikan peringatan bencana secara langsung?",
+      "keywords": "chatbot siaga offline real time live update peringatan resmi status",
+      "answer": "Tidak. Mode knowledge lokal memberikan panduan umum yang tersimpan dan tidak otomatis mengetahui kondisi bencana terkini. Periksa peringatan dan status terbaru melalui kanal resmi BMKG, PVMBG, BNPB, atau BPBD. Jangan menggunakan chatbot ini sebagai pengganti peringatan resmi atau instruksi petugas.",
+      "source": "Batas kemampuan aplikasi Siaga Offline; BMKG (https://www.bmkg.go.id); BNPB (https://www.bnpb.go.id); PVMBG/Badan Geologi (https://vsi.esdm.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R2",
+      "topic": "kebakaran rumah",
+      "question": "Apa yang harus dilakukan jika pakaian terbakar?",
+      "keywords": "pakaian terbakar stop drop roll berhenti jatuhkan berguling",
+      "answer": "Berhenti bergerak, jatuhkan tubuh ke tanah, lalu berguling untuk membantu memadamkan api. Tutupi wajah dengan tangan jika memungkinkan. Setelah api padam, cari pertolongan medis segera, terutama jika terdapat luka bakar atau kesulitan bernapas.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R3",
+      "topic": "kebakaran rumah",
+      "question": "Bolehkah menggunakan lift saat gedung terbakar?",
+      "keywords": "lift kebakaran gedung evakuasi tangga darurat asap",
+      "answer": "Jangan gunakan lift saat kebakaran karena lift dapat berhenti atau terpapar asap dan listrik padam. Gunakan tangga darurat yang aman dan ikuti rambu serta instruksi petugas. Jika jalur tertutup asap atau api, cari ruang aman dan hubungi petugas untuk memberi tahu lokasi.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "D2",
+      "topic": "kekeringan",
+      "question": "Bagaimana menghemat air saat kekeringan?",
+      "keywords": "hemat air kekeringan tampung air bersih prioritas kebersihan",
+      "answer": "Prioritaskan air untuk minum, memasak, dan kebersihan dasar. Perbaiki kebocoran, gunakan air seperlunya, tampung air hujan jika aman dan sesuai aturan setempat, serta gunakan sumber air yang dinyatakan layak. Ikuti informasi distribusi air dari pemerintah daerah dan jangan mengonsumsi air yang kualitasnya tidak diketahui.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "D3",
+      "topic": "kekeringan",
+      "question": "Bagaimana memastikan air sumur aman saat kekeringan?",
+      "keywords": "sumur kekeringan kualitas air tercemar uji laboratorium air minum",
+      "answer": "Jangan menganggap air sumur otomatis aman karena terlihat jernih. Jika sumber air berubah warna, bau, rasa, atau berada dekat sumber pencemaran, hindari untuk diminum sampai dinyatakan aman. Gunakan air minum yang terjamin dan ikuti saran dinas kesehatan atau instansi penyedia air.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "M1",
+      "topic": "kesehatan darurat",
+      "question": "Apa yang harus dilakukan jika seseorang mengalami sesak napas akibat asap?",
+      "keywords": "sesak napas asap karhutla pindah udara bersih bantuan medis",
+      "answer": "Segera pindahkan orang tersebut ke tempat dengan udara lebih bersih tanpa memasuki area berasap. Longgarkan pakaian yang ketat dan bantu tetap tenang. Jika sesak berat, bibir membiru, pingsan, atau gejala memburuk, segera hubungi layanan medis darurat. Jangan menunda pertolongan untuk mencoba pengobatan sendiri.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "M2",
+      "topic": "kesehatan darurat",
+      "question": "Apa yang harus dilakukan jika terkena luka bakar?",
+      "keywords": "luka bakar air mengalir dingin jangan odol es pertolongan",
+      "answer": "Jauhkan sumber panas. Dinginkan luka bakar dengan air mengalir sejuk selama sekitar 20 menit jika memungkinkan. Lepaskan perhiasan atau pakaian yang tidak melekat pada kulit. Jangan mengoleskan odol, minyak, atau es, dan jangan memecahkan lepuh. Tutup longgar dengan bahan bersih tidak lengket dan cari pertolongan medis untuk luka luas, dalam, atau pada wajah, tangan, kaki, dan area sensitif.",
+      "source": "BNPB (https://www.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1301",
+      "topic": "tanah longsor",
+      "question": "Apa yang perlu disiapkan sebelum terjadi tanah longsor?",
+      "keywords": "persiapan sebelum longsor daerah rawan lereng pemetaan jalur evakuasi keluarga hujan deras patroli",
+      "answer": "Kenali dan petakan area rawan di sekitar tempat tinggal, ketahui jalur menuju tempat aman, serta pahami tanda bahaya seperti hujan lebat terus-menerus, rembesan air, retakan tanah, dan air sungai yang mendadak keruh. Beri tahu warga atau petugas bila melihat tanda tersebut. Warga di daerah rawan dapat berkoordinasi melakukan pemantauan lingkungan. Jika tanda bahaya muncul, pertimbangkan segera mengungsi ke tempat aman.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian sebelum longsor (https://perpustakaan.bnpb.go.id); BMKG, Kesiapsiagaan Bencana Hidrometeorologi (https://www.bmkg.go.id/siaran-pers/jelang-dan-selama-musim-hujan-bmkg-ajak-masyarakat-tingkatkan-kesiapsiagaan-bencana-hidrometeorologi)",
+      "status": "draft"
+    },
+    {
+      "id": "R1302",
+      "topic": "tanah longsor",
+      "question": "Apa yang harus dilakukan jika terdengar suara gemuruh atau longsor terjadi dekat rumah?",
+      "keywords": "suara gemuruh longsor dekat rumah saat longsor keluar rumah menjauh lokasi aman evakuasi",
+      "answer": "Tetap tenang dan segera tinggalkan rumah jika longsor terjadi di sekitarnya. Bergerak menuju tempat aman dan menjauhi daerah longsoran. Jangan mendekati lokasi untuk melihat atau mengambil barang karena longsor susulan masih mungkin terjadi. Hubungi petugas lingkungan atau BPBD dan ikuti arahan evakuasi.",
+      "source": "BNPB, Tanah Longsor (https://www.bnpb.go.id/berita/tanah-longsor-1); BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian saat longsor (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1303",
+      "topic": "tanah longsor",
+      "question": "Apa yang harus dilakukan setelah tanah longsor terjadi?",
+      "keywords": "setelah longsor pasca longsor kembali rumah longsor susulan kondisi tanah aman",
+      "answer": "Jangan segera kembali ke rumah atau mendekati lokasi longsor. Waspadai longsor susulan dan tunggu informasi bahwa wilayah aman dari petugas berwenang. Perhatikan kondisi tanah dan pijakan. Jika diminta membantu evakuasi, gunakan perlengkapan keselamatan dan jangan mengambil tindakan yang dapat memperburuk keadaan.",
+      "source": "BNPB, Tanah Longsor (https://www.bnpb.go.id/berita/tanah-longsor-1)",
+      "status": "draft"
+    },
+    {
+      "id": "R1304",
+      "topic": "tanah longsor",
+      "question": "Apa yang harus dilakukan jika melihat orang tertimbun longsor?",
+      "keywords": "korban tertimbun longsor menemukan orang tertimbun lapor SAR BNPB BPBD jangan gali reruntuhan",
+      "answer": "Segera laporkan lokasi dan informasi korban kepada petugas setempat, BPBD, atau layanan pencarian dan pertolongan. Jangan memasuki area longsoran atau membongkar timbunan sendiri karena kondisi tanah dapat tidak stabil dan longsor susulan mungkin terjadi. Ikuti instruksi petugas; penanganan korban di area reruntuhan perlu dilakukan dengan memperhatikan keselamatan dan koordinasi tim berwenang.",
+      "source": "BNPB, Tanah Longsor (https://www.bnpb.go.id/berita/tanah-longsor-1); BASARNAS, Operasi SAR Longsor Pasirlangu (https://bandung.basarnas.go.id/berita/kantor-sar-bandung-kerahkan-personel-pada-operasi-sar-longsor-di-ds-pasirlangu-kec-cisarua-kab-bandung-barat)",
+      "status": "draft"
+    },
+    {
+      "id": "R1305",
+      "topic": "gunung api",
+      "question": "Apa yang harus dipersiapkan sebelum gunung api meletus?",
+      "keywords": "persiapan sebelum erupsi gunung meletus masker kacamata tas logistik jalur evakuasi shelter status",
+      "answer": "Pahami arti status Normal, Waspada, Siaga, dan Awas serta pantau informasi resmi PVMBG. Kenali jalur evakuasi dan lokasi pengungsian yang ditetapkan petugas. Siapkan masker, kacamata pelindung, makanan dan minuman, senter beserta baterai, uang secukupnya, serta obat pribadi. Diskusikan rencana evakuasi bersama keluarga.",
+      "source": "BNPB, Gunung Api (https://bnpb.go.id/berita/gunung-api); BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1306",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan ketika ada peringatan gunung api akan meletus?",
+      "keywords": "peringatan erupsi gunung api akan meletus status siaga awas evakuasi zona bahaya KRB",
+      "answer": "Ikuti perintah evakuasi dan rekomendasi resmi PVMBG, BPBD, serta petugas setempat. Tinggalkan kawasan rawan bencana sesuai jalur yang diarahkan. Hindari lereng, lembah, dan sungai yang dapat menjadi jalur aliran material atau lahar. Jangan menunda evakuasi untuk mengambil barang.",
+      "source": "BNPB, Pedoman Sosialisasi Penanggulangan Bencana Nomor 3 Tahun 2024, Pesan Kunci Letusan Gunung Api (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf); BNPB, Gunung Api (https://bnpb.go.id/berita/gunung-api)",
+      "status": "draft"
+    },
+    {
+      "id": "R1307",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan saat terjadi letusan gunung api?",
+      "keywords": "saat erupsi letusan gunung api menjauh lereng lembah sungai lahar masker kacamata",
+      "answer": "Berada di shelter atau tempat aman yang ditetapkan petugas dan ikuti arahan mereka. Jauhi lereng, lembah, sungai, serta jalur aliran lahar. Waspadai letusan susulan. Gunakan masker dan kacamata pelindung; kenakan pakaian tertutup untuk melindungi tubuh dari abu dan material letusan.",
+      "source": "BNPB, Gunung Api (https://bnpb.go.id/berita/gunung-api); BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian saat letusan (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1308",
+      "topic": "gunung api",
+      "question": "Bagaimana melindungi air bersih saat hujan abu vulkanik?",
+      "keywords": "abu vulkanik air bersih sumur tandon penampungan air tutup sumber air",
+      "answer": "Tutup sumber air, sumur, dan tempat penampungan air agar abu vulkanik tidak mencemari air. Ikuti informasi dari petugas mengenai keamanan air sebelum digunakan.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian saat letusan gunung api (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1309",
+      "topic": "gunung api",
+      "question": "Apa yang harus dilakukan setelah letusan gunung api?",
+      "keywords": "setelah erupsi letusan abu vulkanik kembali rumah bersihkan atap pengungsian aman",
+      "answer": "Jauhi wilayah yang terdampak abu dan kawasan rawan lainnya. Periksa kondisi keluarga dan prioritaskan bantuan bagi kelompok rentan. Tetap pantau informasi resmi. Jangan kembali ke rumah sebelum dinyatakan aman. Pembersihan timbunan abu pada atap perlu dilakukan dengan memperhatikan keselamatan dan arahan petugas karena abu dapat menambah beban atap.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian setelah letusan (https://perpustakaan.bnpb.go.id); BNPB, Gunung Api (https://bnpb.go.id/berita/gunung-api)",
+      "status": "draft"
+    },
+    {
+      "id": "R1310",
+      "topic": "gunung api",
+      "question": "Mengapa harus menjauhi sungai setelah gunung api meletus?",
+      "keywords": "sungai setelah erupsi lahar hujan lahar dingin hujan deras material vulkanik",
+      "answer": "Material vulkanik yang tertinggal di lereng dan hulu sungai dapat terbawa hujan menjadi aliran lahar. Karena itu, jauhi alur dan bantaran sungai di kawasan gunung api, terutama saat atau setelah hujan. Ikuti peringatan dan rekomendasi resmi PVMBG serta BPBD setempat.",
+      "source": "BNPB, Gunung Api (https://bnpb.go.id/berita/gunung-api); Badan Geologi, Pengenalan Gunung Api (https://www.esdm.go.id/assets/media/content/Pengenalan_Gunung_Api.pdf)",
+      "status": "draft"
+    },
+    {
+      "id": "R1311",
+      "topic": "banjir",
+      "question": "Apa persiapan keluarga sebelum musim banjir?",
+      "keywords": "persiapan sebelum banjir musim hujan keluarga jalur evakuasi titik kumpul peringatan dini",
+      "answer": "Buat rencana kedaruratan keluarga bersama RT, RW, dan warga: sepakati sistem peringatan dini, jalur evakuasi, titik kumpul, serta cara membantu anggota keluarga yang membutuhkan. Kenali lokasi berbahaya di sekitar rumah dan ikuti latihan evakuasi. Siapkan dokumen, obat pribadi, dan perlengkapan penting agar mudah dibawa.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian sebelum banjir (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1312",
+      "topic": "banjir",
+      "question": "Apa yang harus dilakukan ketika air banjir mulai naik?",
+      "keywords": "air banjir naik level kuning merah evakuasi listrik tas siaga lansia disabilitas",
+      "answer": "Dengarkan arahan RT, RW, dan petugas. Siapkan tas siaga dan bawa keluarga, terutama anak-anak, lansia, serta penyandang disabilitas, menuju tempat aman yang diarahkan petugas sebelum air semakin tinggi. Putuskan aliran listrik hanya jika dapat dilakukan dengan aman. Jangan biarkan anak bermain di air banjir.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian saat banjir (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1313",
+      "topic": "banjir",
+      "question": "Apa yang harus dilakukan setelah banjir surut?",
+      "keywords": "setelah banjir surut kembali rumah aman periksa kerusakan makanan terendam air",
+      "answer": "Pastikan anggota keluarga lengkap dan ikuti arahan petugas. Jangan kembali sebelum wilayah dinyatakan aman. Periksa kondisi rumah dengan hati-hati dan jangan langsung masuk ke rumah yang masih tergenang. Buang bahan makanan yang terendam banjir, bersihkan perabot dan pakaian yang terkena banjir, serta laporkan kerusakan kepada petugas setempat.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga, bagian sesudah banjir (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1314",
+      "topic": "cuaca ekstrem",
+      "question": "Apa yang perlu dilakukan saat hujan lebat berlangsung lama di daerah lereng?",
+      "keywords": "hujan lebat lama lereng perbukitan longsor waspada retakan rembesan evakuasi BMKG",
+      "answer": "Tingkatkan kewaspadaan terhadap longsor, terutama jika muncul retakan tanah, pohon atau tiang mulai miring, atau rembesan air baru pada lereng. Kenali jalur evakuasi dan segera ikuti arahan petugas bila kondisi membahayakan. Pantau prakiraan cuaca dan peringatan dini melalui kanal resmi BMKG.",
+      "source": "BMKG, Kesiapsiagaan Bencana Hidrometeorologi (https://www.bmkg.go.id/siaran-pers/jelang-dan-selama-musim-hujan-bmkg-ajak-masyarakat-tingkatkan-kesiapsiagaan-bencana-hidrometeorologi)",
+      "status": "draft"
+    },
+    {
+      "id": "R1315",
+      "topic": "kesiapsiagaan",
+      "question": "Bagaimana keluarga membuat rencana kesiapsiagaan bencana?",
+      "keywords": "rencana keluarga kesiapsiagaan bencana pembagian tugas anggota keluarga latihan simulasi evakuasi",
+      "answer": "Kenali ancaman di lingkungan tempat tinggal, diskusikan pembagian peran setiap anggota keluarga, tentukan jalur evakuasi dan titik kumpul, serta rencanakan bantuan bagi anak-anak, lansia, dan penyandang disabilitas. Lakukan latihan evakuasi bersama keluarga dan warga secara berkala, lalu evaluasi hal yang perlu diperbaiki.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga (https://perpustakaan.bnpb.go.id)",
+      "status": "draft"
+    },
+    {
+      "id": "R1316",
+      "topic": "evakuasi",
+      "question": "Apa yang harus diprioritaskan saat evakuasi bencana?",
+      "keywords": "prioritas evakuasi bencana keluarga tas siaga obat dokumen kelompok rentan jalur resmi",
+      "answer": "Utamakan keselamatan jiwa dan ikuti jalur serta arahan evakuasi resmi. Bantu anak-anak, lansia, orang sakit, ibu hamil, dan penyandang disabilitas. Bawa kebutuhan penting yang mudah dibawa seperti obat pribadi dan dokumen penting jika tersedia tanpa menunda evakuasi. Jangan kembali ke zona bahaya untuk mengambil barang.",
+      "source": "BNPB, Panduan Kesiapsiagaan Bencana untuk Keluarga (https://perpustakaan.bnpb.go.id); BNPB, Pedoman Sosialisasi Penanggulangan Bencana Nomor 3 Tahun 2024 (https://www.bnpb.go.id/storage/app/media/uploads/documents/Pedoman%20No%203%20Tahun%202024%20Tentang%20Sosialisasi%20PB.pdf)",
+      "status": "draft"
+    }
+  ]
+}
