@@ -263,8 +263,15 @@
                 </a>
             </div>
 
-            <section class="ai-box" aria-label="{{ __('HaloKALDERA AI Mode Offline') }}">
-                <h2 class="ai-title">{{ __('HaloKALDERA. • AI Panduan Offline') }}</h2>
+            <section class="ai-box" aria-label="{{ __('KALDERAI Mode Offline') }}">
+                <div style="display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.45rem;">
+                    <img
+                        src="/images/branding/kalderai-logo.png"
+                        alt="KALDERAI"
+                        style="height: 1.25rem; width: auto; object-fit: contain; filter: drop-shadow(0 0 1px rgba(255,248,240,0.7));"
+                    />
+                    <span style="font-size: 0.72rem; font-weight: 600; color: #fbbf24;">• {{ __('AI Mode Offline') }}</span>
+                </div>
                 <p class="ai-subtitle">
                     {{ __('Tetap aktif tanpa internet dengan 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS. Bukan kanal peringatan resmi PVMBG.') }}
                 </p>

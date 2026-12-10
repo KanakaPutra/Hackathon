@@ -13,7 +13,7 @@
 
     const DEFAULT_WELCOME = {
         role: 'bot',
-        text: 'Halo! Saya HaloKALDERA., asisten siaga bencana yang bekerja Online & Offline (114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS). Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
+        text: 'Halo! Saya KALDERAI, asisten siaga bencana yang bekerja Online & Offline (114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS). Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
         modeLabel: 'Siaga Online & Offline',
         links: [
             { label: 'Buka Edukasi', href: '/edukasi' },
@@ -270,13 +270,14 @@
 
     function createBotAvatar() {
         const avatar = document.createElement('div');
-        avatar.className = 'kaldera-avatar flex size-8 shrink-0 items-center justify-center rounded-full border border-amber-500/40 text-sm shadow-xs';
+        avatar.className = 'kaldera-avatar flex size-8 shrink-0 items-center justify-center rounded-full border border-amber-500/50 shadow-xs';
         avatar.setAttribute('aria-hidden', 'true');
 
-        const letter = document.createElement('span');
-        letter.className = 'kaldera-logo-k font-extrabold';
-        letter.textContent = 'K';
-        avatar.appendChild(letter);
+        const mark = document.createElement('img');
+        mark.src = '/images/branding/kalderai-mark.png';
+        mark.alt = '';
+        mark.className = 'h-4.5 w-auto object-contain';
+        avatar.appendChild(mark);
 
         return avatar;
     }
@@ -450,8 +451,8 @@
         });
         document.querySelectorAll('.kaldera-launcher-dot').forEach((dot) => {
             dot.className = online
-                ? 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-zinc-900 bg-emerald-400'
-                : 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-zinc-900 bg-amber-400';
+                ? 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-[#fffaf4] bg-emerald-500'
+                : 'kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-[#fffaf4] bg-amber-500';
         });
     }
 
@@ -485,7 +486,7 @@
         if (toggle instanceof HTMLElement) {
             toggle.dataset.open = String(isOpen);
             toggle.setAttribute('aria-expanded', String(isOpen));
-            toggle.setAttribute('aria-label', isOpen ? 'Tutup HaloKALDERA Chatbot' : 'Buka HaloKALDERA Chatbot');
+            toggle.setAttribute('aria-label', isOpen ? 'Tutup KALDERAI Chatbot' : 'Buka KALDERAI Chatbot');
         }
 
         if (isOpen) {

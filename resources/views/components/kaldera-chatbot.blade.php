@@ -6,17 +6,22 @@
         data-open="false"
         aria-expanded="false"
         aria-controls="kaldera-chatbot-panel"
-        aria-label="{{ __('Buka HaloKALDERA Chatbot') }}"
-        class="kaldera-launcher pointer-events-auto liquid-glass-pill fixed bottom-[calc(0.95rem_+_var(--pwa-ui-offset,0px))] sm:bottom-5 left-3 sm:left-6 z-40 inline-flex items-center gap-2 rounded-full p-1.5 sm:ps-1.5 sm:pe-3.5 shadow-xl transition-[bottom,transform] duration-200 hover:scale-[1.03] active:scale-[0.96] cursor-pointer"
+        aria-label="{{ __('Buka KALDERAI Chatbot') }}"
+        class="kaldera-launcher group pointer-events-auto fixed bottom-[calc(0.95rem_+_var(--pwa-ui-offset,0px))] sm:bottom-5 left-3 sm:left-6 z-40 inline-flex items-center gap-2.5 transition-[bottom,transform] duration-200 hover:scale-[1.03] active:scale-[0.97] cursor-pointer focus:outline-none"
     >
-        <span class="kaldera-avatar relative flex size-8 shrink-0 items-center justify-center rounded-full border border-amber-500/40 text-sm shadow-inner">
-            <span class="kaldera-launcher-k kaldera-logo-k font-extrabold" aria-hidden="true">K</span>
-            <svg class="kaldera-launcher-x absolute size-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+        <span class="kaldera-avatar relative flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#ea7b2e] shadow-[0_8px_22px_-4px_rgba(234,88,12,0.45),0_4px_12px_-2px_rgba(0,0,0,0.45)]">
+            <img
+                src="/images/branding/kalderai-mark.png"
+                alt=""
+                aria-hidden="true"
+                class="kaldera-launcher-k h-5 w-auto object-contain"
+            />
+            <svg class="kaldera-launcher-x absolute size-4 text-zinc-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
             </svg>
-            <span class="kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-zinc-900 bg-emerald-400"></span>
+            <span class="kaldera-launcher-dot absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full border-2 border-[#fffaf4] bg-emerald-500"></span>
         </span>
-        <span class="hidden sm:block">
+        <span class="kaldera-wa-bubble hidden sm:inline-flex items-center px-3.5 py-2">
             <x-kaldera-logo size="sm" />
         </span>
     </button>
@@ -28,7 +33,7 @@
         data-open="false"
         aria-hidden="true"
         inert
-        aria-label="{{ __('HaloKALDERA Chatbot') }}"
+        aria-label="{{ __('KALDERAI Chatbot') }}"
         class="kaldera-chat-panel liquid-glass fixed bottom-[calc(4.15rem_+_var(--pwa-ui-offset,0px))] sm:bottom-20 inset-x-3 sm:inset-x-auto sm:left-6 z-50 flex h-[min(520px,calc(100dvh_-_10.5rem_-_var(--pwa-ui-offset,0px)))] sm:h-[min(540px,76dvh)] sm:w-[390px] flex-col overflow-hidden rounded-3xl shadow-2xl"
     >
         {{-- Header --}}
@@ -46,7 +51,7 @@
                 </svg>
             </button>
 
-            <div class="min-w-0 text-center">
+            <div class="flex min-w-0 flex-col items-center text-center">
                 <x-kaldera-logo size="lg" />
                 <div class="mt-1 flex items-center justify-center gap-1.5 text-[10px] font-medium text-zinc-400">
                     <span data-chatbot-status-dot class="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -110,8 +115,8 @@
                     data-chatbot-input
                     autocomplete="off"
                     maxlength="400"
-                    placeholder="{{ __('Ketuk untuk menyapa KALDERA') }}"
-                    aria-label="{{ __('Ketuk untuk menyapa KALDERA') }}"
+                    placeholder="{{ __('Ketuk untuk menyapa KALDERAI') }}"
+                    aria-label="{{ __('Ketuk untuk menyapa KALDERAI') }}"
                     class="w-full min-w-0 bg-transparent text-xs sm:text-[13px] text-white placeholder:text-zinc-400 focus:outline-none"
                 />
                 <button

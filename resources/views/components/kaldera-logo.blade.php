@@ -4,16 +4,14 @@
 
 @php
     $sizeClass = match ($size) {
-        'sm' => 'text-xs',
-        'lg' => 'text-lg sm:text-xl',
-        default => 'text-base sm:text-lg',
+        'sm' => 'h-3.5',
+        'lg' => 'h-5 sm:h-6',
+        default => 'h-4 sm:h-5',
     };
 @endphp
 
-<span
-    role="img"
-    aria-label="HaloKALDERA."
-    {{ $attributes->merge(['class' => "kaldera-logo inline-flex items-baseline font-extrabold leading-none tracking-tight whitespace-nowrap {$sizeClass}"]) }}
->
-    <span class="kaldera-logo-halo" aria-hidden="true">Halo</span><span class="kaldera-logo-k" aria-hidden="true">K</span><span class="kaldera-logo-rest" aria-hidden="true">ALDERA.</span>
-</span>
+<img
+    src="/images/branding/kalderai-logo.png"
+    alt="KALDERAI"
+    {{ $attributes->merge(['class' => "kalderai-wordmark w-auto object-contain select-none {$sizeClass}"]) }}
+/>
