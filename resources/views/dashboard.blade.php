@@ -113,40 +113,16 @@
         </div>
 
         <div class="grid gap-3 sm:gap-4 lg:grid-cols-3">
-            <div class="liquid-glass relative min-h-[180px] sm:min-h-[240px] overflow-hidden rounded-3xl p-5 flex flex-col justify-between">
-                <div>
-                    <span class="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-200">
-                        <span class="size-1.5 rounded-full bg-emerald-500"></span>
-                        {{ __('Pemantauan Wilayah') }}
-                    </span>
-                    <h2 class="mt-3 text-base font-semibold text-zinc-950 dark:text-white">
-                        {{ __('Zona Kesiapsiagaan') }}
-                    </h2>
-                    <p class="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                        {{ __('Radius pemantauan 2.5 km aktif mengikuti titik koordinat GPS atau lokasi jaringan Anda secara otomatis.') }}
-                    </p>
-                </div>
-                <x-placeholder-pattern class="pointer-events-none absolute inset-0 size-full stroke-gray-900/10 dark:stroke-neutral-100/10" />
-            </div>
+            {{-- Left: Proximity & Ash Wind Direction Card --}}
+            <x-disaster-proximity-card />
 
-            <div class="liquid-glass relative min-h-[180px] sm:min-h-[240px] overflow-hidden rounded-3xl p-5 flex flex-col justify-between">
-                <div>
-                    <span class="liquid-glass-pill inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium text-zinc-700 dark:text-zinc-200">
-                        <span class="size-1.5 rounded-full bg-sky-500"></span>
-                        {{ __('Panduan Cepat') }}
-                    </span>
-                    <h2 class="mt-3 text-base font-semibold text-zinc-950 dark:text-white">
-                        {{ __('Tindakan Mitigasi') }}
-                    </h2>
-                    <p class="mt-1 text-xs leading-relaxed text-zinc-700 dark:text-zinc-300">
-                        {{ __('Gunakan tombol kompas & menu titik tiga pada kartu Wind Status untuk cek hembusan angin atau pantau wilayah rawan lainnya.') }}
-                    </p>
-                </div>
-                <x-placeholder-pattern class="pointer-events-none absolute inset-0 size-full stroke-gray-900/10 dark:stroke-neutral-100/10" />
-            </div>
+            {{-- Middle: Quick Disaster Action, Emergency Contacts & Offline Kit --}}
+            <x-emergency-guide-card />
 
             {{-- Bottom-Right Wind Status Card (Liquid Glass over Map) --}}
             <x-wind-status-card />
         </div>
+
+        <x-magma-attribution />
     </section>
 </x-layouts::app>

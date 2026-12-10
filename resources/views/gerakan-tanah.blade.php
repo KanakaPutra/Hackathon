@@ -41,5 +41,7 @@
         <div class="liquid-glass relative flex-1 overflow-hidden rounded-3xl min-h-[240px] sm:min-h-[300px] p-5">
             <x-placeholder-pattern class="pointer-events-none absolute inset-0 size-full stroke-gray-900/10 dark:stroke-neutral-100/10" />
         </div>
+
+        <x-magma-attribution />
     </div>
 </x-layouts::app>

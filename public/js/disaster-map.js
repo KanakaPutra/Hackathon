@@ -24,14 +24,11 @@
     }
 
     function buildTileLayer(L, mode) {
-        if (mode === 'satellite') {
-            return L.tileLayer(
-                'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-                {
-                    maxZoom: 19,
-                    attribution: '&copy; Esri',
-                }
-            );
+        if (mode === 'osm') {
+            return L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors',
+            });
         }
 
         if (mode === 'terrain') {
@@ -62,8 +59,8 @@
         const labelEl = document.querySelector('[data-map-layer-label]');
         if (labelEl) {
             labelEl.textContent =
-                currentLayerMode === 'satellite'
-                    ? 'Satelit'
+                currentLayerMode === 'osm'
+                    ? 'OSM'
                     : currentLayerMode === 'terrain'
                       ? 'Medan'
                       : 'Peta';
@@ -220,7 +217,7 @@
         }
 
         if (target.closest('[data-map-layer-toggle]')) {
-            const order = ['auto', 'terrain', 'satellite'];
+            const order = ['auto', 'terrain', 'osm'];
             const nextIndex = (order.indexOf(currentLayerMode) + 1) % order.length;
             currentLayerMode = order[nextIndex];
             applyTileLayer();

@@ -101,6 +101,7 @@ return [
             '/js/navbar.js',
             '/js/wind-status.js',
             '/js/disaster-map.js',
+            '/js/mitigation-hub.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',

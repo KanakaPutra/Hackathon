@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminRegisterController;
+use App\Http\Controllers\MitigationController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\WindStatusController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,8 @@ Route::prefix('api/weather')->group(function () {
     Route::get('wind', [WindStatusController::class, 'show'])->name('api.weather.wind');
     Route::get('locations', [WindStatusController::class, 'search'])->name('api.weather.locations');
 });
+
+Route::get('api/mitigation/nearby', [MitigationController::class, 'nearby'])->name('api.mitigation.nearby');
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('register', [AdminRegisterController::class, 'create'])->name('register');
