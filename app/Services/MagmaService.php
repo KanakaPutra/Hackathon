@@ -2,9 +2,12 @@
 
 namespace App\Services;
 
+use App\Models\User;
+use App\Notifications\VolcanoProximityAlert;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 class MagmaService
@@ -278,6 +281,152 @@ class MagmaService
                 'is_cached' => false,
             ],
         ];
+    }
+
+    /**
+     * Evaluate whether the user's location falls inside the danger radius of an official
+     * Level III (Siaga) or Level IV (Awas) volcano, and dispatch a rate-limited email alert.
+     *
+     * @param  array<string, mixed>  $overview
+     * @return array<string, mixed>
+     */
+    public function evaluateDangerZoneAlert(array $overview, ?User $user = null): array
+    {
+        $radiusKm = (float) config('magma.alert_radius_km', 15.0);
+        $minLevel = (int) config('magma.alert_min_level', 3);
+        $cooldownMinutes = (int) config('magma.alert_cooldown_minutes', 360);
+
+        $allVolcanoes = is_array($overview['all_volcanoes'] ?? null) ? $overview['all_volcanoes'] : [];
+        $threats = [];
+
+        foreach ($allVolcanoes as $volcano) {
+            if (! is_array($volcano)) {
+                continue;
+            }
+
+            $level = $volcano['level_number'] ?? null;
+            $distance = $volcano['distance_km'] ?? null;
+            $officialStatus = $volcano['official_status'] ?? null;
+
+            if (
+                ! is_int($level)
+                || $level < $minLevel
+                || ! is_numeric($distance)
+                || (float) $distance > $radiusKm
+                || ! is_string($officialStatus)
+                || $officialStatus === ''
+            ) {
+                continue;
+            }
+
+            $threats[] = $volcano;
+        }
+
+        if ($threats === []) {
+            return [
+                'in_danger_radius' => false,
+                'radius_km' => $radiusKm,
+                'min_level' => $minLevel,
+                'volcano' => null,
+                'email_notified' => false,
+                'email_status' => 'not_in_radius',
+            ];
+        }
+
+        usort($threats, static function (array $a, array $b): int {
+            $levelDiff = ((int) $b['level_number']) <=> ((int) $a['level_number']);
+            if ($levelDiff !== 0) {
+                return $levelDiff;
+            }
+
+            return ((float) $a['distance_km']) <=> ((float) $b['distance_km']);
+        });
+
+        $topThreat = $threats[0];
+        $code = is_string($topThreat['code'] ?? null) ? strtoupper($topThreat['code']) : strtoupper((string) ($topThreat['slug'] ?? 'GA'));
+        $name = is_string($topThreat['name'] ?? null) ? $topThreat['name'] : 'Gunung Api';
+        $region = is_string($topThreat['region'] ?? null) ? $topThreat['region'] : 'Indonesia';
+        $distanceKm = round((float) $topThreat['distance_km'], 1);
+        $officialStatus = (string) $topThreat['official_status'];
+        $levelNumber = (int) $topThreat['level_number'];
+        $ashWind = is_array($topThreat['ash_wind'] ?? null) ? $topThreat['ash_wind'] : [];
+        $attribution = is_array($overview['attribution'] ?? null) ? $overview['attribution'] : [];
+        $updatedAt = is_string($attribution['updated_at'] ?? null) ? $attribution['updated_at'] : now()->toIso8601String();
+
+        $threatSummary = [
+            'code' => $code,
+            'slug' => is_string($topThreat['slug'] ?? null) ? $topThreat['slug'] : strtolower($code),
+            'name' => $name,
+            'region' => $region,
+            'distance_km' => $distanceKm,
+            'official_status' => $officialStatus,
+            'level_number' => $levelNumber,
+        ];
+
+        if ($user === null || $user->email === '') {
+            return [
+                'in_danger_radius' => true,
+                'radius_km' => $radiusKm,
+                'min_level' => $minLevel,
+                'volcano' => $threatSummary,
+                'email_notified' => false,
+                'email_status' => 'login_required',
+            ];
+        }
+
+        $cooldownKey = sprintf('magma_volcano_email_alert_%d_%s', $user->id, strtolower($code));
+        if (Cache::has($cooldownKey)) {
+            return [
+                'in_danger_radius' => true,
+                'radius_km' => $radiusKm,
+                'min_level' => $minLevel,
+                'volcano' => $threatSummary,
+                'email_notified' => false,
+                'email_status' => 'cooldown',
+            ];
+        }
+
+        try {
+            $user->notify(new VolcanoProximityAlert([
+                'code' => $code,
+                'name' => $name,
+                'region' => $region,
+                'distance_km' => $distanceKm,
+                'official_status' => $officialStatus,
+                'level_number' => $levelNumber,
+                'radius_km' => $radiusKm,
+                'ash_wind_label' => is_string($ashWind['label'] ?? null) ? $ashWind['label'] : null,
+                'ash_wind_description' => is_string($ashWind['description'] ?? null) ? $ashWind['description'] : null,
+                'recommendation' => is_string($topThreat['recommendation'] ?? null) ? $topThreat['recommendation'] : null,
+                'updated_at' => $updatedAt,
+            ]));
+
+            Cache::put($cooldownKey, now()->toIso8601String(), now()->addMinutes($cooldownMinutes));
+
+            return [
+                'in_danger_radius' => true,
+                'radius_km' => $radiusKm,
+                'min_level' => $minLevel,
+                'volcano' => $threatSummary,
+                'email_notified' => true,
+                'email_status' => 'sent',
+            ];
+        } catch (Throwable $exception) {
+            Log::warning('Failed sending volcano proximity email alert.', [
+                'user_id' => $user->id,
+                'volcano' => $code,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return [
+                'in_danger_radius' => true,
+                'radius_km' => $radiusKm,
+                'min_level' => $minLevel,
+                'volcano' => $threatSummary,
+                'email_notified' => false,
+                'email_status' => 'failed',
+            ];
+        }
     }
 
     /**

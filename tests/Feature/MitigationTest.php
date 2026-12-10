@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use App\Notifications\VolcanoProximityAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class MitigationTest extends TestCase
@@ -265,6 +268,96 @@ class MitigationTest extends TestCase
             ->assertJsonPath('last_eruption.time', '16:57')
             ->assertJsonPath('last_eruption.time_zone', 'WIB')
             ->assertJsonPath('last_eruption.visual_summary', 'Erupsi dengan tinggi kolom abu ± 200 m di atas puncak.');
+    }
+
+    public function test_authenticated_user_within_level_3_siaga_radius_receives_email_alert_with_cooldown(): void
+    {
+        Notification::fake();
+
+        Config::set('magma.base_url', 'https://vsi.esdm.go.id/data');
+        Config::set('magma.app_id', 'test-app-id');
+        Config::set('magma.secret_key', 'test-secret-key');
+        Config::set('magma.alert_radius_km', 15.0);
+        Config::set('magma.alert_min_level', 3);
+
+        Http::fake([
+            'vsi.esdm.go.id/data/api/login/stakeholder*' => Http::response([
+                'token' => 'fake-bearer-token',
+                'type' => 'Bearer',
+                'days_remaining' => 4,
+                'expired_at' => '2026-12-14 00:00:00',
+            ]),
+            'vsi.esdm.go.id/data/api/v2/volcano/list' => Http::response([
+                [
+                    'ga_code' => 'MER',
+                    'ga_nama_gapi' => 'Merapi',
+                    'ga_kab_gapi' => 'Sleman',
+                    'ga_prov_gapi' => 'DI Yogyakarta & Jawa Tengah',
+                    'ga_elev_gapi' => 2968,
+                    'ga_lat_gapi' => -7.5407,
+                    'ga_lon_gapi' => 110.4457,
+                    'ga_status' => 3,
+                    'has_vona' => false,
+                ],
+            ]),
+            'vsi.esdm.go.id/data/api/v2/volcano/var' => Http::response([
+                [
+                    'gunung_api' => ['code' => 'MER', 'nama' => 'Merapi', 'status' => 3],
+                    'laporan_terakhir' => [
+                        'tanggal' => '2026-12-10',
+                        'visual' => ['deskripsi' => 'Asap kawah putih.', 'foto' => ''],
+                        'rekomendasi' => 'Waspada bahaya awan panas guguran di sektor selatan-barat daya.',
+                    ],
+                ],
+            ]),
+            'api.bigdatacloud.net/*' => Http::response([
+                'city' => 'Kaliurang',
+                'countryName' => 'Indonesia',
+            ]),
+            'api.open-meteo.com/v1/forecast*' => Http::response([
+                'timezone' => 'Asia/Jakarta',
+                'current' => [
+                    'time' => '2026-12-10T14:00',
+                    'wind_speed_10m' => 14.0,
+                    'wind_direction_10m' => 10,
+                    'wind_gusts_10m' => 20.0,
+                ],
+                'hourly' => [
+                    'time' => ['2026-12-10T13:00', '2026-12-10T14:00'],
+                    'wind_speed_10m' => [12.0, 14.0],
+                ],
+            ]),
+        ]);
+
+        // Coordinates in Kaliurang (~7.5 km south of Mount Merapi peak)
+        $guestResp = $this->getJson('/api/mitigation/nearby?lat=-7.6080&lon=110.4310');
+        $guestResp->assertOk()
+            ->assertJsonPath('danger_zone_alert.in_danger_radius', true)
+            ->assertJsonPath('danger_zone_alert.volcano.code', 'MER')
+            ->assertJsonPath('danger_zone_alert.email_notified', false)
+            ->assertJsonPath('danger_zone_alert.email_status', 'login_required');
+
+        Notification::assertNothingSent();
+
+        $user = User::factory()->create(['email' => 'warga.merapi@gmail.com']);
+
+        // First request as logged-in user dispatches email notification
+        $firstResp = $this->actingAs($user)->getJson('/api/mitigation/nearby?lat=-7.6080&lon=110.4310');
+        $firstResp->assertOk()
+            ->assertJsonPath('danger_zone_alert.in_danger_radius', true)
+            ->assertJsonPath('danger_zone_alert.email_notified', true)
+            ->assertJsonPath('danger_zone_alert.email_status', 'sent');
+
+        Notification::assertSentTo($user, VolcanoProximityAlert::class);
+
+        // Second immediate request respects cooldown and avoids duplicate spam
+        $secondResp = $this->actingAs($user)->getJson('/api/mitigation/nearby?lat=-7.6080&lon=110.4310');
+        $secondResp->assertOk()
+            ->assertJsonPath('danger_zone_alert.in_danger_radius', true)
+            ->assertJsonPath('danger_zone_alert.email_notified', false)
+            ->assertJsonPath('danger_zone_alert.email_status', 'cooldown');
+
+        Notification::assertSentToTimes($user, VolcanoProximityAlert::class, 1);
     }
 
     public function test_edukasi_sections_render_preparedness_content_and_attribution(): void

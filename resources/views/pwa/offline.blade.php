@@ -146,10 +146,11 @@
     <body>
         <main class="card">
             <div class="brand">
-                <span class="logo-box" aria-hidden="true">
-                    <x-app-logo-icon style="width: 1.25rem; height: 1.25rem;" />
-                </span>
-                <strong>{{ config('pwa.name', config('app.name', 'Laravel')) }}</strong>
+                <img
+                    src="/images/branding/kaldera-logo.png"
+                    alt="{{ config('pwa.name', config('app.name', 'KALDERA')) }}"
+                    style="height: 1.5rem; width: auto; object-fit: contain;"
+                />
             </div>
 
             <div class="badge" id="network-badge">

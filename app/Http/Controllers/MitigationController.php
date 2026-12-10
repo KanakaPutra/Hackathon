@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\MagmaService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -67,8 +68,16 @@ class MitigationController extends Controller
             focusSlug: $volcanoSlug,
         );
 
+        $user = $request->user();
+        $payload['danger_zone_alert'] = $this->magmaService->evaluateDangerZoneAlert(
+            $payload,
+            $user instanceof User ? $user : null,
+        );
+
+        $cacheControl = $user !== null ? 'private, no-store' : 'public, max-age=120';
+
         return response()->json($payload, 200, [
-            'Cache-Control' => 'public, max-age=120',
+            'Cache-Control' => $cacheControl,
         ]);
     }
 

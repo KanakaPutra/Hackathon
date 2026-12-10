@@ -77,12 +77,14 @@
             <a
                 href="{{ route('home') }}"
                 wire:navigate
-                class="flex shrink-0 items-center gap-1.5 sm:gap-2 text-sm sm:text-lg font-semibold tracking-tight whitespace-nowrap text-zinc-950 dark:text-white"
+                aria-label="{{ config('app.name', 'KALDERA') }}"
+                class="liquid-glass-pill inline-flex h-9 sm:h-10 shrink-0 items-center justify-center rounded-full px-3 sm:px-3.5 transition hover:bg-white/10"
             >
-                <span class="flex size-7 items-center justify-center rounded-lg bg-emerald-600/12 text-emerald-600 dark:bg-emerald-400/15 dark:text-emerald-400">
-                    <x-app-logo-icon class="size-4 fill-current" />
-                </span>
-                <span class="max-w-[96px] sm:max-w-none truncate">{{ config('app.name', 'Laravel') }}</span>
+                <img
+                    src="/images/branding/kaldera-logo.png"
+                    alt="{{ config('app.name', 'KALDERA') }}"
+                    class="h-4 sm:h-[19px] w-auto object-contain"
+                />
             </a>
 
             {{-- Desktop Segmented Pill Nav (no icons, hidden on mobile) --}}
@@ -221,16 +223,16 @@
                         <svg class="size-4 sm:size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0h6Z" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
-                        <span class="absolute top-2 right-2.5 size-1.5 rounded-full bg-emerald-500"></span>
+                        <span data-notif-dot class="absolute top-2 right-2.5 size-1.5 rounded-full bg-emerald-500"></span>
                     </button>
 
                     <div
                         data-navbar-notif-menu
-                        class="hidden absolute right-0 mt-2 w-64 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-3 shadow-lg z-50"
+                        class="hidden absolute right-0 mt-2 w-72 rounded-2xl border border-white/60 bg-white/95 dark:border-white/10 dark:bg-zinc-900/95 backdrop-blur-xl p-3.5 shadow-lg z-50"
                     >
-                        <div class="text-xs font-semibold text-zinc-900 dark:text-white">{{ __('Notifications') }}</div>
-                        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            {{ __('You are all caught up. No new alerts right now.') }}
+                        <div data-notif-title class="text-xs font-semibold text-zinc-900 dark:text-white">{{ __('Peringatan Radius Siaga') }}</div>
+                        <p data-notif-body class="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+                            {{ __('Lokasi Anda aman di luar radius 15 km gunung api Level III (Siaga) / Level IV (Awas).') }}
                         </p>
                     </div>
                 </div>

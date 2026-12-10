@@ -229,6 +229,67 @@
         return svg;
     }
 
+    function renderDangerZoneAlert(alert) {
+        const banner = document.querySelector('[data-danger-zone-banner]');
+        const titleEl = document.querySelector('[data-danger-zone-title]');
+        const descEl = document.querySelector('[data-danger-zone-desc]');
+        const badgeEl = document.querySelector('[data-danger-zone-email-badge]');
+        const notifDot = document.querySelector('[data-notif-dot]');
+        const notifTitle = document.querySelector('[data-notif-title]');
+        const notifBody = document.querySelector('[data-notif-body]');
+
+        if (!alert || !alert.in_danger_radius || !alert.volcano) {
+            banner?.classList.add('hidden');
+            if (notifDot) {
+                notifDot.className = 'absolute top-2 right-2.5 size-1.5 rounded-full bg-emerald-500';
+            }
+            if (notifTitle) {
+                notifTitle.textContent = 'Peringatan Radius Siaga';
+            }
+            if (notifBody) {
+                const rad = alert?.radius_km ?? 15;
+                notifBody.textContent = `Lokasi Anda aman di luar radius ${rad} km gunung api Level III (Siaga) / Level IV (Awas).`;
+            }
+            return;
+        }
+
+        const v = alert.volcano;
+        const dist = Number(v.distance_km).toFixed(1);
+        const rad = Number(alert.radius_km || 15).toFixed(0);
+        let emailText = 'Email peringatan aktif';
+
+        if (alert.email_status === 'sent') {
+            emailText = 'Notifikasi email terkirim ✓';
+        } else if (alert.email_status === 'cooldown') {
+            emailText = 'Email peringatan sudah dikirim';
+        } else if (alert.email_status === 'login_required') {
+            emailText = 'Login untuk terima email peringatan';
+        } else if (alert.email_status === 'failed') {
+            emailText = 'Pengiriman email gagal sementara';
+        }
+
+        if (titleEl) {
+            titleEl.textContent = `PERINGATAN RADIUS ${v.official_status} — ${v.name}`;
+        }
+        if (descEl) {
+            descEl.textContent = `Lokasi Anda terdeteksi ${dist} km dari kawah ${v.name} (${v.region}), berada dalam radius waspada ≤ ${rad} km. Ikuti rekomendasi resmi PVMBG dan siapkan evakuasi.`;
+        }
+        if (badgeEl) {
+            badgeEl.textContent = emailText;
+        }
+        banner?.classList.remove('hidden');
+
+        if (notifDot) {
+            notifDot.className = 'absolute top-1.5 right-2 size-2 rounded-full bg-red-500 animate-pulse';
+        }
+        if (notifTitle) {
+            notifTitle.textContent = `Peringatan: ${v.name} (${v.official_status})`;
+        }
+        if (notifBody) {
+            notifBody.textContent = `Anda berada ${dist} km dari kawah (≤ ${rad} km). ${emailText}.`;
+        }
+    }
+
     function renderVolcanoStatusBoard(payload, isCachedOffline = false) {
         const boards = document.querySelectorAll('[data-volcano-status-board]');
         if (boards.length === 0 || !payload || !payload.available) {
@@ -488,6 +549,7 @@
         });
 
         renderVolcanoStatusBoard(payload, isCachedOffline);
+        renderDangerZoneAlert(payload.danger_zone_alert || null);
 
         window.__latestMitigationPayload = payload;
         window.dispatchEvent(new CustomEvent('mitigation:updated', {

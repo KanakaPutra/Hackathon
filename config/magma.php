@@ -13,6 +13,9 @@ return [
     'secret_key' => env('MAGMA_SECRET_KEY'),
     'token_ttl_minutes' => max(55, (int) env('MAGMA_TOKEN_TTL_MINUTES', 1440)),
     'cache_ttl_seconds' => max(60, (int) env('MAGMA_CACHE_TTL_SECONDS', 120)),
+    'alert_radius_km' => max(1.0, (float) env('MAGMA_ALERT_RADIUS_KM', 15.0)),
+    'alert_min_level' => max(1, min(4, (int) env('MAGMA_ALERT_MIN_LEVEL', 3))),
+    'alert_cooldown_minutes' => max(5, (int) env('MAGMA_ALERT_COOLDOWN_MINUTES', 360)),
 
     /*
     |--------------------------------------------------------------------------

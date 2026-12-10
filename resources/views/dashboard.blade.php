@@ -243,6 +243,29 @@
             </div>
         </div>
 
+        {{-- Level III (Siaga) / Level IV (Awas) Proximity Danger Alert Banner --}}
+        <div
+            data-danger-zone-banner
+            role="alert"
+            class="hidden mb-3 sm:mb-4 liquid-glass rounded-3xl border border-red-500/45 bg-red-950/60 px-4 py-3.5 sm:px-5 sm:py-4"
+        >
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0 flex-1">
+                    <span class="mt-1 flex size-3 shrink-0 rounded-full bg-red-500 animate-pulse"></span>
+                    <div class="min-w-0">
+                        <div data-danger-zone-title class="text-xs sm:text-sm font-bold text-red-200">
+                            {{ __('Peringatan Radius Bahaya Gunung Api') }}
+                        </div>
+                        <p data-danger-zone-desc class="mt-0.5 text-xs leading-relaxed text-zinc-200"></p>
+                    </div>
+                </div>
+                <span
+                    data-danger-zone-email-badge
+                    class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-red-400/40 bg-red-500/20 px-3 py-1 text-[11px] font-semibold text-red-200"
+                ></span>
+            </div>
+        </div>
+
         <div class="grid gap-3 sm:gap-4 lg:grid-cols-3">
             {{-- Left: Proximity & Ash Wind Direction Card --}}
             <x-disaster-proximity-card />

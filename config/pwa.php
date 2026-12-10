@@ -106,6 +106,8 @@ return [
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',
+            '/images/branding/kaldera-logo.png',
+            '/images/branding/kaldera-mark.png',
             '/images/icons/icon-192x192.png',
             '/images/icons/icon-512x512.png',
             '/images/icons/icon-maskable-512x512.png',
