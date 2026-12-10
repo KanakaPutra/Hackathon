@@ -25,6 +25,8 @@
 <script src="/js/kaldera-chat-core.js?v={{ $chatCoreScriptVersion }}" defer></script>
 @php($chatbotScriptVersion = is_file(public_path('js/kaldera-chatbot.js')) ? filemtime(public_path('js/kaldera-chatbot.js')) : 1)
 <script src="/js/kaldera-chatbot.js?v={{ $chatbotScriptVersion }}" defer></script>
+@php($gunungDetailScriptVersion = is_file(public_path('js/gunung-api-detail.js')) ? filemtime(public_path('js/gunung-api-detail.js')) : 1)
+<script src="/js/gunung-api-detail.js?v={{ $gunungDetailScriptVersion }}" defer></script>
 @fluxAppearance
 <script>
     try {

@@ -18,6 +18,11 @@ class MagmaService
 
     private const LOGIN_LOCK_KEY = 'magma_api_login_lock';
 
+    /**
+     * @var array{by_code: array<string, array<string, mixed>>, by_name: array<string, array<string, mixed>>}|null
+     */
+    private ?array $volcanoMetaIndex = null;
+
     public function __construct(private readonly WindWeatherService $windWeatherService) {}
 
     public function hasCredentials(): bool
@@ -520,16 +525,23 @@ class MagmaService
             ];
         }
 
+        $meta = $this->resolveVolcanoMeta($normalizedCode, null);
+
         $result = [
-            'available' => $varResp !== null || $venResp !== null,
+            'available' => $varResp !== null || $venResp !== null || $meta !== null,
             'code' => $normalizedCode,
-            'official_status' => $officialStatus,
-            'level_number' => $levelNumber,
-            'photo_url' => $photoUrl,
-            'photo_source' => $photoSource,
-            'visual_summary' => $visualSummary,
-            'recommendation' => $recommendation,
-            'report_date' => $reportDate,
+            'name' => $meta['name'] ?? null,
+            'region' => $meta['region'] ?? null,
+            'elevation_m' => $meta['elevation_m'] ?? null,
+            'latitude' => $meta['latitude'] ?? null,
+            'longitude' => $meta['longitude'] ?? null,
+            'official_status' => $officialStatus ?? ($meta['official_status'] ?? null),
+            'level_number' => $levelNumber ?? ($meta['level_number'] ?? null),
+            'photo_url' => $photoUrl ?? ($meta['photo_url'] ?? null),
+            'photo_source' => $photoSource ?? (($meta['photo_url'] ?? null) !== null ? 'Foto Visual VAR PVMBG' : null),
+            'visual_summary' => $visualSummary ?? ($meta['visual_summary'] ?? null),
+            'recommendation' => $recommendation ?? ($meta['recommendation'] ?? null),
+            'report_date' => $reportDate ?? ($meta['report_date'] ?? null),
             'last_eruption' => $lastEruption,
             'updated_at' => now()->toIso8601String(),
         ];
@@ -605,11 +617,42 @@ class MagmaService
                 if (! is_array($group)) {
                     continue;
                 }
+                $groupLevel = (int) ($group['level'] ?? 0);
+                $groupStatus = is_string($group['status'] ?? null) ? $group['status'] : '';
+                $rawVolcanoes = is_array($group['daftar_gunungapi'] ?? null) ? $group['daftar_gunungapi'] : [];
+                $enrichedVolcanoes = [];
+
+                foreach ($rawVolcanoes as $entry) {
+                    $rawName = is_array($entry)
+                        ? (is_string($entry['name'] ?? null) ? trim($entry['name']) : (is_string($entry['nama'] ?? null) ? trim($entry['nama']) : ''))
+                        : trim((string) $entry);
+                    if ($rawName === '') {
+                        continue;
+                    }
+                    $rawCode = is_array($entry) && is_string($entry['code'] ?? null)
+                        ? strtoupper(trim($entry['code']))
+                        : (is_array($entry) && is_string($entry['ga_code'] ?? null) ? strtoupper(trim($entry['ga_code'])) : null);
+                    $date = is_array($entry) && is_string($entry['date'] ?? null) ? trim($entry['date']) : null;
+                    $meta = $this->resolveVolcanoMeta($rawCode, $rawName);
+
+                    $enrichedVolcanoes[] = [
+                        'code' => $rawCode ?? ($meta['code'] ?? ''),
+                        'name' => $this->formatVolcanoName($rawName),
+                        'date' => $date,
+                        'status' => $groupStatus,
+                        'level' => $groupLevel,
+                        'region' => $meta['region'] ?? null,
+                        'elevation_m' => $meta['elevation_m'] ?? null,
+                        'latitude' => $meta['latitude'] ?? null,
+                        'longitude' => $meta['longitude'] ?? null,
+                    ];
+                }
+
                 $items[] = [
-                    'level' => (int) ($group['level'] ?? 0),
-                    'status' => is_string($group['status'] ?? null) ? $group['status'] : '',
-                    'count' => (int) ($group['jumlah'] ?? 0),
-                    'volcanoes' => is_array($group['daftar_gunungapi'] ?? null) ? $group['daftar_gunungapi'] : [],
+                    'level' => $groupLevel,
+                    'status' => $groupStatus,
+                    'count' => (int) ($group['jumlah'] ?? count($enrichedVolcanoes)),
+                    'volcanoes' => $enrichedVolcanoes,
                 ];
             }
             usort($items, static fn (array $a, array $b): int => $b['level'] <=> $a['level']);
@@ -626,14 +669,21 @@ class MagmaService
             /** @var array<int, mixed> $rows */
             $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
             $items = [];
-            foreach (array_slice($rows, 0, 12) as $row) {
+            foreach (array_slice($rows, 0, 40) as $row) {
                 if (! is_array($row)) {
                     continue;
                 }
                 $desc = is_array($row['deskripsi'] ?? null) ? $row['deskripsi'] : [];
+                $rawCode = is_string($row['code_ga'] ?? null) ? strtoupper(trim($row['code_ga'])) : '';
+                $formattedName = $this->formatVolcanoName(is_string($row['nama_gunung_api'] ?? null) ? $row['nama_gunung_api'] : 'Gunung Api');
+                $meta = $this->resolveVolcanoMeta($rawCode !== '' ? $rawCode : null, $formattedName);
                 $items[] = [
-                    'code' => is_string($row['code_ga'] ?? null) ? $row['code_ga'] : '',
-                    'name' => $this->formatVolcanoName(is_string($row['nama_gunung_api'] ?? null) ? $row['nama_gunung_api'] : 'Gunung Api'),
+                    'code' => $rawCode !== '' ? $rawCode : ($meta['code'] ?? ''),
+                    'name' => $formattedName,
+                    'region' => $meta['region'] ?? null,
+                    'elevation_m' => $meta['elevation_m'] ?? null,
+                    'latitude' => $meta['latitude'] ?? null,
+                    'longitude' => $meta['longitude'] ?? null,
                     'status' => is_string($row['tingkat_aktivitas'] ?? null) ? $row['tingkat_aktivitas'] : '',
                     'datetime' => trim((is_string($row['local_datetime'] ?? null) ? $row['local_datetime'] : '').' '.(is_string($row['time_zone'] ?? null) ? $row['time_zone'] : '')),
                     'visual' => is_string($desc['visual'] ?? null) ? trim($desc['visual']) : '',
@@ -654,13 +704,20 @@ class MagmaService
             /** @var array<int, mixed> $rows */
             $rows = is_array($data['data'] ?? null) ? $data['data'] : [];
             $items = [];
-            foreach (array_slice($rows, 0, 12) as $row) {
+            foreach (array_slice($rows, 0, 40) as $row) {
                 if (! is_array($row)) {
                     continue;
                 }
+                $rawCode = is_string($row['code_id'] ?? null) ? strtoupper(trim($row['code_id'])) : '';
+                $formattedName = $this->formatVolcanoName(is_string($row['volcano'] ?? null) ? $row['volcano'] : 'Gunung Api');
+                $meta = $this->resolveVolcanoMeta($rawCode !== '' ? $rawCode : null, $formattedName);
                 $items[] = [
-                    'code' => is_string($row['code_id'] ?? null) ? $row['code_id'] : '',
-                    'name' => $this->formatVolcanoName(is_string($row['volcano'] ?? null) ? $row['volcano'] : 'Gunung Api'),
+                    'code' => $rawCode !== '' ? $rawCode : ($meta['code'] ?? ''),
+                    'name' => $formattedName,
+                    'region' => $meta['region'] ?? null,
+                    'elevation_m' => $meta['elevation_m'] ?? null,
+                    'latitude' => $meta['latitude'] ?? null,
+                    'longitude' => $meta['longitude'] ?? null,
                     'color_code' => is_string($row['cu_code'] ?? null) ? strtoupper($row['cu_code']) : 'UNKNOWN',
                     'issued' => is_string($row['issued'] ?? null) ? $row['issued'] : '',
                     'summary' => is_string($row['vas'] ?? null) ? trim($row['vas']) : '',
@@ -681,14 +738,21 @@ class MagmaService
             /** @var array<int, mixed> $rows */
             $rows = is_array($nested['data'] ?? null) ? $nested['data'] : [];
             $items = [];
-            foreach (array_slice($rows, 0, 10) as $row) {
+            foreach (array_slice($rows, 0, 40) as $row) {
                 if (! is_array($row)) {
                     continue;
                 }
                 $urls = is_array($row['urls'] ?? null) ? $row['urls'] : [];
                 $firstUrl = isset($urls[0]) && is_string($urls[0]) ? $urls[0] : null;
+                $formattedName = $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api');
+                $meta = $this->resolveVolcanoMeta(null, $formattedName);
                 $items[] = [
-                    'name' => $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api'),
+                    'code' => $meta['code'] ?? '',
+                    'name' => $formattedName,
+                    'region' => $meta['region'] ?? null,
+                    'elevation_m' => $meta['elevation_m'] ?? null,
+                    'latitude' => $meta['latitude'] ?? null,
+                    'longitude' => $meta['longitude'] ?? null,
                     'station' => is_string($row['station'] ?? null) ? $row['station'] : '',
                     'sensor' => is_string($row['sensor'] ?? null) ? $row['sensor'] : 'CCTV',
                     'captured_at' => is_string($row['captured_at'] ?? null) ? $row['captured_at'] : '',
@@ -709,13 +773,20 @@ class MagmaService
             /** @var array<int, mixed> $rows */
             $rows = is_array($nested['data'] ?? null) ? $nested['data'] : [];
             $items = [];
-            foreach (array_slice($rows, 0, 10) as $row) {
+            foreach (array_slice($rows, 0, 40) as $row) {
                 if (! is_array($row)) {
                     continue;
                 }
                 $preview = is_array($row['preview'] ?? null) ? $row['preview'] : [];
+                $formattedName = $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api');
+                $meta = $this->resolveVolcanoMeta(null, $formattedName);
                 $items[] = [
-                    'name' => $this->formatVolcanoName(is_string($row['volcano_name'] ?? null) ? $row['volcano_name'] : 'Gunung Api'),
+                    'code' => $meta['code'] ?? '',
+                    'name' => $formattedName,
+                    'region' => $meta['region'] ?? null,
+                    'elevation_m' => $meta['elevation_m'] ?? null,
+                    'latitude' => $meta['latitude'] ?? null,
+                    'longitude' => $meta['longitude'] ?? null,
                     'station' => is_string($row['station'] ?? null) ? $row['station'] : '',
                     'scnl' => is_string($row['scnl'] ?? null) ? $row['scnl'] : '',
                     'image_url' => is_string($preview['url'] ?? null) ? $preview['url'] : null,
@@ -732,11 +803,88 @@ class MagmaService
         }
 
         $items = [];
-        foreach (array_slice(array_values($vars), 0, 15) as $var) {
-            $items[] = $var;
+        foreach (array_values($vars) as $var) {
+            $meta = $this->resolveVolcanoMeta($var['code'], $var['name']);
+            $items[] = array_merge($var, [
+                'region' => $meta['region'] ?? null,
+                'elevation_m' => $meta['elevation_m'] ?? null,
+                'latitude' => $meta['latitude'] ?? null,
+                'longitude' => $meta['longitude'] ?? null,
+            ]);
         }
 
         return ['connected' => true, 'updated_at' => $updatedAt, 'items' => $items];
+    }
+
+    /**
+     * Resolve cached volcano directory metadata by official code or volcano name.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function resolveVolcanoMeta(?string $code, ?string $name): ?array
+    {
+        if ($this->volcanoMetaIndex === null) {
+            $byCode = [];
+            $byName = [];
+
+            $volcanoes = $this->fetchOfficialVolcanoes();
+            if ($volcanoes === null || $volcanoes === []) {
+                /** @var array<int, array{slug: string, name: string, region: string, latitude: float, longitude: float, elevation_m?: int}> $fallback */
+                $fallback = config('magma.volcano_coordinates', []);
+                $volcanoes = array_map(static fn (array $v): array => [
+                    'slug' => $v['slug'],
+                    'code' => strtoupper($v['slug']),
+                    'name' => $v['name'],
+                    'region' => $v['region'],
+                    'latitude' => $v['latitude'],
+                    'longitude' => $v['longitude'],
+                    'elevation_m' => $v['elevation_m'] ?? null,
+                    'official_status' => null,
+                    'level_number' => null,
+                    'recommendation' => null,
+                    'visual_summary' => null,
+                    'photo_url' => null,
+                    'report_date' => null,
+                ], $fallback);
+            }
+
+            foreach ($volcanoes as $v) {
+                $vCode = strtoupper(trim((string) ($v['code'] ?? '')));
+                if ($vCode !== '') {
+                    $byCode[$vCode] = $v;
+                }
+                $normName = $this->normalizeVolcanoLookupName((string) ($v['name'] ?? ''));
+                if ($normName !== '') {
+                    $byName[$normName] = $v;
+                }
+            }
+
+            $this->volcanoMetaIndex = ['by_code' => $byCode, 'by_name' => $byName];
+        }
+
+        if ($code !== null && trim($code) !== '') {
+            $upper = strtoupper(trim($code));
+            if (isset($this->volcanoMetaIndex['by_code'][$upper])) {
+                return $this->volcanoMetaIndex['by_code'][$upper];
+            }
+        }
+
+        if ($name !== null && trim($name) !== '') {
+            $norm = $this->normalizeVolcanoLookupName($name);
+            if ($norm !== '' && isset($this->volcanoMetaIndex['by_name'][$norm])) {
+                return $this->volcanoMetaIndex['by_name'][$norm];
+            }
+        }
+
+        return null;
+    }
+
+    private function normalizeVolcanoLookupName(string $name): string
+    {
+        $clean = strtolower(trim($name));
+        $clean = (string) preg_replace('/^(gunung\s+|g\.\s*)/i', '', $clean);
+
+        return trim((string) preg_replace('/[^a-z0-9]+/', '', $clean));
     }
 
     /**

@@ -375,4 +375,54 @@ class MitigationTest extends TestCase
             $response->assertSee('MAGMA Indonesia, PVMBG');
         }
     }
+
+    public function test_gunung_api_page_renders_interactive_volcano_detail_triggers_and_modal(): void
+    {
+        Config::set('magma.base_url', 'https://vsi.esdm.go.id/data');
+        Config::set('magma.app_id', 'test-app-id');
+        Config::set('magma.secret_key', 'test-secret-key');
+
+        Http::fake([
+            'vsi.esdm.go.id/data/api/login/stakeholder*' => Http::response([
+                'token' => 'fake-bearer-token',
+                'type' => 'Bearer',
+                'days_remaining' => 4,
+                'expired_at' => '2026-12-14 00:00:00',
+            ]),
+            'vsi.esdm.go.id/data/api/v2/volcano/list' => Http::response([
+                [
+                    'ga_code' => 'MER',
+                    'ga_nama_gapi' => 'Merapi',
+                    'ga_kab_gapi' => 'Sleman',
+                    'ga_prov_gapi' => 'DI Yogyakarta & Jawa Tengah',
+                    'ga_elev_gapi' => 2968,
+                    'ga_lat_gapi' => -7.5407,
+                    'ga_lon_gapi' => 110.4457,
+                    'ga_status' => 3,
+                    'has_vona' => false,
+                ],
+            ]),
+            'vsi.esdm.go.id/data/api/v2/volcano/var' => Http::response([]),
+            'vsi.esdm.go.id/data/api/v2/volcano/list/status-date' => Http::response([
+                'latest' => [
+                    [
+                        'level' => 3,
+                        'status' => 'Level III (Siaga)',
+                        'jumlah' => 1,
+                        'daftar_gunungapi' => [
+                            ['name' => 'Merapi', 'date' => '2026-12-10'],
+                        ],
+                    ],
+                ],
+            ]),
+        ]);
+
+        $response = $this->get(route('gunung-api'));
+        $response->assertOk();
+        $response->assertSee('data-gunung-detail-modal', false);
+        $response->assertSee('data-gunung-detail-trigger', false);
+        $response->assertSee('Gunung Merapi');
+        $response->assertSee('MER');
+        $response->assertSee('/js/gunung-api-detail.js', false);
+    }
 }

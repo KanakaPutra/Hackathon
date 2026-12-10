@@ -105,6 +105,7 @@ return [
             '/js/mitigation-hub.js',
             '/js/kaldera-chat-core.js',
             '/js/kaldera-chatbot.js',
+            '/js/gunung-api-detail.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',

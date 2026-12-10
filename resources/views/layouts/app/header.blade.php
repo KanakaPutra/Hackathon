@@ -8,7 +8,7 @@
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-gradient-to-br from-sky-50 via-slate-100 to-emerald-50/70 text-zinc-900 antialiased dark:from-zinc-950 dark:via-zinc-950 dark:to-emerald-950/20 dark:text-zinc-100">
+    <body class="min-h-screen bg-white text-zinc-100 antialiased">
         <x-navbar :floating="$fullBleed" />
 
         @if ($fullBleed)
@@ -31,4 +31,13 @@
 
         @fluxScripts
     </body>
+        @persist('toast')
+        <flux:toast.group>
+            <flux:toast />
+        </flux:toast.group>
+        @endpersist
+
+        @fluxScripts
+    </body>
+
 </html>

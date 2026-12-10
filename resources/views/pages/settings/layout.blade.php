@@ -1,4 +1,4 @@
-<div class="flex min-w-0 items-start max-md:flex-col">
+<div class="liquid-glass flex min-w-0 items-start rounded-3xl p-5 sm:p-7 max-md:flex-col">
     <div class="w-full pb-4 md:me-10 md:w-[220px] md:shrink-0">
         <flux:navlist aria-label="{{ __('Settings') }}">
             <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
