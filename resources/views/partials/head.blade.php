@@ -21,6 +21,8 @@
 <script src="/js/disaster-map.js?v={{ $mapScriptVersion }}" defer></script>
 @php($mitigationScriptVersion = is_file(public_path('js/mitigation-hub.js')) ? filemtime(public_path('js/mitigation-hub.js')) : 1)
 <script src="/js/mitigation-hub.js?v={{ $mitigationScriptVersion }}" defer></script>
+@php($chatbotScriptVersion = is_file(public_path('js/kaldera-chatbot.js')) ? filemtime(public_path('js/kaldera-chatbot.js')) : 1)
+<script src="/js/kaldera-chatbot.js?v={{ $chatbotScriptVersion }}" defer></script>
 @fluxAppearance
 <script>
     try {

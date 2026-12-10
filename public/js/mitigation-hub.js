@@ -10,6 +10,8 @@
 
     let latestOverview = null;
     let activeController = null;
+    let activeBoardLevelFilter = null;
+    let showAllBoardVolcanoes = false;
 
     function getPinnedVolcano() {
         try {
@@ -188,6 +190,198 @@
         listEl.replaceChildren(fragment);
     }
 
+    function getLevelDotClass(levelNumber) {
+        if (levelNumber === 4) {
+            return 'bg-red-500';
+        }
+        if (levelNumber === 3) {
+            return 'bg-orange-400';
+        }
+        if (levelNumber === 2) {
+            return 'bg-amber-300';
+        }
+        if (levelNumber === 1) {
+            return 'bg-emerald-400';
+        }
+        return 'bg-amber-400/80';
+    }
+
+    function createMapPinIcon() {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('class', 'size-3.5 transition-transform group-hover:translate-x-0.5');
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', 'M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z');
+        path.setAttribute('stroke-linecap', 'round');
+        path.setAttribute('stroke-linejoin', 'round');
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '11');
+        circle.setAttribute('r', '2');
+
+        svg.append(path, circle);
+        return svg;
+    }
+
+    function renderVolcanoStatusBoard(payload, isCachedOffline = false) {
+        const boards = document.querySelectorAll('[data-volcano-status-board]');
+        if (boards.length === 0 || !payload || !payload.available) {
+            return;
+        }
+
+        const allVolcanoes = Array.isArray(payload.all_volcanoes) ? payload.all_volcanoes : [];
+        const summary = payload.level_summary || {};
+        const apiConnected = Boolean(payload.api_connected);
+
+        const sorted = [...allVolcanoes].sort((a, b) => {
+            const levelA = typeof a.level_number === 'number' ? a.level_number : 0;
+            const levelB = typeof b.level_number === 'number' ? b.level_number : 0;
+            if (levelA !== levelB) {
+                return levelB - levelA;
+            }
+            return Number(a.distance_km ?? 99999) - Number(b.distance_km ?? 99999);
+        });
+
+        const filtered = activeBoardLevelFilter !== null
+            ? sorted.filter((v) => v.level_number === activeBoardLevelFilter)
+            : sorted;
+
+        const visible = showAllBoardVolcanoes ? filtered : filtered.slice(0, 8);
+
+        boards.forEach((board) => {
+            const badgeLabel = board.querySelector('[data-board-api-label]');
+            const badgeDot = board.querySelector('[data-board-api-dot]');
+            const clearBtn = board.querySelector('[data-board-clear-filter]');
+            const toggleAllBtn = board.querySelector('[data-board-toggle-all]');
+            const captionEl = board.querySelector('[data-board-list-caption]');
+            const listEl = board.querySelector('[data-board-volcano-list]');
+
+            if (badgeLabel && badgeDot) {
+                if (isCachedOffline) {
+                    badgeLabel.textContent = 'Data Cache';
+                    badgeDot.className = 'size-1.5 rounded-full bg-amber-400';
+                } else if (apiConnected) {
+                    badgeLabel.textContent = `MAGMA Live • ${summary.total_monitored || allVolcanoes.length} Pantauan`;
+                    badgeDot.className = 'size-1.5 rounded-full bg-emerald-400';
+                } else {
+                    badgeLabel.textContent = 'Menunggu API Resmi MAGMA';
+                    badgeDot.className = 'size-1.5 rounded-full bg-amber-400';
+                }
+            }
+
+            [4, 3, 2, 1].forEach((lvl) => {
+                const countEl = board.querySelector(`[data-level-count="${lvl}"]`);
+                const val = summary[`level_${lvl}`];
+                if (countEl) {
+                    countEl.textContent = typeof val === 'number' ? String(val) : '—';
+                }
+
+                const filterBtn = board.querySelector(`[data-board-level-filter="${lvl}"]`);
+                if (filterBtn) {
+                    const isActive = activeBoardLevelFilter === lvl;
+                    filterBtn.setAttribute('aria-pressed', String(isActive));
+                    filterBtn.classList.toggle('ring-2', isActive);
+                    filterBtn.classList.toggle('ring-white/70', isActive);
+                }
+            });
+
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', activeBoardLevelFilter === null);
+            }
+
+            if (captionEl) {
+                if (activeBoardLevelFilter !== null) {
+                    const labels = { 4: 'Level IV (Awas)', 3: 'Level III (Siaga)', 2: 'Level II (Waspada)', 1: 'Level I (Normal)' };
+                    captionEl.textContent = `Filter aktif: ${labels[activeBoardLevelFilter]} — ketuk gunung api untuk melihat di peta:`;
+                } else {
+                    captionEl.textContent = 'Pantauan gunung api terdekat dari lokasi Anda — ketuk untuk melihat di peta:';
+                }
+            }
+
+            if (toggleAllBtn) {
+                const canExpand = filtered.length > 8;
+                toggleAllBtn.classList.toggle('hidden', !canExpand);
+                toggleAllBtn.setAttribute('aria-expanded', String(showAllBoardVolcanoes));
+                toggleAllBtn.textContent = showAllBoardVolcanoes
+                    ? 'Tampilkan ringkas'
+                    : `Lihat semua (${filtered.length})`;
+            }
+
+            if (!listEl) {
+                return;
+            }
+
+            if (visible.length === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'col-span-full rounded-2xl border border-white/10 bg-zinc-900/35 px-4 py-3 text-xs text-zinc-300';
+                empty.textContent = apiConnected
+                    ? 'Tidak ada gunung api pada tingkat aktivitas yang dipilih saat ini.'
+                    : 'Status level resmi per gunung belum tersedia karena kredensial MAGMA API belum dikonfigurasi. Klik "Tampilkan Semua" untuk melihat semua titik gunung api di peta.';
+                listEl.replaceChildren(empty);
+                return;
+            }
+
+            const fragment = document.createDocumentFragment();
+            visible.forEach((v) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.setAttribute('data-focus-volcano', '');
+                btn.dataset.slug = v.slug || '';
+                btn.dataset.name = v.name || '';
+                btn.dataset.region = v.region || '';
+                btn.dataset.lat = String(v.latitude ?? '');
+                btn.dataset.lon = String(v.longitude ?? '');
+                btn.dataset.distance = String(v.distance_km ?? '');
+                btn.dataset.status = v.official_status || '';
+                btn.dataset.level = v.level_number !== null && v.level_number !== undefined ? String(v.level_number) : '';
+                btn.className = 'group flex items-center justify-between gap-2.5 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2.5 text-left hover:border-emerald-400/40 hover:bg-white/10 transition cursor-pointer';
+
+                const left = document.createElement('div');
+                left.className = 'min-w-0 flex-1';
+
+                const titleRow = document.createElement('div');
+                titleRow.className = 'flex items-center gap-1.5';
+
+                const dot = document.createElement('span');
+                dot.className = `size-2 shrink-0 rounded-full ${getLevelDotClass(v.level_number)}`;
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'truncate text-xs font-semibold text-white';
+                nameSpan.textContent = v.name || '';
+
+                titleRow.append(dot, nameSpan);
+
+                const regionDiv = document.createElement('div');
+                regionDiv.className = 'mt-0.5 truncate text-[11px] text-zinc-400';
+                regionDiv.textContent = v.official_status
+                    ? `${v.region} • ${v.official_status}`
+                    : v.region || '';
+
+                left.append(titleRow, regionDiv);
+
+                const right = document.createElement('span');
+                right.className = 'flex shrink-0 items-center gap-1 text-[11px] font-medium tabular-nums text-emerald-300';
+
+                const distSpan = document.createElement('span');
+                distSpan.textContent = v.distance_km !== undefined && v.distance_km !== null
+                    ? `${Number(v.distance_km).toFixed(0)} km`
+                    : 'Peta';
+
+                right.append(distSpan, createMapPinIcon());
+                btn.append(left, right);
+                fragment.appendChild(btn);
+            });
+
+            listEl.replaceChildren(fragment);
+        });
+    }
+
     function renderProximityCards(payload, isCachedOffline = false) {
         if (!payload || !payload.available) {
             return;
@@ -292,6 +486,8 @@
                 }
             }
         });
+
+        renderVolcanoStatusBoard(payload, isCachedOffline);
     }
 
     async function fetchNearbyOverview(lat = null, lon = null) {
@@ -477,6 +673,56 @@
             const willOpen = menu.classList.contains('hidden');
             closeProximityDropdowns(willOpen ? menu : null);
             setDropdownOpenState(wrapper, willOpen);
+            return;
+        }
+
+        const levelBtn = target.closest('[data-board-level-filter]');
+        if (levelBtn) {
+            const parsed = Number(levelBtn.getAttribute('data-board-level-filter'));
+            if (Number.isFinite(parsed)) {
+                activeBoardLevelFilter = activeBoardLevelFilter === parsed ? null : parsed;
+                if (latestOverview) {
+                    renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
+                }
+            }
+            return;
+        }
+
+        if (target.closest('[data-board-clear-filter]')) {
+            activeBoardLevelFilter = null;
+            if (latestOverview) {
+                renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
+            }
+            return;
+        }
+
+        if (target.closest('[data-board-toggle-all]')) {
+            showAllBoardVolcanoes = !showAllBoardVolcanoes;
+            if (latestOverview) {
+                renderVolcanoStatusBoard(latestOverview, !navigator.onLine);
+            }
+            return;
+        }
+
+        const focusVolcanoBtn = target.closest('[data-focus-volcano]');
+        if (focusVolcanoBtn instanceof HTMLElement) {
+            const lat = Number(focusVolcanoBtn.dataset.lat);
+            const lon = Number(focusVolcanoBtn.dataset.lon);
+            if (Number.isFinite(lat) && Number.isFinite(lon)) {
+                window.dispatchEvent(new CustomEvent('map:focus-volcano', {
+                    detail: {
+                        slug: focusVolcanoBtn.dataset.slug || '',
+                        name: focusVolcanoBtn.dataset.name || 'Gunung Api',
+                        region: focusVolcanoBtn.dataset.region || '',
+                        latitude: lat,
+                        longitude: lon,
+                        distance_km: focusVolcanoBtn.dataset.distance ? Number(focusVolcanoBtn.dataset.distance) : null,
+                        official_status: focusVolcanoBtn.dataset.status || null,
+                        level_number: focusVolcanoBtn.dataset.level ? Number(focusVolcanoBtn.dataset.level) : null,
+                    },
+                }));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
             return;
         }
 

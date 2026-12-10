@@ -263,6 +263,27 @@ select:focus[data-flux-control] {
         color: #d4d4d8 !important;
     }
 
+    .dark .leaflet-popup-content-wrapper {
+        background: rgba(15, 16, 22, 0.88);
+        color: #fafafa;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 16px;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    .dark .leaflet-popup-tip {
+        background: rgba(15, 16, 22, 0.88);
+    }
+
+    .dark .leaflet-popup-close-button {
+        color: #a1a1aa !important;
+    }
+
+    .dark .leaflet-popup-close-button:hover {
+        color: #ffffff !important;
+    }
+
     @keyframes map-pulse {
         0% {
             transform: scale(0.95);
@@ -282,5 +303,200 @@ select:focus[data-flux-control] {
 
     .user-location-pulse {
         animation: map-pulse 2.2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* HaloKALDERA. brand wordmark (adapted for dark Liquid Glass surfaces) */
+    .kaldera-logo-halo {
+        color: #7f9f45;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+    }
+
+    .kaldera-logo-k {
+        background: linear-gradient(180deg, #8a5a36 0%, #c9a27a 52%, #e0852a 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-weight: 800;
+    }
+
+    .kaldera-logo-rest {
+        color: #ffffff;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+    }
+
+    .kaldera-avatar {
+        background: radial-gradient(circle at 30% 25%, rgba(201, 162, 122, 0.25), rgba(24, 24, 27, 0.95) 70%);
+    }
+
+    /* HaloKALDERA chatbot open / close animation */
+    .kaldera-chat-panel {
+        transform-origin: bottom left;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(18px) scale(0.9);
+        transition:
+            opacity 180ms ease-in,
+            transform 220ms cubic-bezier(0.4, 0, 1, 1),
+            visibility 0s linear 220ms;
+    }
+
+    .kaldera-chat-panel[data-open='true'] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+        transition:
+            opacity 220ms ease-out,
+            transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1),
+            visibility 0s linear 0s;
+    }
+
+    .kaldera-chat-panel > * {
+        opacity: 0;
+        transform: translateY(10px);
+        transition:
+            opacity 120ms ease-in,
+            transform 120ms ease-in;
+    }
+
+    .kaldera-chat-panel[data-open='true'] > * {
+        opacity: 1;
+        transform: none;
+        transition:
+            opacity 300ms ease-out,
+            transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .kaldera-chat-panel[data-open='true'] > :nth-child(1) {
+        transition-delay: 70ms;
+    }
+
+    .kaldera-chat-panel[data-open='true'] > :nth-child(2) {
+        transition-delay: 120ms;
+    }
+
+    .kaldera-chat-panel[data-open='true'] > :nth-child(3) {
+        transition-delay: 170ms;
+    }
+
+    .kaldera-chat-panel[data-open='true'] > :nth-child(4) {
+        transition-delay: 220ms;
+    }
+
+    .kaldera-launcher-k,
+    .kaldera-launcher-x,
+    .kaldera-launcher-dot {
+        transition:
+            opacity 200ms ease,
+            transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .kaldera-launcher-x {
+        opacity: 0;
+        transform: rotate(-90deg) scale(0.4);
+    }
+
+    .kaldera-launcher[data-open='true'] .kaldera-launcher-k {
+        opacity: 0;
+        transform: rotate(90deg) scale(0.4);
+    }
+
+    .kaldera-launcher[data-open='true'] .kaldera-launcher-x {
+        opacity: 1;
+        transform: none;
+    }
+
+    .kaldera-launcher[data-open='true'] .kaldera-launcher-dot {
+        opacity: 0;
+        transform: scale(0);
+    }
+
+    @keyframes kaldera-msg-in {
+        from {
+            opacity: 0;
+            transform: translateY(10px) scale(0.97);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+
+    .kaldera-msg-in {
+        animation: kaldera-msg-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Horizontally scrollable prompt chips with edge fades */
+    .kaldera-prompt-scroller {
+        --fade-left: 0px;
+        --fade-right: 0px;
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            #000 var(--fade-left),
+            #000 calc(100% - var(--fade-right)),
+            transparent 100%
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            #000 var(--fade-left),
+            #000 calc(100% - var(--fade-right)),
+            transparent 100%
+        );
+    }
+
+    .kaldera-prompt-scroller[data-fade-left='true'] {
+        --fade-left: 28px;
+    }
+
+    .kaldera-prompt-scroller[data-fade-right='true'] {
+        --fade-right: 28px;
+    }
+
+    @media (pointer: fine) {
+        .kaldera-prompt-scroller {
+            cursor: grab;
+        }
+
+        .kaldera-prompt-scroller[data-dragging='true'],
+        .kaldera-prompt-scroller[data-dragging='true'] * {
+            cursor: grabbing;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .kaldera-chat-panel,
+        .kaldera-chat-panel[data-open='true'],
+        .kaldera-chat-panel > *,
+        .kaldera-chat-panel[data-open='true'] > *,
+        .kaldera-launcher-k,
+        .kaldera-launcher-x,
+        .kaldera-launcher-dot {
+            transition-duration: 1ms !important;
+            transition-delay: 0s !important;
+        }
+
+        .kaldera-chat-panel,
+        .kaldera-chat-panel > * {
+            transform: none;
+        }
+
+        .kaldera-msg-in {
+            animation: none;
+        }
     }
 }

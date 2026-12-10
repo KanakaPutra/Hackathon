@@ -102,6 +102,7 @@ return [
             '/js/wind-status.js',
             '/js/disaster-map.js',
             '/js/mitigation-hub.js',
+            '/js/kaldera-chatbot.js',
             '/favicon.ico',
             '/favicon.svg',
             '/apple-touch-icon.png',

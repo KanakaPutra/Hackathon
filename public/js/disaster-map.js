@@ -8,6 +8,8 @@
     let activeTileLayer = null;
     let userMarker = null;
     let monitoringCircle = null;
+    let volcanoMarker = null;
+    let volcanoRadiusCircle = null;
     let currentLayerMode = 'auto'; // 'auto' | 'terrain' | 'osm'
     let hasCenteredOnUser = false;
     let lastCenteredKey = null;
@@ -231,6 +233,8 @@
             activeTileLayer = null;
             userMarker = null;
             monitoringCircle = null;
+            volcanoMarker = null;
+            volcanoRadiusCircle = null;
             hasCenteredOnUser = false;
             lastCenteredKey = null;
         }
@@ -318,6 +322,94 @@
             event.preventDefault();
             const section = document.getElementById('wind-status-section');
             section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    });
+
+    function focusVolcanoOnMap(detail) {
+        if (!mapInstance || !window.L || !detail) {
+            return;
+        }
+        const lat = Number(detail.latitude);
+        const lon = Number(detail.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            return;
+        }
+
+        const L = window.L;
+        const coords = [lat, lon];
+        const levelColorMap = {
+            4: '#ef4444',
+            3: '#f97316',
+            2: '#f59e0b',
+            1: '#10b981',
+        };
+        const accentColor = levelColorMap[Number(detail.level_number)] || '#f59e0b';
+
+        if (volcanoMarker) {
+            mapInstance.removeLayer(volcanoMarker);
+        }
+        if (volcanoRadiusCircle) {
+            mapInstance.removeLayer(volcanoRadiusCircle);
+        }
+
+        const icon = L.divIcon({
+            className: '',
+            html: `<div style="position:relative;width:30px;height:30px;display:flex;align-items:center;justify-content:center;">
+                <span class="user-location-pulse" style="position:absolute;inset:0;border-radius:9999px;background:${accentColor}55;"></span>
+                <span style="position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:9999px;background:${accentColor};border:2px solid #ffffff;box-shadow:0 4px 12px rgba(0,0,0,0.45);">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="#ffffff" aria-hidden="true"><path d="M12 3 2 20h20L12 3Z"/></svg>
+                </span>
+            </div>`,
+            iconSize: [30, 30],
+            iconAnchor: [15, 15],
+        });
+
+        volcanoRadiusCircle = L.circle(coords, {
+            radius: 5000,
+            color: accentColor,
+            weight: 1.5,
+            dashArray: '5 5',
+            opacity: 0.7,
+            fillColor: accentColor,
+            fillOpacity: 0.12,
+        }).addTo(mapInstance);
+
+        const popupEl = document.createElement('div');
+        popupEl.style.cssText = 'min-width:170px;font-family:var(--font-sans);line-height:1.4;';
+
+        const titleEl = document.createElement('div');
+        titleEl.style.cssText = 'font-weight:700;font-size:13px;color:#ffffff;';
+        titleEl.textContent = detail.name || 'Gunung Api';
+
+        const regionEl = document.createElement('div');
+        regionEl.style.cssText = 'font-size:11px;color:#a1a1aa;margin-top:2px;';
+        regionEl.textContent = detail.region || '';
+
+        const statusEl = document.createElement('div');
+        statusEl.style.cssText = `font-size:11px;font-weight:600;color:${accentColor};margin-top:6px;`;
+        statusEl.textContent = detail.official_status || 'Menunggu API Resmi MAGMA';
+
+        popupEl.append(titleEl, regionEl, statusEl);
+
+        if (typeof detail.distance_km === 'number' && Number.isFinite(detail.distance_km)) {
+            const distEl = document.createElement('div');
+            distEl.style.cssText = 'font-size:11px;color:#d4d4d8;margin-top:2px;';
+            distEl.textContent = `Jarak: ${detail.distance_km.toFixed(1)} km dari lokasi Anda`;
+            popupEl.appendChild(distEl);
+        }
+
+        volcanoMarker = L.marker(coords, { icon }).addTo(mapInstance);
+        volcanoMarker.bindPopup(popupEl, { offset: [0, -10], closeButton: true });
+
+        mapInstance.flyTo(coords, 11, { duration: 1.1 });
+        setTimeout(() => {
+            volcanoMarker?.openPopup();
+        }, 400);
+    }
+
+    window.addEventListener('map:focus-volcano', (event) => {
+        if (event?.detail) {
+            focusVolcanoOnMap(event.detail);
         }
     });
 

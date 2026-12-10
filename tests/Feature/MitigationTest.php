@@ -49,6 +49,10 @@ class MitigationTest extends TestCase
             ->assertJsonPath('api_connected', false)
             ->assertJsonPath('selected_volcano.slug', 'merapi')
             ->assertJsonPath('selected_volcano.official_status', null)
+            ->assertJsonPath('selected_volcano.level_number', null)
+            ->assertJsonPath('level_summary.level_4', null)
+            ->assertJsonPath('level_summary.level_3', null)
+            ->assertJsonPath('level_summary.total_monitored', 16)
             ->assertJsonPath('selected_volcano.ash_wind.downwind', true)
             ->assertJsonPath('selected_volcano.ash_wind.status', 'downwind')
             ->assertJsonPath('attribution.source', 'MAGMA Indonesia, PVMBG')
@@ -67,6 +71,9 @@ class MitigationTest extends TestCase
             'magma.esdm.go.id/api/v1/var/gunung-api' => Http::response([
                 'data' => [
                     ['slug' => 'merapi', 'status' => 'Level III (Siaga)'],
+                    ['slug' => 'lewotobi', 'status' => 'Level IV (Awas)'],
+                    ['slug' => 'semeru', 'status' => 'Level II (Waspada)'],
+                    ['slug' => 'bromo', 'status' => 'Level I (Normal)'],
                 ],
             ]),
             'api.bigdatacloud.net/*' => Http::response([
@@ -94,6 +101,11 @@ class MitigationTest extends TestCase
             ->assertJsonPath('api_connected', true)
             ->assertJsonPath('selected_volcano.slug', 'merapi')
             ->assertJsonPath('selected_volcano.official_status', 'Level III (Siaga)')
+            ->assertJsonPath('selected_volcano.level_number', 3)
+            ->assertJsonPath('level_summary.level_4', 1)
+            ->assertJsonPath('level_summary.level_3', 1)
+            ->assertJsonPath('level_summary.level_2', 1)
+            ->assertJsonPath('level_summary.level_1', 1)
             ->assertJsonPath('selected_volcano.ash_wind.downwind', false);
     }
 
@@ -104,6 +116,12 @@ class MitigationTest extends TestCase
         $response->assertOk();
         $response->assertSee('data-proximity-card', false);
         $response->assertSee('data-emergency-card', false);
+        $response->assertSee('data-volcano-status-board', false);
+        $response->assertSee('Status Gunung Api Indonesia');
+        $response->assertSee('Level IV');
+        $response->assertSee('Level III');
+        $response->assertSee('Level II');
+        $response->assertSee('Level I');
         $response->assertSee('data-magma-attribution', false);
         $response->assertSee('Pantau Bahaya Terdekat');
         $response->assertSee('Aksi Cepat Saat Bencana');
@@ -113,6 +131,10 @@ class MitigationTest extends TestCase
         $response->assertSee('tel:115', false);
         $response->assertSee('tel:117', false);
         $response->assertSee('<script src="/js/mitigation-hub.js?v=', false);
+        $response->assertSee('data-chatbot-toggle', false);
+        $response->assertSee('data-chatbot-panel', false);
+        $response->assertSee('Ketuk untuk menyapa KALDERA');
+        $response->assertSee('<script src="/js/kaldera-chatbot.js?v=', false);
     }
 
     public function test_edukasi_sections_render_preparedness_content_and_attribution(): void

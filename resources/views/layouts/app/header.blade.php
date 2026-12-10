@@ -21,6 +21,8 @@
             </div>
         @endif
 
+        <x-kaldera-chatbot />
+
         @persist('toast')
             <flux:toast.group>
                 <flux:toast />

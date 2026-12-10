@@ -22,7 +22,7 @@
         </div>
 
         {{-- Floating Right Map Controls --}}
-        <div class="pointer-events-auto absolute right-3 sm:right-6 bottom-20 sm:bottom-22 flex flex-col items-end gap-2">
+        <div class="pointer-events-auto absolute right-3 sm:right-6 bottom-[calc(5rem_+_var(--pwa-ui-offset,0px))] sm:bottom-22 flex flex-col items-end gap-2">
             <button
                 type="button"
                 data-map-pan-toggle
@@ -83,7 +83,7 @@
         </div>
 
         {{-- Floating Bottom Scroll Indicator CTA --}}
-        <div class="pointer-events-auto absolute bottom-5 left-1/2 -translate-x-1/2">
+        <div class="pointer-events-auto absolute bottom-[calc(1.25rem_+_var(--pwa-ui-offset,0px))] left-1/2 -translate-x-1/2">
             <a
                 href="#wind-status-section"
                 data-scroll-to-wind
@@ -122,6 +122,9 @@
             {{-- Bottom-Right Wind Status Card (Liquid Glass over Map) --}}
             <x-wind-status-card />
         </div>
+
+        {{-- Below 3 Widgets: PVMBG 4-Level Volcano Status Board + Quick Map Jump --}}
+        <x-volcano-status-board />
 
         <x-magma-attribution />
     </section>

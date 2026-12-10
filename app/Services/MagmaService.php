@@ -106,6 +106,7 @@ class MagmaService
         /** @var array<int, array{slug: string, name: string, region: string, latitude: float, longitude: float}> $volcanoes */
         $volcanoes = config('magma.volcano_coordinates', []);
         $computed = [];
+        $levelCounts = [4 => 0, 3 => 0, 2 => 0, 1 => 0];
 
         foreach ($volcanoes as $volcano) {
             $distanceKm = round($this->haversineKm($userLat, $userLon, $volcano['latitude'], $volcano['longitude']), 1);
@@ -113,6 +114,10 @@ class MagmaService
             $ashAssessment = $this->assessAshWindDirection($bearingToUserDeg, $windDirDeg, $distanceKm);
 
             $officialStatus = $officialLevels[$volcano['slug']] ?? null;
+            $levelNumber = $this->parseOfficialLevelNumber($officialStatus);
+            if ($levelNumber !== null) {
+                $levelCounts[$levelNumber]++;
+            }
 
             $computed[] = [
                 'slug' => $volcano['slug'],
@@ -123,6 +128,7 @@ class MagmaService
                 'distance_km' => $distanceKm,
                 'bearing_to_user_deg' => $bearingToUserDeg,
                 'official_status' => $officialStatus,
+                'level_number' => $levelNumber,
                 'ash_wind' => $ashAssessment,
             ];
         }
@@ -155,6 +161,13 @@ class MagmaService
                 'direction_deg' => $windDirDeg,
                 'direction_label' => $windDirLabel,
             ],
+            'level_summary' => [
+                'level_4' => $apiConnected ? $levelCounts[4] : null,
+                'level_3' => $apiConnected ? $levelCounts[3] : null,
+                'level_2' => $apiConnected ? $levelCounts[2] : null,
+                'level_1' => $apiConnected ? $levelCounts[1] : null,
+                'total_monitored' => count($computed),
+            ],
             'selected_volcano' => $selected,
             'nearby_volcanoes' => array_slice($computed, 0, 5),
             'all_volcanoes' => array_map(
@@ -162,7 +175,11 @@ class MagmaService
                     'slug' => $v['slug'],
                     'name' => $v['name'],
                     'region' => $v['region'],
+                    'latitude' => $v['latitude'],
+                    'longitude' => $v['longitude'],
                     'distance_km' => $v['distance_km'],
+                    'official_status' => $v['official_status'],
+                    'level_number' => $v['level_number'],
                 ],
                 $computed
             ),
@@ -174,6 +191,36 @@ class MagmaService
                 'is_cached' => false,
             ],
         ];
+    }
+
+    /**
+     * Parse official MAGMA status label into PVMBG level number (1..4) without fabricating values.
+     */
+    public function parseOfficialLevelNumber(?string $status): ?int
+    {
+        if ($status === null || trim($status) === '') {
+            return null;
+        }
+
+        $normalized = strtolower(trim($status));
+
+        if (str_contains($normalized, 'level iv') || str_contains($normalized, 'awas') || $normalized === '4') {
+            return 4;
+        }
+
+        if (str_contains($normalized, 'level iii') || str_contains($normalized, 'siaga') || $normalized === '3') {
+            return 3;
+        }
+
+        if (str_contains($normalized, 'level ii') || str_contains($normalized, 'waspada') || $normalized === '2') {
+            return 2;
+        }
+
+        if (str_contains($normalized, 'level i') || str_contains($normalized, 'normal') || $normalized === '1') {
+            return 1;
+        }
+
+        return null;
     }
 
     /**

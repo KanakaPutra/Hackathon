@@ -56,7 +56,37 @@
         });
     }
 
+    let hostResizeObserver = null;
+
+    function ensureUiStyles() {
+        if (document.getElementById('pwa-ui-styles')) {
+            return;
+        }
+        const style = document.createElement('style');
+        style.id = 'pwa-ui-styles';
+        style.textContent = `
+            #pwa-ui-host{position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}
+            #pwa-ui-host > div{max-width:340px;}
+            @media (max-width: 639.98px){
+                #pwa-ui-host{left:12px;right:12px;bottom:12px;align-items:stretch;}
+                #pwa-ui-host > div{max-width:none;}
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    /**
+     * Publish the height occupied by PWA pills as a CSS variable so other
+     * floating UI (chatbot launcher, map CTA, etc.) can lift above it.
+     */
+    function syncUiOffset() {
+        const host = document.getElementById('pwa-ui-host');
+        const height = host && host.childElementCount > 0 ? Math.ceil(host.getBoundingClientRect().height) + 8 : 0;
+        document.documentElement.style.setProperty('--pwa-ui-offset', `${height}px`);
+    }
+
     function ensureUiHost() {
+        ensureUiStyles();
         let host = document.getElementById('pwa-ui-host');
         if (host) {
             return host;
@@ -65,9 +95,14 @@
         host = document.createElement('div');
         host.id = 'pwa-ui-host';
         host.setAttribute('data-pwa-ui', 'true');
-        host.style.cssText =
-            'position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
         document.body.appendChild(host);
+
+        if ('ResizeObserver' in window) {
+            hostResizeObserver?.disconnect();
+            hostResizeObserver = new ResizeObserver(syncUiOffset);
+            hostResizeObserver.observe(host);
+        }
+
         return host;
     }
 
@@ -79,13 +114,15 @@
             el.id = id;
             host.appendChild(el);
         }
-        el.style.cssText = `pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:${accentBg};color:#fafafa;border:1px solid ${accentBorder};box-shadow:0 10px 25px rgba(0,0,0,0.35);font-size:13px;line-height:1.35;max-width:340px;`;
+        el.style.cssText = `pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;background:${accentBg};color:#fafafa;border:1px solid ${accentBorder};box-shadow:0 10px 25px rgba(0,0,0,0.35);font-size:13px;line-height:1.35;`;
         el.innerHTML = html;
+        syncUiOffset();
         return el;
     }
 
     function removePill(id) {
         document.getElementById(id)?.remove();
+        syncUiOffset();
     }
 
     function updateOfflineBanner() {
