@@ -458,6 +458,34 @@
         }
     }
 
+    function updateModalMapLink(modal, data) {
+        const mapLink = modal.querySelector('[data-modal-map-link]');
+        if (!(mapLink instanceof HTMLAnchorElement) || !data) {
+            return;
+        }
+
+        const basePath = mapLink.dataset.baseHref || mapLink.getAttribute('href')?.split('?')[0] || '/';
+        mapLink.dataset.baseHref = basePath;
+
+        const params = new URLSearchParams();
+        const identifier = data.code || data.slug || data.name || '';
+        if (String(identifier).trim() !== '') {
+            params.set('gunung', String(identifier).trim());
+        }
+        if (typeof data.name === 'string' && data.name.trim() !== '') {
+            params.set('nama', data.name.trim());
+        }
+        if (typeof data.latitude === 'number' && Number.isFinite(data.latitude)) {
+            params.set('lat', String(data.latitude));
+        }
+        if (typeof data.longitude === 'number' && Number.isFinite(data.longitude)) {
+            params.set('lon', String(data.longitude));
+        }
+
+        const query = params.toString();
+        mapLink.setAttribute('href', query ? `${basePath}?${query}` : basePath);
+    }
+
     function populateModalBase(modal, data) {
         const nameEl = modal.querySelector('[data-modal-name]');
         const subtitleEl = modal.querySelector('[data-modal-subtitle]');
@@ -520,6 +548,7 @@
         applyPhoto(modal, data.photo_url, data.photo_source, data.name);
         applyTextBox(visualBox, visualText, data.visual);
         applyTextBox(recBox, recText, data.recommendation);
+        updateModalMapLink(modal, data);
 
         if (eruptionAgeEl) {
             eruptionAgeEl.classList.add('hidden');
@@ -607,6 +636,15 @@
         if (!baseData.recommendation && detail.recommendation) {
             applyTextBox(recBox, recText, detail.recommendation);
         }
+
+        updateModalMapLink(modal, {
+            ...baseData,
+            code: baseData.code || detail.code,
+            slug: baseData.slug || detail.slug,
+            name: baseData.name || detail.name,
+            latitude: typeof baseData.latitude === 'number' ? baseData.latitude : detail.latitude,
+            longitude: typeof baseData.longitude === 'number' ? baseData.longitude : detail.longitude,
+        });
 
         const eruption = detail.last_eruption;
         if (eruption && eruption.display_datetime) {

@@ -44,6 +44,7 @@
 
     let currentLayerMode = readSavedLayerMode(); // 'relief' | 'modern' | 'topo'
     let pendingUserRecenter = false;
+    let pendingMapFocusTarget = null;
     let mobilePanUnlocked = true;
 
     const DEFAULT_CENTER = [-2.5, 118.0];
@@ -302,6 +303,9 @@
         if (window.__latestMitigationPayload?.all_volcanoes) {
             renderAllVolcanoMarkers(window.__latestMitigationPayload.all_volcanoes);
         }
+
+        readFocusQueryFromUrl();
+        tryApplyPendingMapFocus();
     }
 
     document.addEventListener('click', (event) => {
@@ -785,11 +789,109 @@
         mapInstance.flyTo(coords, Math.min(targetZoom, 12), { duration: 1.0 });
     }
 
+    function normalizeVolcanoKey(value) {
+        return String(value || '')
+            .trim()
+            .toLowerCase()
+            .replace(/^gunung\s+/i, '')
+            .replace(/[^a-z0-9]+/g, '');
+    }
+
+    function readFocusQueryFromUrl() {
+        try {
+            const url = new URL(window.location.href);
+            const gunung = url.searchParams.get('gunung');
+            const nama = url.searchParams.get('nama');
+            const latRaw = url.searchParams.get('lat');
+            const lonRaw = url.searchParams.get('lon');
+            const lat = latRaw !== null && latRaw !== '' ? Number(latRaw) : NaN;
+            const lon = lonRaw !== null && lonRaw !== '' ? Number(lonRaw) : NaN;
+
+            if (gunung || nama || (Number.isFinite(lat) && Number.isFinite(lon))) {
+                pendingMapFocusTarget = {
+                    query: gunung || nama || '',
+                    name: nama || gunung || '',
+                    lat: Number.isFinite(lat) ? lat : null,
+                    lon: Number.isFinite(lon) ? lon : null,
+                };
+            }
+        } catch {
+            // Ignore malformed URL
+        }
+    }
+
+    function clearFocusQueryFromUrl() {
+        try {
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('gunung') || url.searchParams.has('nama') || url.searchParams.has('lat') || url.searchParams.has('lon')) {
+                url.searchParams.delete('gunung');
+                url.searchParams.delete('nama');
+                url.searchParams.delete('lat');
+                url.searchParams.delete('lon');
+                const cleanSearch = url.searchParams.toString();
+                const nextUrl = `${url.pathname}${cleanSearch ? `?${cleanSearch}` : ''}${url.hash}`;
+                window.history.replaceState(null, '', nextUrl);
+            }
+        } catch {
+            // Ignore history errors
+        }
+    }
+
+    function tryApplyPendingMapFocus() {
+        if (!pendingMapFocusTarget || !mapInstance || !window.L) {
+            return;
+        }
+
+        const target = pendingMapFocusTarget;
+        const all = window.__latestMitigationPayload?.all_volcanoes;
+
+        if (Array.isArray(all) && all.length > 0) {
+            const queryNorm = normalizeVolcanoKey(target.query);
+            const nameNorm = normalizeVolcanoKey(target.name);
+            const matched = all.find((item) => {
+                const codeNorm = normalizeVolcanoKey(item.code);
+                const slugNorm = normalizeVolcanoKey(item.slug);
+                const itemNameNorm = normalizeVolcanoKey(item.name);
+
+                return (
+                    (queryNorm !== '' && (codeNorm === queryNorm || slugNorm === queryNorm || itemNameNorm === queryNorm)) ||
+                    (nameNorm !== '' && (itemNameNorm === nameNorm || slugNorm === nameNorm))
+                );
+            });
+
+            if (matched) {
+                pendingMapFocusTarget = null;
+                clearFocusQueryFromUrl();
+                focusVolcanoOnMap(matched);
+                return;
+            }
+
+            if (typeof target.lat === 'number' && typeof target.lon === 'number') {
+                pendingMapFocusTarget = null;
+                clearFocusQueryFromUrl();
+                focusVolcanoOnMap({
+                    code: target.query,
+                    slug: target.query.toLowerCase(),
+                    name: target.name || 'Gunung Api',
+                    latitude: target.lat,
+                    longitude: target.lon,
+                });
+            }
+            return;
+        }
+
+        if (typeof target.lat === 'number' && typeof target.lon === 'number') {
+            mapInstance.flyTo([target.lat, target.lon], 11, { duration: 0.9 });
+        }
+    }
+
     window.addEventListener('mitigation:updated', (event) => {
         const all = event?.detail?.payload?.all_volcanoes;
         if (Array.isArray(all)) {
             renderAllVolcanoMarkers(all);
-            if (activeDetailSlug) {
+            if (pendingMapFocusTarget) {
+                tryApplyPendingMapFocus();
+            } else if (activeDetailSlug) {
                 const updated = all.find((item) => item.slug === activeDetailSlug);
                 if (updated) {
                     openVolcanoDetailPanel(updated);

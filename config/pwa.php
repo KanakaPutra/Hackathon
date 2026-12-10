@@ -110,7 +110,6 @@ return [
             '/favicon.svg',
             '/apple-touch-icon.png',
             '/images/branding/kaldera-logo.png',
-            '/images/branding/kaldera-mark.png',
             '/images/branding/kalderai-logo.png',
             '/images/branding/kalderai-mark.png',
             '/images/icons/icon-192x192.png',

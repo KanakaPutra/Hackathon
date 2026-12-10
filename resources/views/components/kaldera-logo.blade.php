@@ -4,14 +4,14 @@
 
 @php
     $sizeClass = match ($size) {
-        'sm' => 'h-3.5',
-        'lg' => 'h-5 sm:h-6',
-        default => 'h-4 sm:h-5',
+        'sm' => 'h-5',
+        'lg' => 'h-7 sm:h-8',
+        default => 'h-6',
     };
 @endphp
 
 <img
     src="/images/branding/kalderai-logo.png"
-    alt="KALDERAI"
+    alt="ask-KAI+"
     {{ $attributes->merge(['class' => "kalderai-wordmark w-auto object-contain select-none {$sizeClass}"]) }}
 />
