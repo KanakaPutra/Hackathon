@@ -71,11 +71,13 @@
     <div class="mx-auto max-w-7xl">
         <nav aria-label="{{ __('Main Navigation') }}"
             class="pointer-events-auto relative flex w-full min-w-0 items-center justify-between gap-1.5 sm:gap-2.5 py-1.5 sm:py-2">
-            {{-- Brand --}}
+            {{-- Brand (Mobile: K mark only, Desktop/Tablet: Full KALDERA wordmark) --}}
             <a href="{{ route('home') }}" wire:navigate aria-label="{{ config('app.name', 'KALDERA') }}"
-                class="liquid-glass-pill inline-flex h-9 sm:h-10 shrink-0 items-center justify-center rounded-full px-2.5 sm:px-3.5 transition hover:bg-white/10">
+                class="liquid-glass-pill inline-flex size-9 sm:h-10 sm:w-auto shrink-0 items-center justify-center rounded-full sm:px-3.5 transition hover:bg-white/10">
+                <img src="/images/branding/kalderai-mark.png" alt="{{ config('app.name', 'KALDERA') }}"
+                    class="h-5 w-auto object-contain sm:hidden" />
                 <img src="/images/branding/kaldera-logo.png" alt="{{ config('app.name', 'KALDERA') }}"
-                    class="h-3.5 sm:h-[18px] w-auto max-w-[92px] sm:max-w-none object-contain" />
+                    class="hidden sm:block h-[18px] w-auto object-contain" />
             </a>
 
             {{-- Desktop Segmented Pill Nav (no icons, hidden on mobile) --}}

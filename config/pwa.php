@@ -107,7 +107,7 @@ return [
             '/js/kaldera-chatbot.js',
             '/js/gunung-api-detail.js',
             '/favicon.ico',
-            '/favicon.svg',
+            '/favicon.png',
             '/apple-touch-icon.png',
             '/images/branding/kaldera-logo.png',
             '/images/branding/kalderai-logo.png',

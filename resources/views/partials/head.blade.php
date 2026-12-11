@@ -5,9 +5,10 @@
     {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
 </title>
 
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+@php($faviconVersion = is_file(public_path('favicon.png')) ? filemtime(public_path('favicon.png')) : 1)
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png?v={{ $faviconVersion }}">
+<link rel="icon" href="/favicon.ico?v={{ $faviconVersion }}" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ $faviconVersion }}">
 @include('partials.pwa')
 
 @fonts
