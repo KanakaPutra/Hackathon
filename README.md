@@ -1,0 +1,214 @@
+# KALDERA — Platform Mitigasi Bencana Geologi & PWA
+
+**KALDERA** adalah aplikasi web **Progressive Web App (PWA)** berbasis **Laravel 13 + Livewire 4 + Flux UI + Tailwind CSS v4 + Leaflet** yang terintegrasi dengan **API resmi MAGMA Indonesia (PVMBG, Badan Geologi ESDM)** untuk pemantauan gunung api, gerakan tanah, gempa bumi & tsunami, arah angin abu vulkanik, peringatan dini radius bahaya via email, serta asisten AI kebencanaan **ask-KAI+** yang tetap berfungsi saat **offline**.
+
+---
+
+## Fitur Utama
+
+- **Peta Interaktif Seluruh Indonesia (Leaflet)**:
+  - Layer peta **Relief**, **Satelit (Google Satellite Hybrid)**, **Modern**, dan **Topografi**.
+  - Titik seluruh gunung api aktif Indonesia dari API MAGMA PVMBG dengan **3 lingkaran radius resmi** (🔴 Zona Bahaya, 🟡 Zona Waspada/Sektoral, 🟢 Zona Aman) serta status posisi pengguna secara real-time.
+  - Panel detail gunung (foto visual VAR, riwayat erupsi terakhir VEN, rekomendasi resmi PVMBG, jarak & arah angin abu).
+- **Monitoring Real-Time & Dashboard Mitigasi**:
+  - **Gunung Api (`/gunung-api`)**: Perubahan Tingkat Aktivitas (Level I–IV), VAR, VEN, VONA, Peta KRB, Pengamatan Visual, dan Live Seismograf.
+  - **Gerakan Tanah (`/gerakan-tanah`)**: Laporan tanggapan kejadian longsor + tanda awal longsor + modal detail laporan.
+  - **Gempa Bumi & Tsunami (`/gempa-bumi-tsunami`)**: Kajian kejadian gempabumi PVMBG + protokol cepat 20-20-20 + modal detail.
+  - **Edukasi (`/edukasi`)**: Panduan kesiapsiagaan, checklist Tas Siaga 72 jam, prosedur evakuasi, dan tombol 1-ketuk Nomor Darurat Nasional.
+- **Email Peringatan Dini Radius Bahaya**:
+  - Otomatis mengirim email peringatan bertema merah bahaya saat pengguna login berada dalam radius gunung api **Level III (Siaga)** atau **Level IV (Awas)**, lengkap dengan **Peta & Rute Titik Aman (Google Maps)**, pencarian Posko/RS terdekat, dan link langsung ke peta KALDERA.
+- **Asisten AI Kebencanaan (`ask-KAI+`) — Online & Offline**:
+  - Didukung 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS (`public/knowledge.json`) yang di-precache oleh **Service Worker** sehingga tetap bisa digunakan tanpa koneksi internet.
+
+---
+
+## Prasyarat (Yang Dibutuhkan Sebelum Clone)
+
+Pastikan perangkat Anda sudah terpasang perangkat lunak berikut:
+
+| Kebutuhan | Versi Minimal | Keterangan |
+| :--- | :--- | :--- |
+| **Git** | Terbaru | Untuk clone repository |
+| **PHP** | `>= 8.3` | Wajib aktifkan ekstensi: `pdo_sqlite` (atau `pdo_mysql`), `mbstring`, `openssl`, `curl`, `fileinfo`, `json`, `tokenizer`, `xml`, `ctype`, `gd` |
+| **Composer** | `>= 2.x` | Package manager PHP / Laravel |
+| **Node.js & npm** | Node `>= 20.x` / npm `>= 10.x` | Untuk build aset Vite & Tailwind CSS v4 |
+| **Database** | SQLite (default) atau MySQL/MariaDB | SQLite sudah siap pakai tanpa konfigurasi server database tambahan |
+| **Web Server Lokal** *(opsional)* | Laragon / Herd / XAMPP / `php artisan serve` | Bisa langsung pakai `php artisan serve` |
+
+> **Catatan Windows:** Jika memakai **Laragon**, PHP, Composer, Node.js, dan MySQL biasanya sudah tersedia dan langsung siap dipakai.
+
+---
+
+## Cara Clone & Instalasi
+
+### 1. Clone Repository
+
+```bash
+git clone <URL_REPOSITORY_ANDA>
+cd Hackathon
+```
+
+### 2. Instalasi Cepat (Otomatis)
+
+Anda dapat menjalankan script setup bawaan Composer:
+
+```bash
+composer run setup
+```
+
+Atau ikuti langkah manual di bawah ini agar lebih jelas:
+
+### 3. Instalasi Manual (Langkah demi Langkah)
+
+1. **Install dependensi PHP (Backend):**
+   ```bash
+   composer install
+   ```
+
+2. **Install dependensi JavaScript (Frontend):**
+   ```bash
+   npm install
+   ```
+
+3. **Salin file environment (`.env`):**
+   - **Windows (PowerShell):**
+     ```powershell
+     Copy-Item .env.example .env
+     ```
+   - **macOS / Linux / Git Bash:**
+     ```bash
+     cp .env.example .env
+     ```
+
+4. **Generate Application Key:**
+   ```bash
+   php artisan key:generate
+   ```
+
+5. **Siapkan Database (Default SQLite):**
+   - **Windows (PowerShell):**
+     ```powershell
+     New-Item -ItemType File -Path database/database.sqlite -Force
+     ```
+   - **macOS / Linux / Git Bash:**
+     ```bash
+     touch database/database.sqlite
+     ```
+   Lalu jalankan migrasi tabel:
+   ```bash
+   php artisan migrate
+   ```
+
+6. **Build aset frontend (Tailwind CSS + Vite + Leaflet):**
+   ```bash
+   npm run build
+   ```
+
+---
+
+## Konfigurasi `.env`
+
+Buka file `.env` lalu sesuaikan bagian penting berikut:
+
+### 1. Kredensial API MAGMA Indonesia (PVMBG)
+
+Seluruh permintaan ke API MAGMA dilakukan dari **sisi server (backend)** dengan token yang di-cache otomatis. Isi kredensial tim Anda di `.env`:
+
+```env
+MAGMA_API_BASE_URL=https://vsi.esdm.go.id/data
+MAGMA_APP_ID=isi_app_id_magma_anda
+MAGMA_SECRET_KEY=isi_secret_key_magma_anda
+MAGMA_TOKEN_TTL_MINUTES=55
+MAGMA_CACHE_TTL_SECONDS=120
+MAGMA_ALERT_RADIUS_KM=15
+MAGMA_ALERT_MIN_LEVEL=3
+MAGMA_ALERT_COOLDOWN_MINUTES=360
+```
+
+> **Keamanan:** Jangan pernah menaruh `MAGMA_APP_ID` atau `MAGMA_SECRET_KEY` di kode sumber maupun meng-commit file `.env` ke repository publik.
+
+### 2. Konfigurasi Email SMTP (Untuk Notifikasi Peringatan & Verifikasi)
+
+Secara default, `.env.example` menggunakan `MAIL_MAILER=log` (email tersimpan di `storage/logs/laravel.log` tanpa terkirim ke internet).
+
+Jika ingin mengirim email peringatan langsung ke Gmail, gunakan **Google App Password**:
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=465
+MAIL_USERNAME=emailanda@gmail.com
+MAIL_PASSWORD=app_password_16_karakter_google
+MAIL_FROM_ADDRESS="emailanda@gmail.com"
+MAIL_FROM_NAME="KALDERA"
+```
+
+### 3. Database MySQL *(Opsional, jika tidak memakai SQLite)*
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=kaldera
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+---
+
+## Menjalankan Aplikasi
+
+### Mode Pengembangan (Development)
+
+Jalankan Laravel dan Vite secara bersamaan:
+
+```bash
+composer run dev
+```
+
+Atau jalankan di dua terminal terpisah:
+
+```bash
+# Terminal 1 (Backend Laravel)
+php artisan serve
+
+# Terminal 2 (Frontend Vite)
+npm run dev
+```
+
+Buka di browser: **`http://127.0.0.1:8000`** (atau virtual host Laragon seperti `http://hackathon.test`).
+
+---
+
+## Pengujian & Code Quality
+
+Pastikan seluruh fitur berjalan normal dengan menjalankan:
+
+```bash
+# Jalankan seluruh test suite (PHPUnit)
+php artisan test
+
+# Cek standar format kode PHP (Laravel Pint)
+php vendor/bin/pint --test
+
+# Bersihkan cache view & config bila diperlukan
+php artisan optimize:clear
+```
+
+---
+
+## Tips Troubleshooting
+
+- **Perubahan tampilan/JS belum muncul di browser?**  
+  Karena aplikasi menggunakan **Service Worker (PWA)**, lakukan hard refresh (`Ctrl + Shift + R`) atau buka *DevTools → Application → Service Workers → Unregister* lalu refresh.
+- **Data MAGMA menampilkan status menunggu sinkronisasi?**  
+  Pastikan `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` di `.env` sudah benar dan jalankan `php artisan config:clear`.
+- **File yang tidak boleh di-commit ke Git:**  
+  `.env`, `database/database.sqlite`, `storage/app/magma-token.json`, `vendor/`, dan `node_modules/` (sudah masuk `.gitignore`).
+
+---
+
+## Sumber Data & Disclaimer
+
+Data aktivitas gunung api, laporan erupsi (VEN), laporan aktivitas (VAR), VONA, gerakan tanah, dan kajian gempabumi bersumber dari **MAGMA Indonesia, PVMBG (Badan Geologi, Kementerian ESDM)**. Aplikasi **KALDERA** dikembangkan sebagai alat bantu mitigasi bencana dan **bukan merupakan kanal peringatan resmi PVMBG**.
