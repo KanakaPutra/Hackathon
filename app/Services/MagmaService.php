@@ -392,6 +392,20 @@ class MagmaService
             ];
         }
 
+        $locationMeta = is_array($overview['location'] ?? null) ? $overview['location'] : [];
+        $userLat = is_numeric($locationMeta['latitude'] ?? null) ? (float) $locationMeta['latitude'] : null;
+        $userLon = is_numeric($locationMeta['longitude'] ?? null) ? (float) $locationMeta['longitude'] : null;
+        $userLocationName = is_string($locationMeta['name'] ?? null) ? $locationMeta['name'] : 'Lokasi Anda';
+        $volcanoLat = is_numeric($topThreat['latitude'] ?? null) ? (float) $topThreat['latitude'] : null;
+        $volcanoLon = is_numeric($topThreat['longitude'] ?? null) ? (float) $topThreat['longitude'] : null;
+        $bearingToUser = is_numeric($topThreat['bearing_to_user_deg'] ?? null) ? (float) $topThreat['bearing_to_user_deg'] : null;
+        $hazardZones = is_array($topThreat['hazard_zones'] ?? null)
+            ? $topThreat['hazard_zones']
+            : $this->extractHazardZones(
+                is_string($topThreat['recommendation'] ?? null) ? $topThreat['recommendation'] : null,
+                $levelNumber
+            );
+
         try {
             $user->notify(new VolcanoProximityAlert([
                 'code' => $code,
@@ -401,6 +415,13 @@ class MagmaService
                 'official_status' => $officialStatus,
                 'level_number' => $levelNumber,
                 'radius_km' => $radiusKm,
+                'volcano_latitude' => $volcanoLat,
+                'volcano_longitude' => $volcanoLon,
+                'user_latitude' => $userLat,
+                'user_longitude' => $userLon,
+                'user_location_name' => $userLocationName,
+                'bearing_to_user_deg' => $bearingToUser,
+                'hazard_zones' => $hazardZones,
                 'ash_wind_label' => is_string($ashWind['label'] ?? null) ? $ashWind['label'] : null,
                 'ash_wind_description' => is_string($ashWind['description'] ?? null) ? $ashWind['description'] : null,
                 'recommendation' => is_string($topThreat['recommendation'] ?? null) ? $topThreat['recommendation'] : null,

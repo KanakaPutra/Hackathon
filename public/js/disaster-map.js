@@ -16,9 +16,10 @@
     let detailFetchController = null;
     const volcanoDetailCache = new Map();
     const LAYER_STORAGE_KEY = 'disaster_map_layer_v3';
-    const LAYER_ORDER = ['relief', 'modern', 'topo'];
+    const LAYER_ORDER = ['relief', 'satellite', 'modern', 'topo'];
     const LAYER_LABELS = {
         relief: 'Relief',
+        satellite: 'Satelit',
         modern: 'Modern',
         topo: 'Topografi',
     };
@@ -44,7 +45,7 @@
         }
     }
 
-    let currentLayerMode = readSavedLayerMode(); // 'relief' | 'modern' | 'topo'
+    let currentLayerMode = readSavedLayerMode(); // 'relief' | 'satellite' | 'modern' | 'topo'
     let pendingUserRecenter = false;
     let pendingMapFocusTarget = null;
     let mobilePanUnlocked = true;
@@ -75,6 +76,15 @@
             noWrap: true,
             bounds: WORLD_BOUNDS,
         };
+
+        if (mode === 'satellite') {
+            return L.tileLayer('https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+                ...commonOptions,
+                subdomains: ['mt0', 'mt1', 'mt2', 'mt3'],
+                maxZoom: 20,
+                attribution: '&copy; Google Satellite Hybrid',
+            });
+        }
 
         if (mode === 'modern') {
             return L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {

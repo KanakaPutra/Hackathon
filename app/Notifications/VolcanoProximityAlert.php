@@ -21,6 +21,13 @@ class VolcanoProximityAlert extends Notification
      *     official_status: string,
      *     level_number: int,
      *     radius_km: float,
+     *     volcano_latitude?: float|null,
+     *     volcano_longitude?: float|null,
+     *     user_latitude?: float|null,
+     *     user_longitude?: float|null,
+     *     user_location_name?: string|null,
+     *     bearing_to_user_deg?: float|null,
+     *     hazard_zones?: array<string, mixed>|null,
      *     ash_wind_label: string|null,
      *     ash_wind_description: string|null,
      *     recommendation: string|null,
@@ -41,35 +48,164 @@ class VolcanoProximityAlert extends Notification
     {
         $recipientName = $notifiable instanceof User ? $notifiable->name : 'Pengguna KALDERA';
         $volcanoName = $this->alert['name'];
+        $code = $this->alert['code'];
         $status = $this->alert['official_status'];
-        $distance = number_format($this->alert['distance_km'], 1, '.', '');
-        $radius = number_format($this->alert['radius_km'], 0, '.', '');
+        $levelNumber = (int) $this->alert['level_number'];
+        $distanceKm = (float) $this->alert['distance_km'];
+        $distance = number_format($distanceKm, 1, '.', '');
+        $radius = number_format((float) $this->alert['radius_km'], 0, '.', '');
         $region = $this->alert['region'];
 
-        $mail = (new MailMessage)
-            ->subject("[PERINGATAN {$status}] Anda berada {$distance} km dari {$volcanoName}")
-            ->greeting("Halo {$recipientName},")
-            ->line("Sistem pemantauan KALDERA mendeteksi lokasi Anda saat ini berada dalam radius {$radius} km dari **{$volcanoName}** ({$region}) yang berstatus resmi **{$status}**.")
-            ->line("**Jarak dari kawah:** {$distance} km")
-            ->line("**Status Resmi MAGMA:** {$status}");
+        $zones = is_array($this->alert['hazard_zones'] ?? null) ? $this->alert['hazard_zones'] : [];
+        $dangerKm = is_numeric($zones['danger_km'] ?? null) ? (float) $zones['danger_km'] : ($levelNumber >= 4 ? 7.0 : 5.0);
+        $cautionKm = is_numeric($zones['caution_km'] ?? null) ? (float) $zones['caution_km'] : ($dangerKm + 3.0);
+        $safeBeyondKm = is_numeric($zones['safe_beyond_km'] ?? null) ? (float) $zones['safe_beyond_km'] : $cautionKm;
+        $zoneSourceLabel = is_string($zones['source_label'] ?? null) ? $zones['source_label'] : 'Rekomendasi Resmi MAGMA PVMBG';
 
-        if (! empty($this->alert['ash_wind_label'])) {
-            $ashLine = "**Arah Angin Abu:** {$this->alert['ash_wind_label']}";
-            if (! empty($this->alert['ash_wind_description'])) {
-                $ashLine .= " — {$this->alert['ash_wind_description']}";
+        $vLat = is_numeric($this->alert['volcano_latitude'] ?? null) ? (float) $this->alert['volcano_latitude'] : null;
+        $vLon = is_numeric($this->alert['volcano_longitude'] ?? null) ? (float) $this->alert['volcano_longitude'] : null;
+        $uLat = is_numeric($this->alert['user_latitude'] ?? null) ? (float) $this->alert['user_latitude'] : null;
+        $uLon = is_numeric($this->alert['user_longitude'] ?? null) ? (float) $this->alert['user_longitude'] : null;
+        $evacBearing = is_numeric($this->alert['bearing_to_user_deg'] ?? null) ? (float) $this->alert['bearing_to_user_deg'] : 135.0;
+        $evacCompass = $this->bearingToIndonesianCompass($evacBearing);
+
+        // Compute a recommended safe point outside the caution/safe boundary moving away from the crater
+        $safeTargetRadiusKm = max($safeBeyondKm + 3.0, $distanceKm + 2.5);
+        $moveDistanceKm = max(1.5, round($safeTargetRadiusKm - $distanceKm, 1));
+        $safePoint = ($vLat !== null && $vLon !== null)
+            ? $this->destinationPoint($vLat, $vLon, $evacBearing, $safeTargetRadiusKm)
+            : null;
+
+        $kalderaMapQuery = array_filter([
+            'gunung' => $code,
+            'nama' => $volcanoName,
+            'lat' => $vLat !== null ? number_format($vLat, 5, '.', '') : null,
+            'lon' => $vLon !== null ? number_format($vLon, 5, '.', '') : null,
+        ], static fn ($v): bool => $v !== null && $v !== '');
+
+        $kalderaMapUrl = url('/').($kalderaMapQuery !== [] ? '?'.http_build_query($kalderaMapQuery) : '');
+
+        $googleMapsRouteUrl = null;
+        $googleMapsShelterUrl = null;
+        $staticMapUrl = null;
+
+        if ($safePoint !== null) {
+            $safeLatStr = number_format($safePoint['lat'], 5, '.', '');
+            $safeLonStr = number_format($safePoint['lon'], 5, '.', '');
+
+            if ($uLat !== null && $uLon !== null) {
+                $uLatStr = number_format($uLat, 5, '.', '');
+                $uLonStr = number_format($uLon, 5, '.', '');
+                $googleMapsRouteUrl = "https://www.google.com/maps/dir/?api=1&origin={$uLatStr},{$uLonStr}&destination={$safeLatStr},{$safeLonStr}&travelmode=driving";
+            } else {
+                $googleMapsRouteUrl = "https://www.google.com/maps/search/?api=1&query={$safeLatStr},{$safeLonStr}";
             }
-            $mail->line($ashLine);
+
+            $googleMapsShelterUrl = "https://www.google.com/maps/search/posko+pengungsian+OR+rumah+sakit/@{$safeLatStr},{$safeLonStr},13z";
+
+            // Center static map between volcano and safe point with clear color markers
+            $centerLat = ($vLat + $safePoint['lat']) / 2.0;
+            $centerLon = ($vLon + $safePoint['lon']) / 2.0;
+            $markers = [
+                number_format($vLat, 5, '.', '').','.number_format($vLon, 5, '.', '').',red-pushpin',
+                "{$safeLatStr},{$safeLonStr},ol-marker-green",
+            ];
+            if ($uLat !== null && $uLon !== null) {
+                $markers[] = number_format($uLat, 5, '.', '').','.number_format($uLon, 5, '.', '').',ol-marker-blue';
+            }
+
+            $staticMapUrl = 'https://staticmap.openstreetmap.de/staticmap.php?'
+                .'center='.number_format($centerLat, 5, '.', '').','.number_format($centerLon, 5, '.', '')
+                .'&zoom=11&size=600x280&maptype=mapnik&markers='.rawurlencode(implode('|', $markers));
         }
 
-        if (! empty($this->alert['recommendation'])) {
-            $mail->line('**Rekomendasi PVMBG:** '.Str::limit(preg_replace('/\s+/', ' ', $this->alert['recommendation']) ?? $this->alert['recommendation'], 420));
-        }
+        $recommendation = ! empty($this->alert['recommendation'])
+            ? Str::limit(preg_replace('/\s+/', ' ', (string) $this->alert['recommendation']) ?? (string) $this->alert['recommendation'], 520)
+            : null;
 
-        $mail
-            ->line('**Nomor Darurat Nasional:** 112 (Darurat Terpadu) • 115 (BASARNAS) • 117 (BNPB) • 119 (Ambulans) • 113 (Damkar).')
-            ->action('Buka Peta & Panduan Darurat', url('/'))
-            ->line("Sumber: MAGMA Indonesia, PVMBG • Pembaruan: {$this->alert['updated_at']}. Aplikasi ini bukan merupakan kanal peringatan resmi PVMBG.");
+        return (new MailMessage)
+            ->subject("⚠️ [BAHAYA {$status}] Anda berada {$distance} km dari {$volcanoName}")
+            ->view('emails.volcano-proximity-alert', [
+                'recipientName' => $recipientName,
+                'volcanoName' => $volcanoName,
+                'code' => $code,
+                'region' => $region,
+                'status' => $status,
+                'levelNumber' => $levelNumber,
+                'distance' => $distance,
+                'radius' => $radius,
+                'dangerKm' => $this->formatKm($dangerKm),
+                'cautionKm' => $this->formatKm($cautionKm),
+                'safeBeyondKm' => $this->formatKm($safeBeyondKm),
+                'moveDistanceKm' => $this->formatKm($moveDistanceKm),
+                'zoneSourceLabel' => $zoneSourceLabel,
+                'evacCompass' => $evacCompass,
+                'evacBearing' => (int) round($evacBearing),
+                'userLocationName' => $this->alert['user_location_name'] ?? 'Lokasi Anda',
+                'safePoint' => $safePoint,
+                'staticMapUrl' => $staticMapUrl,
+                'googleMapsRouteUrl' => $googleMapsRouteUrl,
+                'googleMapsShelterUrl' => $googleMapsShelterUrl,
+                'kalderaMapUrl' => $kalderaMapUrl,
+                'ashWindLabel' => $this->alert['ash_wind_label'] ?? null,
+                'ashWindDescription' => $this->alert['ash_wind_description'] ?? null,
+                'recommendation' => $recommendation,
+                'updatedAt' => $this->alert['updated_at'],
+            ]);
+    }
 
-        return $mail;
+    /**
+     * Compute destination coordinates given start lat/lon, bearing (deg), and distance (km).
+     *
+     * @return array{lat: float, lon: float}
+     */
+    private function destinationPoint(float $latDeg, float $lonDeg, float $bearingDeg, float $distanceKm): array
+    {
+        $earthRadiusKm = 6371.0;
+        $angularDist = $distanceKm / $earthRadiusKm;
+        $bearing = deg2rad($bearingDeg);
+        $lat1 = deg2rad($latDeg);
+        $lon1 = deg2rad($lonDeg);
+
+        $lat2 = asin(
+            sin($lat1) * cos($angularDist)
+            + cos($lat1) * sin($angularDist) * cos($bearing)
+        );
+
+        $lon2 = $lon1 + atan2(
+            sin($bearing) * sin($angularDist) * cos($lat1),
+            cos($angularDist) - sin($lat1) * sin($lat2)
+        );
+
+        return [
+            'lat' => round(rad2deg($lat2), 5),
+            'lon' => round(rad2deg($lon2), 5),
+        ];
+    }
+
+    private function bearingToIndonesianCompass(float $bearingDeg): string
+    {
+        $directions = [
+            'Utara',
+            'Timur Laut',
+            'Timur',
+            'Tenggara',
+            'Selatan',
+            'Barat Daya',
+            'Barat',
+            'Barat Laut',
+        ];
+
+        $normalized = fmod(($bearingDeg + 360.0), 360.0);
+        $index = (int) round($normalized / 45.0) % 8;
+
+        return $directions[$index];
+    }
+
+    private function formatKm(float $value): string
+    {
+        return fmod($value, 1.0) === 0.0
+            ? number_format($value, 0, ',', '.')
+            : number_format($value, 1, ',', '.');
     }
 }
