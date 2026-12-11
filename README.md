@@ -209,6 +209,35 @@ php artisan optimize:clear
 
 ---
 
-## Sumber Data & Disclaimer
+## Sumber Data Pihak Ketiga & Open-Source
+
+Aplikasi **KALDERA** memanfaatkan berbagai layanan data publik, peta open-source, dan pustaka open-source berikut:
+
+### 1. Sumber Data Kebencanaan
+| Sumber | Penggunaan | Keterangan |
+| :--- | :--- | :--- |
+| **MAGMA Indonesia — PVMBG** ([magma.esdm.go.id](https://magma.esdm.go.id/)) | Status tingkat aktivitas gunung api (Level I–IV), VAR, VEN, VONA, pengamatan visual, seismograf, gerakan tanah, kajian gempabumi & tsunami, serta radius rekomendasi resmi | API resmi (membutuhkan kredensial di `.env`) |
+| **Pedoman Resmi BNPB, BMKG, PVMBG & BASARNAS** (`public/knowledge.json`) | 114 materi tanggap darurat & mitigasi bencana untuk asisten AI offline **ask-KAI+** | Disimpan lokal & di-precache Service Worker |
+
+### 2. API Cuaca, Lokasi & Peta Pihak Ketiga (Open-Source / Publik)
+| Layanan | Lisensi / Sifat | Penggunaan di KALDERA |
+| :--- | :--- | :--- |
+| **Open-Meteo Weather API** ([open-meteo.com](https://open-meteo.com/)) | Open-Source (AGPLv3 / CC BY 4.0) | Data kecepatan angin, arah angin (`wind_direction_10m`), embusan angin, dan analisis arah sebaran abu vulkanik |
+| **Open-Meteo Geocoding API** | Open-Source | Pencarian wilayah/kota pada fitur lokasi & cuaca |
+| **OpenStreetMap & CyclOSM** ([cyclosm.org](https://www.cyclosm.org/)) | Open-Source (ODbL) | Layer peta default **Relief** |
+| **Humanitarian OpenStreetMap (HOT OSM)** | Open-Source (ODbL) | Layer peta **Modern** |
+| **OpenTopoMap** ([opentopomap.org](https://opentopomap.org/)) | Open-Source (CC-BY-SA) | Layer peta **Topografi** |
+| **OpenStreetMap Static Map** (`staticmap.openstreetmap.de`) | Open-Source (ODbL) | Pratinjau peta statis (kawah, posisi pengguna, titik zona aman) di dalam email peringatan dini |
+| **BigDataCloud Reverse Geocoding** | Publik (Gratis, tanpa API key) | Mengubah koordinat GPS pengguna menjadi nama kota/provinsi berbahasa Indonesia |
+| **ip-api.com** | Publik (Gratis, tanpa API key) | Deteksi lokasi fallback berbasis IP bila akses GPS belum diaktifkan |
+| **Google Satellite Hybrid & Google Maps Links** | Layanan Peta Publik | Layer peta **Satelit** beresolusi tinggi serta tautan rute navigasi titik aman & pencarian Posko/RS di email peringatan |
+
+### 3. Framework & Library Open-Source Utama
+- **Backend**: [Laravel](https://laravel.com/) (MIT), [Laravel Fortify](https://laravel.com/docs/fortify) (MIT), [Livewire](https://livewire.laravel.com/) (MIT), [Laravel Pint](https://laravel.com/docs/pint) (MIT), [PHPUnit](https://phpunit.de/) (BSD-3-Clause)
+- **Frontend & Peta**: [Tailwind CSS v4](https://tailwindcss.com/) (MIT), [Vite](https://vite.dev/) (MIT), [Leaflet](https://leafletjs.com/) (BSD-2-Clause), [Flux UI](https://fluxui.dev/)
+
+---
+
+## Disclaimer
 
 Data aktivitas gunung api, laporan erupsi (VEN), laporan aktivitas (VAR), VONA, gerakan tanah, dan kajian gempabumi bersumber dari **MAGMA Indonesia, PVMBG (Badan Geologi, Kementerian ESDM)**. Aplikasi **KALDERA** dikembangkan sebagai alat bantu mitigasi bencana dan **bukan merupakan kanal peringatan resmi PVMBG**.
