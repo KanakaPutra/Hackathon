@@ -25,150 +25,160 @@
         <aside
             data-map-volcano-detail
             aria-label="{{ __('Detail Gunung Api Terpilih') }}"
-            class="pointer-events-auto liquid-glass hidden absolute top-29 sm:top-33 inset-x-3 sm:inset-x-auto sm:left-6 z-20 max-h-[calc(100dvh-10rem)] sm:w-[356px] flex-col gap-3 overflow-y-auto rounded-3xl p-4 shadow-2xl no-scrollbar"
+            class="pointer-events-auto liquid-glass hidden absolute top-29 sm:top-33 inset-x-3 sm:inset-x-auto sm:left-6 z-20 max-h-[calc(100dvh-13.25rem)] sm:max-h-[calc(100dvh-12.5rem)] sm:w-[372px] flex-col overflow-hidden rounded-3xl shadow-2xl"
         >
-            {{-- Official Volcano Photo Preview (from MAGMA VAR / VEN) --}}
-            <div data-detail-photo-wrap class="hidden relative h-36 sm:h-40 w-full shrink-0 overflow-hidden rounded-2xl border border-white/15 bg-zinc-950/70">
-                <img
-                    data-detail-photo
-                    src=""
-                    alt=""
-                    loading="lazy"
-                    class="h-full w-full object-cover"
-                />
-                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
-                <span
-                    data-detail-photo-caption
-                    class="absolute bottom-2 left-2.5 rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200 backdrop-blur-md"
-                >
-                    {{ __('Foto Visual PVMBG') }}
-                </span>
-            </div>
-
-            <div class="flex items-start justify-between gap-2.5">
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center gap-1.5">
-                        <span data-detail-level-dot class="size-2.5 shrink-0 rounded-full bg-amber-400"></span>
-                        <h2 data-detail-name class="truncate text-sm sm:text-base font-bold text-white">
+            {{-- Sticky Header --}}
+            <div class="shrink-0 border-b border-white/10 px-4 pt-4 pb-3">
+                <div class="flex items-start justify-between gap-2.5">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span data-detail-level-dot class="size-2.5 shrink-0 rounded-full bg-amber-400"></span>
+                            <h2 data-detail-name class="truncate text-base font-bold tracking-tight text-white">
+                                --
+                            </h2>
+                        </div>
+                        <p data-detail-region class="mt-0.5 truncate text-xs text-zinc-400">
                             --
-                        </h2>
+                        </p>
                     </div>
-                    <p data-detail-region class="mt-0.5 truncate text-[11px] text-zinc-400">
-                        --
-                    </p>
+
+                    <button
+                        type="button"
+                        data-detail-close
+                        aria-label="{{ __('Tutup detail gunung api') }}"
+                        class="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white transition cursor-pointer"
+                    >
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+                        </svg>
+                    </button>
                 </div>
 
-                <button
-                    type="button"
-                    data-detail-close
-                    aria-label="{{ __('Tutup detail gunung api') }}"
-                    class="liquid-glass-pill inline-flex size-7 shrink-0 items-center justify-center rounded-full text-zinc-300 hover:text-white transition cursor-pointer"
-                >
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
-                    </svg>
-                </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5">
-                <span
-                    data-detail-status-badge
-                    class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300"
-                >
-                    {{ __('Menunggu API Resmi MAGMA') }}
-                </span>
-                <span class="text-[10px] text-zinc-400">MAGMA Indonesia, PVMBG</span>
-            </div>
-
-            <div class="grid grid-cols-3 gap-1.5">
-                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
-                    <div class="text-[10px] text-zinc-400">{{ __('Jarak') }}</div>
-                    <div data-detail-distance class="mt-0.5 text-xs font-bold text-white tabular-nums">-- km</div>
-                </div>
-                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
-                    <div class="text-[10px] text-zinc-400">{{ __('Ketinggian') }}</div>
-                    <div data-detail-elevation class="mt-0.5 text-xs font-bold text-white tabular-nums">-- mdpl</div>
-                </div>
-                <div class="rounded-2xl border border-white/10 bg-zinc-900/45 px-2.5 py-2">
-                    <div class="text-[10px] text-zinc-400">{{ __('Koordinat') }}</div>
-                    <div data-detail-coords class="mt-0.5 truncate text-[11px] font-semibold text-zinc-200 tabular-nums">--</div>
-                </div>
-            </div>
-
-            {{-- Hazard & Safe Radius Legend (MAGMA PVMBG) --}}
-            <div data-detail-zones-box class="rounded-2xl border border-white/10 bg-zinc-900/50 px-3 py-2.5 text-[11px]">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="font-semibold text-white">{{ __('Radius Bahaya & Aman') }}</span>
+                <div class="mt-2.5 flex flex-wrap items-center justify-between gap-1.5">
+                    <span
+                        data-detail-status-badge
+                        class="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300"
+                    >
+                        {{ __('Menunggu API Resmi MAGMA') }}
+                    </span>
                     <span
                         data-detail-user-zone
-                        class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300"
+                        class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300"
                     >{{ __('Zona Aman') }}</span>
                 </div>
-                <div class="mt-2 grid grid-cols-3 gap-1.5 text-center">
-                    <div class="rounded-xl bg-rose-500/15 px-1.5 py-1.5">
-                        <div class="flex items-center justify-center gap-1 text-[10px] text-rose-300">
-                            <span class="size-1.5 rounded-full bg-rose-500"></span>
-                            <span>{{ __('Bahaya') }}</span>
-                        </div>
-                        <div data-detail-zone-danger class="mt-0.5 font-bold text-white tabular-nums">-- km</div>
-                    </div>
-                    <div class="rounded-xl bg-amber-500/15 px-1.5 py-1.5">
-                        <div class="flex items-center justify-center gap-1 text-[10px] text-amber-300">
-                            <span class="size-1.5 rounded-full bg-amber-400"></span>
-                            <span>{{ __('Waspada') }}</span>
-                        </div>
-                        <div data-detail-zone-caution class="mt-0.5 font-bold text-white tabular-nums">-- km</div>
-                    </div>
-                    <div class="rounded-xl bg-emerald-500/15 px-1.5 py-1.5">
-                        <div class="flex items-center justify-center gap-1 text-[10px] text-emerald-300">
-                            <span class="size-1.5 rounded-full bg-emerald-400"></span>
-                            <span>{{ __('Aman') }}</span>
-                        </div>
-                        <div data-detail-zone-safe class="mt-0.5 font-bold text-white tabular-nums">&gt; -- km</div>
-                    </div>
-                </div>
-                <div data-detail-zone-source class="mt-1.5 text-[10px] text-zinc-400">
-                    {{ __('Sumber: Rekomendasi Resmi MAGMA PVMBG') }}
-                </div>
             </div>
 
-            {{-- Last Eruption Record (VEN MAGMA) --}}
-            <div data-detail-eruption-box class="rounded-2xl border border-rose-400/25 bg-rose-500/10 px-3 py-2.5 text-[11px]">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="font-semibold text-rose-300">{{ __('Erupsi Terakhir (VEN)') }}</span>
+            {{-- Scrollable Body --}}
+            <div class="flex-1 space-y-3 overflow-y-auto px-4 py-3.5 no-scrollbar">
+                {{-- Official Volcano Photo Preview (from MAGMA VAR / VEN) --}}
+                <div data-detail-photo-wrap class="hidden relative h-36 sm:h-40 w-full overflow-hidden rounded-2xl bg-zinc-950/70">
+                    <img
+                        data-detail-photo
+                        src=""
+                        alt=""
+                        loading="lazy"
+                        class="h-full w-full object-cover"
+                    />
+                    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
                     <span
-                        data-detail-eruption-age
-                        class="hidden rounded-full bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-200"
-                    ></span>
+                        data-detail-photo-caption
+                        class="absolute bottom-2 left-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200 backdrop-blur-md"
+                    >
+                        {{ __('Foto Visual PVMBG') }}
+                    </span>
                 </div>
-                <div data-detail-eruption-date class="mt-1 font-semibold text-white">
-                    {{ __('Memuat riwayat erupsi...') }}
+
+                {{-- Unified 3-Column Metrics Strip --}}
+                <div class="grid grid-cols-3 divide-x divide-white/10 rounded-2xl bg-white/6 py-2.5 text-center">
+                    <div class="px-2">
+                        <div class="text-[10px] font-medium text-zinc-400">{{ __('Jarak') }}</div>
+                        <div data-detail-distance class="mt-0.5 text-xs font-bold text-white tabular-nums">-- km</div>
+                    </div>
+                    <div class="px-2">
+                        <div class="text-[10px] font-medium text-zinc-400">{{ __('Ketinggian') }}</div>
+                        <div data-detail-elevation class="mt-0.5 text-xs font-bold text-white tabular-nums">-- mdpl</div>
+                    </div>
+                    <div class="px-2">
+                        <div class="text-[10px] font-medium text-zinc-400">{{ __('Koordinat') }}</div>
+                        <div data-detail-coords class="mt-0.5 truncate text-[11px] font-semibold text-zinc-200 tabular-nums">--</div>
+                    </div>
                 </div>
-                <p data-detail-eruption-desc class="mt-1 hidden line-clamp-3 leading-snug text-zinc-300"></p>
+
+                {{-- Hazard & Safe Radius Legend (MAGMA PVMBG) --}}
+                <div data-detail-zones-box class="rounded-2xl bg-white/6 p-3 text-[11px]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-white">{{ __('Radius Bahaya & Aman') }}</span>
+                        <span class="text-[10px] text-zinc-400">MAGMA PVMBG</span>
+                    </div>
+                    <div class="mt-2 grid grid-cols-3 gap-1.5 text-center">
+                        <div class="rounded-xl bg-rose-500/18 px-1.5 py-2">
+                            <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-rose-300">
+                                <span class="size-1.5 rounded-full bg-rose-500"></span>
+                                <span>{{ __('Bahaya') }}</span>
+                            </div>
+                            <div data-detail-zone-danger class="mt-0.5 text-xs font-bold text-white tabular-nums">-- km</div>
+                        </div>
+                        <div class="rounded-xl bg-amber-500/18 px-1.5 py-2">
+                            <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-amber-300">
+                                <span class="size-1.5 rounded-full bg-amber-400"></span>
+                                <span>{{ __('Waspada') }}</span>
+                            </div>
+                            <div data-detail-zone-caution class="mt-0.5 text-xs font-bold text-white tabular-nums">-- km</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-500/18 px-1.5 py-2">
+                            <div class="flex items-center justify-center gap-1 text-[10px] font-medium text-emerald-300">
+                                <span class="size-1.5 rounded-full bg-emerald-400"></span>
+                                <span>{{ __('Aman') }}</span>
+                            </div>
+                            <div data-detail-zone-safe class="mt-0.5 text-xs font-bold text-white tabular-nums">&gt; -- km</div>
+                        </div>
+                    </div>
+                    <div data-detail-zone-source class="mt-2 text-[10px] text-zinc-400">
+                        {{ __('Sumber: Rekomendasi Resmi MAGMA PVMBG') }}
+                    </div>
+                </div>
+
+                {{-- Last Eruption Record (VEN MAGMA) --}}
+                <div data-detail-eruption-box class="rounded-2xl bg-rose-500/12 p-3 text-[11px]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-semibold text-rose-300">{{ __('Erupsi Terakhir (VEN)') }}</span>
+                        <span
+                            data-detail-eruption-age
+                            class="hidden rounded-full bg-rose-500/25 px-2 py-0.5 text-[10px] font-semibold text-rose-200"
+                        ></span>
+                    </div>
+                    <div data-detail-eruption-date class="mt-1 text-xs font-semibold text-white">
+                        {{ __('Memuat riwayat erupsi...') }}
+                    </div>
+                    <p data-detail-eruption-desc class="mt-1 hidden line-clamp-3 leading-relaxed text-zinc-300"></p>
+                </div>
+
+                {{-- Ash Wind Direction --}}
+                <div data-detail-ash-box class="rounded-2xl bg-white/6 p-3 text-[11px]">
+                    <div data-detail-ash-title class="font-semibold text-white">{{ __('Arah Angin Abu') }}</div>
+                    <p data-detail-ash-desc class="mt-0.5 leading-relaxed text-zinc-300">--</p>
+                </div>
+
+                {{-- Official PVMBG Recommendation --}}
+                <div data-detail-rec-box class="hidden rounded-2xl bg-amber-500/12 p-3 text-[11px]">
+                    <div class="font-semibold text-amber-300">{{ __('Rekomendasi PVMBG') }}</div>
+                    <p data-detail-rec-text class="mt-1 line-clamp-4 leading-relaxed text-zinc-200"></p>
+                </div>
             </div>
 
-            <div data-detail-ash-box class="rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 text-[11px]">
-                <div data-detail-ash-title class="font-semibold text-white">{{ __('Arah Angin Abu') }}</div>
-                <p data-detail-ash-desc class="mt-0.5 leading-snug text-zinc-300">--</p>
-            </div>
-
-            <div data-detail-rec-box class="hidden rounded-2xl border border-amber-400/25 bg-amber-500/10 px-3 py-2 text-[11px]">
-                <div class="font-semibold text-amber-300">{{ __('Rekomendasi PVMBG') }}</div>
-                <p data-detail-rec-text class="mt-0.5 line-clamp-4 leading-snug text-zinc-200"></p>
-            </div>
-
-            <div class="flex items-center gap-2 pt-0.5">
+            {{-- Sticky Bottom Action Bar --}}
+            <div class="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-3">
                 <button
                     type="button"
                     data-detail-pin
-                    class="liquid-glass-pill flex-1 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-white/15 transition cursor-pointer"
+                    class="flex-1 rounded-full bg-white/12 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/20 transition cursor-pointer"
                 >
                     {{ __('Pantau Gunung Ini') }}
                 </button>
                 <a
                     href="{{ route('gunung-api', ['bagian' => 'VAR (Laporan Aktivitas)']) }}"
                     wire:navigate
-                    class="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400 px-3 py-1.5 text-[11px] font-semibold text-zinc-950 hover:bg-emerald-300 transition"
+                    class="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400 px-4 py-2 text-xs font-bold text-zinc-950 hover:bg-emerald-300 transition"
                 >
                     <span>{{ __('Detail') }}</span>
                     <span aria-hidden="true">&rarr;</span>

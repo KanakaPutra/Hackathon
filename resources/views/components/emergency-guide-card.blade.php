@@ -31,19 +31,19 @@
         <div class="liquid-glass-pill grid w-full grid-cols-3 items-center gap-1 rounded-full p-1">
             <button
                 type="button"
-                data-emergency-tab="guide"
+                data-emergency-tab="contacts"
                 aria-pressed="true"
                 class="inline-flex items-center justify-center whitespace-nowrap rounded-full bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-950 shadow-xs transition cursor-pointer"
             >
-                {{ __('Aksi') }}
+                {{ __('Darurat') }}
             </button>
             <button
                 type="button"
-                data-emergency-tab="contacts"
+                data-emergency-tab="guide"
                 aria-pressed="false"
                 class="inline-flex items-center justify-center whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium text-zinc-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
             >
-                {{ __('Darurat') }}
+                {{ __('Aksi') }}
             </button>
             <button
                 type="button"
@@ -56,8 +56,26 @@
         </div>
     </div>
 
-    {{-- Panel 1: 3-Step Quick Action Guide --}}
-    <div data-emergency-panel="guide" class="flex flex-col gap-2">
+    {{-- Panel 1: 1-Tap National Emergency Contacts (Default Active) --}}
+    <div data-emergency-panel="contacts" class="flex flex-col gap-1.5">
+        @foreach ($emergencyContacts as $contact)
+            <a
+                href="tel:{{ $contact['number'] }}"
+                class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 hover:border-red-500/30 hover:bg-red-500/10 transition"
+            >
+                <div class="min-w-0">
+                    <div class="text-xs font-semibold text-white">{{ $contact['label'] }}</div>
+                    <div class="truncate text-[11px] text-zinc-400">{{ $contact['description'] }}</div>
+                </div>
+                <span class="shrink-0 rounded-full border border-red-500/30 bg-red-500/20 px-2.5 py-1 text-xs font-bold text-red-300 tabular-nums">
+                    {{ $contact['number'] }}
+                </span>
+            </a>
+        @endforeach
+    </div>
+
+    {{-- Panel 2: 3-Step Quick Action Guide --}}
+    <div data-emergency-panel="guide" class="hidden flex-col gap-2">
         <div class="rounded-2xl border border-white/10 bg-zinc-900/35 px-3 py-2.5">
             <div class="text-xs font-semibold text-amber-300">{{ __('Jika Terjadi Gempa') }}</div>
             <p class="mt-0.5 text-[11px] leading-snug text-zinc-300">
@@ -78,24 +96,6 @@
                 {{ __('Segera mengungsi dari lereng curam saat hujan deras berlangsung lama (>2 jam) menuju titik kumpul aman.') }}
             </p>
         </div>
-    </div>
-
-    {{-- Panel 2: 1-Tap National Emergency Contacts --}}
-    <div data-emergency-panel="contacts" class="hidden flex-col gap-1.5">
-        @foreach ($emergencyContacts as $contact)
-            <a
-                href="tel:{{ $contact['number'] }}"
-                class="flex items-center justify-between gap-2 rounded-2xl border border-white/10 bg-zinc-900/40 px-3 py-2 hover:border-red-500/30 hover:bg-red-500/10 transition"
-            >
-                <div class="min-w-0">
-                    <div class="text-xs font-semibold text-white">{{ $contact['label'] }}</div>
-                    <div class="truncate text-[11px] text-zinc-400">{{ $contact['description'] }}</div>
-                </div>
-                <span class="shrink-0 rounded-full border border-red-500/30 bg-red-500/20 px-2.5 py-1 text-xs font-bold text-red-300 tabular-nums">
-                    {{ $contact['number'] }}
-                </span>
-            </a>
-        @endforeach
     </div>
 
     {{-- Panel 3: Offline Emergency Bag Checklist --}}
