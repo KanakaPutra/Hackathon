@@ -452,7 +452,7 @@
         });
     }
 
-    function closeVolcanoDetailPanel(resetZoom = true) {
+    function closeVolcanoDetailPanel(resetZoom = false) {
         const card = document.querySelector('[data-map-volcano-detail]');
         if (card) {
             card.classList.add('hidden');
