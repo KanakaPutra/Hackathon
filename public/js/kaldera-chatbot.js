@@ -13,9 +13,10 @@
 
     const DEFAULT_WELCOME = {
         role: 'bot',
-        text: 'Halo! Saya KALDERAI, asisten siaga bencana KALDERA yang bekerja Online & Offline dengan 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS. Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
-        modeLabel: 'Siaga Online & Offline',
+        text: 'Halo! Saya KALDERAI, asisten siaga bencana KALDERA. Saat online saya bisa langsung membaca data live API MAGMA PVMBG (status gunung api, erupsi terbaru, VONA, longsor, & gempa), dan saat offline otomatis memakai 114 panduan resmi BNPB, BMKG, PVMBG, & BASARNAS di perangkat Anda.',
+        modeLabel: 'Live MAGMA • Offline AI Lokal',
         links: [
+            { label: 'Info Gunung Api', href: '/gunung-api' },
             { label: 'Buka Edukasi', href: '/edukasi' },
         ],
     };
@@ -213,6 +214,60 @@
         return null;
     }
 
+    function tryCachedVolcanoFallback(userText) {
+        const q = String(userText || '').toLowerCase();
+        const nearby = window.__latestMitigationPayload || getNearbySnapshot();
+        const list = Array.isArray(nearby?.all_volcanoes) ? nearby.all_volcanoes : [];
+        if (list.length === 0) {
+            return null;
+        }
+
+        let best = null;
+        let bestLen = 0;
+        for (const v of list) {
+            const rawName = String(v?.name || '').trim();
+            if (!rawName) {
+                continue;
+            }
+            const shortName = rawName.toLowerCase().replace(/^(gunung|g\.)\s+/i, '').trim();
+            if (shortName.length < 3) {
+                continue;
+            }
+            const escaped = shortName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const re = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i');
+            if (re.test(q) && shortName.length > bestLen) {
+                if (['ibu', 'iya', 'api'].includes(shortName) && !/\b(gunung|kawah|status|erupsi|radius)\b/i.test(q)) {
+                    continue;
+                }
+                best = v;
+                bestLen = shortName.length;
+            }
+        }
+
+        if (!best) {
+            return null;
+        }
+
+        const elevText = best.elevation_m ? ` • ${Number(best.elevation_m).toLocaleString('id-ID')} mdpl` : '';
+        const statusText = best.official_status || 'Pantauan MAGMA PVMBG';
+        const hz = best.hazard_zones;
+        const radiusLine = hz
+            ? `\nRadius Resmi: Bahaya ${hz.danger_km} km • Waspada ${hz.caution_km} km • Aman > ${hz.safe_beyond_km} km.`
+            : '';
+        const distLine = typeof best.distance_km === 'number'
+            ? `\nJarak dari lokasi Anda: ${best.distance_km.toFixed(1)} km.`
+            : '';
+
+        return {
+            role: 'bot',
+            text: `${best.name} (${best.region || 'Indonesia'}${elevText})\nStatus Resmi MAGMA: ${statusText}.${radiusLine}${distLine}`,
+            sources: [{ id: 'MAGMA-CACHE', source: 'MAGMA Indonesia — PVMBG (Data Tersimpan di Perangkat)' }],
+            modeLabel: navigator.onLine ? 'Data MAGMA Tersimpan' : 'Mode Offline • Data MAGMA Tersimpan',
+            offline: !navigator.onLine,
+            links: [{ label: 'Info Gunung Api', href: '/gunung-api' }],
+        };
+    }
+
     async function buildBotResponse(userText) {
         const core = window.KalderaChatCore;
 
@@ -238,16 +293,27 @@
             return liveAnswer;
         }
 
-        // 3. Query hybrid Siaga Offline v1.3 AI (Online API -> automatic Offline Service Worker AI fallback)
+        // 3. Query hybrid KALDERAI (Live MAGMA PVMBG API -> automatic Offline Service Worker AI fallback)
         if (core) {
             const res = await core.ask(userText);
+            const isMagmaLive = res.mode === 'magma_live';
             const isModel = res.mode === 'model';
             const isOffline = Boolean(res.offline) || !navigator.onLine;
-            const modeLabel = isModel
-                ? 'AI Model • Konten Resmi'
-                : isOffline
-                    ? 'AI Offline • Panduan Tersimpan'
-                    : 'AI Siaga • Panduan Resmi';
+
+            // If live API wasn't reached, still try answering specific volcano names from cached MAGMA snapshot
+            if (!isMagmaLive) {
+                const cachedVolcanoReply = tryCachedVolcanoFallback(userText);
+                if (cachedVolcanoReply) {
+                    return cachedVolcanoReply;
+                }
+            }
+            const modeLabel = isMagmaLive
+                ? 'Live • Data Resmi MAGMA PVMBG'
+                : isModel
+                    ? 'AI Model • Konten Resmi'
+                    : isOffline
+                        ? 'AI Offline • Panduan Tersimpan'
+                        : 'AI Siaga • Panduan Resmi';
 
             return {
                 role: 'bot',

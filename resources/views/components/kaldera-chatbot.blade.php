@@ -88,12 +88,14 @@
             class="kaldera-prompt-scroller flex items-center gap-1.5 overflow-x-auto overscroll-x-contain border-t border-white/10 px-3.5 pt-2.5 pb-1.5 no-scrollbar select-none"
         >
             @foreach ([
+                ['label' => 'Gunung Siaga / Awas', 'prompt' => 'Gunung api status Siaga dan Awas hari ini'],
+                ['label' => 'Erupsi terbaru', 'prompt' => 'Erupsi terbaru hari ini'],
                 ['label' => 'Gunung terdekat', 'prompt' => 'Gunung terdekat'],
-                ['label' => 'Status gunung api', 'prompt' => 'Apa arti tingkat status gunung api?'],
+                ['label' => 'Longsor terbaru', 'prompt' => 'Laporan longsor terbaru'],
+                ['label' => 'Gempa terbaru', 'prompt' => 'Kajian gempa terbaru'],
                 ['label' => 'Saat gempa', 'prompt' => 'Apa yang harus dilakukan saat gempa?'],
                 ['label' => 'Tanda tsunami', 'prompt' => 'Bagaimana cara mengetahui tsunami akan terjadi?'],
                 ['label' => 'Hujan abu', 'prompt' => 'Bagaimana melindungi air bersih saat hujan abu vulkanik?'],
-                ['label' => 'Tanda longsor', 'prompt' => 'Apa yang perlu dilakukan saat hujan lebat berlangsung lama di daerah lereng?'],
                 ['label' => 'Nomor darurat', 'prompt' => 'Nomor darurat'],
                 ['label' => 'Tas siaga', 'prompt' => 'Tas siaga'],
             ] as $chip)

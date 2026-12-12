@@ -167,7 +167,7 @@
         if (navigator.onLine) {
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 8000);
+                const timer = setTimeout(() => controller.abort(), 20000);
                 const response = await fetch('/api/chat', {
                     method: 'POST',
                     headers: {

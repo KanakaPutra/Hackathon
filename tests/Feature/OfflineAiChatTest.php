@@ -105,4 +105,90 @@ class OfflineAiChatTest extends TestCase
         $offlineResponse->assertSee('/js/kaldera-chat-core.js', false);
         $offlineResponse->assertSee('offline-ai-form', false);
     }
+
+    public function test_chat_api_reads_live_magma_volcano_status_and_specific_volcano_detail(): void
+    {
+        config()->set('magma.app_id', 'test-app-id');
+        config()->set('magma.secret_key', 'test-secret-key');
+        config()->set('magma.base_url', 'https://magma.test');
+        config()->set('services.llm.url', null);
+
+        Http::fake([
+            'https://magma.test/api/login/stakeholder*' => Http::response([
+                'token' => 'fake-magma-token',
+                'expired_at' => now()->addHour()->toIso8601String(),
+            ], 200),
+            'https://magma.test/api/v2/volcano/list/status-date*' => Http::response([
+                'latest' => [
+                    [
+                        'level' => 3,
+                        'status' => 'Level III (Siaga)',
+                        'daftar_gunungapi' => [
+                            ['code' => 'MER', 'name' => 'Merapi', 'date' => '2026-12-10'],
+                        ],
+                    ],
+                    [
+                        'level' => 2,
+                        'status' => 'Level II (Waspada)',
+                        'daftar_gunungapi' => [
+                            ['code' => 'BRO', 'name' => 'Bromo', 'date' => '2026-12-09'],
+                        ],
+                    ],
+                ],
+            ], 200),
+            'https://magma.test/api/v2/volcano/list' => Http::response([
+                [
+                    'ga_code' => 'MER',
+                    'ga_nama_gapi' => 'Merapi',
+                    'ga_kab_gapi' => 'Sleman',
+                    'ga_prov_gapi' => 'DI Yogyakarta & Jawa Tengah',
+                    'ga_elev_gapi' => 2968,
+                    'ga_lat_gapi' => -7.5407,
+                    'ga_lon_gapi' => 110.4457,
+                    'ga_status' => 3,
+                    'has_vona' => false,
+                ],
+                [
+                    'ga_code' => 'BRO',
+                    'ga_nama_gapi' => 'Bromo',
+                    'ga_kab_gapi' => 'Probolinggo',
+                    'ga_prov_gapi' => 'Jawa Timur',
+                    'ga_elev_gapi' => 2329,
+                    'ga_lat_gapi' => -7.9425,
+                    'ga_lon_gapi' => 112.953,
+                    'ga_status' => 2,
+                    'has_vona' => false,
+                ],
+            ], 200),
+            'https://magma.test/api/v2/volcano/var*' => Http::response([
+                [
+                    'gunung_api' => ['code' => 'MER', 'nama' => 'Merapi', 'status' => 3],
+                    'laporan_terakhir' => [
+                        'tanggal' => '2026-12-10',
+                        'visual' => ['deskripsi' => 'Asap kawah putih.', 'foto' => ''],
+                        'rekomendasi' => 'Masyarakat tidak beraktivitas dalam radius 5 km dari puncak.',
+                    ],
+                ],
+            ], 200),
+            'https://magma.test/api/v2/volcano/ven*' => Http::response(['data' => []], 200),
+        ]);
+
+        $summary = $this->postJson(route('api.chat'), [
+            'q' => 'Gunung api status Siaga dan Awas hari ini',
+        ]);
+        $summary->assertOk()
+            ->assertJsonPath('mode', 'magma_live')
+            ->assertJsonPath('sources.0.id', 'MAGMA-LIVE');
+        $this->assertStringContainsString('Level III (Siaga): 1 gunung', (string) $summary->json('answer'));
+        $this->assertStringContainsString('Merapi', (string) $summary->json('answer'));
+
+        $merapi = $this->postJson(route('api.chat'), [
+            'q' => 'Bagaimana status gunung merapi sekarang?',
+        ]);
+        $merapi->assertOk()
+            ->assertJsonPath('mode', 'magma_live');
+        $this->assertStringContainsString('Gunung Merapi', (string) $merapi->json('answer'));
+        $this->assertStringContainsString('Level III (Siaga)', (string) $merapi->json('answer'));
+        $this->assertStringContainsString('Bahaya 5 km', (string) $merapi->json('answer'));
+    }
 }
