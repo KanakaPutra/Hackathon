@@ -106,6 +106,7 @@ return [
             '/js/kaldera-chat-core.js',
             '/js/kaldera-chatbot.js',
             '/js/gunung-api-detail.js',
+            '/js/dashboard-tour.js',
             '/favicon.ico',
             '/favicon.png',
             '/apple-touch-icon.png',

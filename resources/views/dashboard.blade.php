@@ -177,7 +177,16 @@
         </aside>
 
         {{-- Floating Right Map Controls --}}
-        <div class="pointer-events-auto absolute right-3 sm:right-6 bottom-[calc(4.25rem_+_var(--pwa-ui-offset,0px))] sm:bottom-22 flex flex-col items-end gap-1.5 sm:gap-2 transition-[bottom] duration-200">
+        <div data-map-controls class="pointer-events-auto absolute right-3 sm:right-6 bottom-[calc(4.25rem_+_var(--pwa-ui-offset,0px))] sm:bottom-22 flex flex-col items-end gap-1.5 sm:gap-2 transition-[bottom] duration-200">
+            <button
+                type="button"
+                data-tour-replay
+                title="{{ __('Panduan Fitur Dashboard') }}"
+                aria-label="{{ __('Panduan Fitur Dashboard') }}"
+                class="liquid-glass-pill inline-flex size-8 sm:size-9 items-center justify-center rounded-full text-xs font-bold text-zinc-800 dark:text-zinc-100 hover:text-emerald-400 transition cursor-pointer"
+            >
+                ?
+            </button>
             <button
                 type="button"
                 data-map-pan-toggle
@@ -264,6 +273,88 @@
             </a>
         </div>
     </section>
+
+    {{-- First-Visit Interactive Dashboard Onboarding Tour --}}
+    <div
+        data-dashboard-tour
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+        aria-labelledby="dashboard-tour-title"
+        class="hidden fixed inset-0 z-[70] items-end justify-center p-3 sm:items-center sm:p-6"
+    >
+        <div data-tour-backdrop class="fixed inset-0 bg-slate-950/55 transition-colors duration-300"></div>
+
+        {{-- Crisp Spotlight Cutout (element inside stays 100% sharp & unblurred, outside is dimmed) --}}
+        <div
+            data-tour-spotlight
+            aria-hidden="true"
+            class="pointer-events-none fixed z-10 hidden rounded-3xl border-2 border-emerald-400 shadow-[0_0_0_9999px_rgba(2,6,23,0.62),0_0_0_5px_rgba(16,185,129,0.28),0_0_28px_rgba(16,185,129,0.5)] transition-all duration-300"
+        ></div>
+
+        {{-- Liquid Glass Tour Card --}}
+        <div
+            data-tour-card
+            class="liquid-glass relative z-20 w-full max-w-md rounded-3xl bg-zinc-950/92 p-5 sm:p-6 text-white shadow-2xl"
+        >
+            <div class="flex items-center justify-between gap-2">
+                <span data-tour-badge class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-300">
+                    {{ __('Selamat Datang di KALDERA') }}
+                </span>
+
+                <div class="flex items-center gap-2">
+                    <span data-tour-step-count class="text-[11px] font-semibold tabular-nums text-zinc-400">1 / 5</span>
+                    <button
+                        type="button"
+                        data-tour-skip
+                        aria-label="{{ __('Lewati panduan') }}"
+                        class="inline-flex size-7 items-center justify-center rounded-full bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white transition cursor-pointer"
+                    >
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                            <path d="M6 6l12 12M18 6 6 18" stroke-linecap="round" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <h2 id="dashboard-tour-title" data-tour-title class="mt-3 text-base sm:text-lg font-bold leading-snug text-white">
+                {{ __('Peta Gunung Api & Radius Bahaya') }}
+            </h2>
+            <p data-tour-body class="mt-2 text-xs sm:text-sm leading-relaxed text-zinc-300">
+                --
+            </p>
+
+            <div class="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+                <div class="flex items-center gap-3">
+                    <button
+                        type="button"
+                        data-tour-skip
+                        class="text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer"
+                    >
+                        {{ __('Lewati') }}
+                    </button>
+                    <div data-tour-dots class="flex items-center gap-1.5"></div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        data-tour-prev
+                        class="hidden rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-zinc-200 hover:bg-white/20 transition cursor-pointer"
+                    >
+                        {{ __('Kembali') }}
+                    </button>
+                    <button
+                        type="button"
+                        data-tour-next
+                        class="rounded-full bg-emerald-400 px-4 py-1.5 text-xs font-bold text-zinc-950 hover:bg-emerald-300 transition cursor-pointer"
+                    >
+                        {{ __('Lanjut') }} &rarr;
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     {{-- Section 2: Scroll-Over Liquid Glass Overlay Cards (slides directly over the map) --}}
     <section
