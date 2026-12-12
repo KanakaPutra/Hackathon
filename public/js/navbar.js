@@ -547,9 +547,39 @@
         }
     });
 
+    function focusEmergencyWidget() {
+        const widget = document.getElementById('emergency-widget');
+        if (!(widget instanceof HTMLElement)) {
+            return false;
+        }
+
+        const contactsTab = widget.querySelector('[data-emergency-tab="contacts"]');
+        if (contactsTab instanceof HTMLButtonElement && contactsTab.getAttribute('aria-pressed') !== 'true') {
+            contactsTab.click();
+        }
+
+        widget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        widget.classList.add('ring-2', 'ring-red-500/80');
+        setTimeout(() => {
+            widget.classList.remove('ring-2', 'ring-red-500/80');
+        }, 1800);
+
+        return true;
+    }
+
     document.addEventListener('click', (event) => {
         const target = event.target;
         if (!(target instanceof Element)) {
+            return;
+        }
+
+        const emergencyBtn = target.closest('[data-navbar-emergency-btn]');
+        if (emergencyBtn) {
+            event.preventDefault();
+            closeAllPopovers();
+            if (!focusEmergencyWidget()) {
+                navigateTo('/#emergency-widget');
+            }
             return;
         }
 
@@ -766,6 +796,9 @@
         closeAllPopovers();
         enforceDarkTheme();
         bindDesktopHoverDropdowns();
+        if (window.location.hash === '#emergency-widget') {
+            setTimeout(focusEmergencyWidget, 140);
+        }
     });
 
     window.addEventListener('storage', (event) => {
@@ -778,9 +811,15 @@
         document.addEventListener('DOMContentLoaded', () => {
             enforceDarkTheme();
             bindDesktopHoverDropdowns();
+            if (window.location.hash === '#emergency-widget') {
+                setTimeout(focusEmergencyWidget, 220);
+            }
         }, { once: true });
     } else {
         enforceDarkTheme();
         bindDesktopHoverDropdowns();
+        if (window.location.hash === '#emergency-widget') {
+            setTimeout(focusEmergencyWidget, 220);
+        }
     }
 })();

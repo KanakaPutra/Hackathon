@@ -11,10 +11,11 @@
 @endphp
 
 <section
+    id="emergency-widget"
     data-emergency-card
     aria-label="{{ __('Panduan Darurat & Tas Siaga') }}"
     {{ $attributes->merge([
-        'class' => 'liquid-glass relative flex flex-col justify-between gap-3.5 rounded-3xl p-4 sm:p-5',
+        'class' => 'liquid-glass relative flex flex-col justify-between gap-3.5 rounded-3xl p-4 sm:p-5 scroll-mt-24 transition-shadow duration-300',
     ]) }}
 >
     {{-- Header + Symmetrical Segmented Tabs --}}
