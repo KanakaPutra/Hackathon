@@ -2,11 +2,71 @@
     $activeSection = request()->string('bagian')->toString() ?: 'Panduan Kesiapsiagaan';
     $sections = [
         'Panduan Kesiapsiagaan',
+        'Dampak Bencana',
         'Tas Siaga Bencana',
         'Prosedur Evakuasi',
         'Video & Infografis',
     ];
     $emergencyContacts = config('magma.emergency_contacts', []);
+
+    $disasterImpacts = [
+        [
+            'badge' => '01',
+            'title' => 'Erupsi & Hujan Abu Vulkanik',
+            'subtitle' => 'Ancaman di sekitar kawah, jalur sungai, & wilayah searah angin.',
+            'bg' => 'bg-amber-50',
+            'badgeBg' => 'bg-amber-500 text-white',
+            'titleColor' => 'text-amber-950',
+            'impacts' => [
+                'Kesehatan: Gangguan pernapasan (ISPA), iritasi mata, dan gatal kulit akibat partikel abu halus.',
+                'Infrastruktur & Air: Atap bangunan rawan roboh jika abu basah menumpuk, air sumur/tandon tercemar, serta gangguan penerbangan (VONA).',
+                'Bahaya Sekunder: Awan panas guguran dan banjir lahar hujan di lembah sungai berhulu puncak gunung.',
+            ],
+            'mitigation' => 'Gunakan masker N95 & kacamata pelindung, tutup penampungan air bersih, dan pantau arah angin abu di Dashboard KALDERA.',
+        ],
+        [
+            'badge' => '02',
+            'title' => 'Gempa Bumi',
+            'subtitle' => 'Guncangan mendadak akibat pergeseran sesar atau subduksi lempeng.',
+            'bg' => 'bg-rose-50',
+            'badgeBg' => 'bg-rose-600 text-white',
+            'titleColor' => 'text-rose-950',
+            'impacts' => [
+                'Bangunan & Utilitas: Kerusakan dinding/struktur rumah, jalan retak, serta padamnya listrik, air PDAM, dan jaringan seluler.',
+                'Bahaya Sekunder: Kebakaran akibat korsleting listrik atau kebocoran gas, longsor lereng, dan likuifaksi pada tanah jenuh air.',
+                'Sosial: Risiko cedera akibat tertimpa benda jatuh serta kebutuhan evakuasi darurat akibat gempa susulan.',
+            ],
+            'mitigation' => 'Terapkan Drop, Cover, Hold On, amankan lemari berat ke dinding, dan siapkan Tas Siaga 72 jam serta aplikasi offline KALDERA.',
+        ],
+        [
+            'badge' => '03',
+            'title' => 'Tsunami',
+            'subtitle' => 'Gelombang laut berenergi besar pascagempa bawah laut atau erupsi pesisir.',
+            'bg' => 'bg-sky-50',
+            'badgeBg' => 'bg-sky-600 text-white',
+            'titleColor' => 'text-sky-950',
+            'impacts' => [
+                'Kawasan Pesisir: Sapuan gelombang berulang yang menghancurkan permukiman, pelabuhan, perahu, dan membawa puing berat ke daratan.',
+                'Lingkungan & Ekonomi: Intrusi air laut merusak lahan pertanian, tambak, serta mencemari sumber air tawar warga.',
+                'Akses Terputus: Jalan pesisir terendam dan akses bantuan darat bisa terisolasi sementara.',
+            ],
+            'mitigation' => 'Gunakan Aturan 20-20-20: jika gempa kuat > 20 detik di pesisir, segera mengungsi ke ketinggian minimal 20 meter tanpa menunggu sirine.',
+        ],
+        [
+            'badge' => '04',
+            'title' => 'Gerakan Tanah / Longsor',
+            'subtitle' => 'Sering dipicu hujan deras berkepanjangan (> 2 jam) di lereng curam.',
+            'bg' => 'bg-orange-50',
+            'badgeBg' => 'bg-orange-500 text-white',
+            'titleColor' => 'text-orange-950',
+            'impacts' => [
+                'Permukiman & Akses: Material tanah dan batuan menimbun rumah, memutus jalan raya, serta menghambat distribusi logistik antardaerah.',
+                'Bahaya Sekunder: Timbunan longsor dapat membendung aliran sungai sementara dan memicu banjir bandang saat jebol.',
+                'Struktur Lahan: Retaknya fondasi bangunan, tiang listrik miring, dan bergesernya lahan pertanian di perbukitan.',
+            ],
+            'mitigation' => 'Kenali tanda awal (retakan tanah baru, air sumur mendadak keruh, pohon miring) dan mengungsi lebih awal menjauhi kaki lereng.',
+        ],
+    ];
 
     $kitItems = [
         ['title' => 'Air Minum & Makanan Tahan Lama', 'desc' => 'Siapkan persediaan untuk minimal 3 hari (72 jam) per anggota keluarga.'],
@@ -148,7 +208,51 @@
         {{-- Konten Utama & Nomor Darurat Nasional (tanpa kotak pembungkus/border) --}}
         <div class="grid min-w-0 gap-6 lg:grid-cols-3">
             <div class="min-w-0 space-y-4 lg:col-span-2">
-                @if ($activeSection === 'Tas Siaga Bencana')
+                @if ($activeSection === 'Dampak Bencana')
+                    <div>
+                        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                            {{ __('Memahami Risiko Geologi') }}
+                        </div>
+                        <h2 class="mt-1 text-lg font-bold text-slate-900">
+                            {{ __('Dampak Bencana & Cara Meminimalkannya') }}
+                        </h2>
+                        <p class="mt-0.5 text-xs sm:text-sm text-slate-500">
+                            {{ __('Kenali dampak kesehatan, lingkungan, dan infrastruktur dari 4 bencana geologi utama agar keluarga lebih siap sebelum terjadi keadaan darurat.') }}
+                        </p>
+                    </div>
+
+                    <div class="flex flex-col gap-3.5">
+                        @foreach ($disasterImpacts as $impact)
+                            <article class="rounded-2xl p-4 sm:p-5 {{ $impact['bg'] }}">
+                                <div class="flex items-start gap-3">
+                                    <span class="flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold tabular-nums {{ $impact['badgeBg'] }}">
+                                        {{ $impact['badge'] }}
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <h3 class="text-sm sm:text-base font-bold {{ $impact['titleColor'] }}">
+                                            {{ __($impact['title']) }}
+                                        </h3>
+                                        <p class="mt-0.5 text-xs text-slate-600">{{ __($impact['subtitle']) }}</p>
+
+                                        <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-slate-700">
+                                            @foreach ($impact['impacts'] as $point)
+                                                <li class="flex items-start gap-2">
+                                                    <span class="mt-1.5 size-1.5 shrink-0 rounded-full bg-slate-400"></span>
+                                                    <span>{{ __($point) }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+
+                                        <div class="mt-3 rounded-xl bg-white/75 px-3 py-2 text-xs leading-relaxed text-slate-700">
+                                            <span class="font-semibold text-emerald-700">{{ __('Minimalisir Dampak:') }}</span>
+                                            {{ __($impact['mitigation']) }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @elseif ($activeSection === 'Tas Siaga Bencana')
                     <div>
                         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                             {{ __('Persiapan 72 Jam') }}

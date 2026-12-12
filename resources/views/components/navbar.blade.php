@@ -55,6 +55,7 @@
             'active' => request()->routeIs('edukasi'),
             'children' => [
                 ['label' => 'Panduan Kesiapsiagaan', 'href' => route('edukasi', ['bagian' => 'Panduan Kesiapsiagaan'])],
+                ['label' => 'Dampak Bencana', 'href' => route('edukasi', ['bagian' => 'Dampak Bencana'])],
                 ['label' => 'Tas Siaga Bencana', 'href' => route('edukasi', ['bagian' => 'Tas Siaga Bencana'])],
                 ['label' => 'Prosedur Evakuasi', 'href' => route('edukasi', ['bagian' => 'Prosedur Evakuasi'])],
                 ['label' => 'Video & Infografis', 'href' => route('edukasi', ['bagian' => 'Video & Infografis'])],
