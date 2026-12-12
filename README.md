@@ -1,6 +1,6 @@
 # KALDERA — Platform Mitigasi Bencana Geologi & PWA
 
-**KALDERA** adalah aplikasi web **Progressive Web App (PWA)** berbasis **Laravel 13 + Livewire 4 + Flux UI + Tailwind CSS v4 + Leaflet** yang terintegrasi dengan **API resmi MAGMA Indonesia (PVMBG, Badan Geologi ESDM)** untuk pemantauan gunung api, gerakan tanah, gempa bumi & tsunami, arah angin abu vulkanik, peringatan dini radius bahaya via email, serta asisten AI kebencanaan **ask-KAI+** yang tetap berfungsi saat **offline**.
+**KALDERA** adalah aplikasi web **Progressive Web App (PWA)** berbasis **Laravel 13 + Livewire 4 + Flux UI + Tailwind CSS v4 + Leaflet** yang terintegrasi dengan **API resmi MAGMA Indonesia (PVMBG, Badan Geologi ESDM)** untuk pemantauan gunung api, gerakan tanah, gempa bumi & tsunami, arah angin abu vulkanik, peringatan dini radius bahaya via email, serta asisten AI kebencanaan **KALDERAI** yang tetap berfungsi saat **offline**.
 
 ---
 
@@ -17,7 +17,7 @@
   - **Edukasi (`/edukasi`)**: Panduan kesiapsiagaan, checklist Tas Siaga 72 jam, prosedur evakuasi, dan tombol 1-ketuk Nomor Darurat Nasional.
 - **Email Peringatan Dini Radius Bahaya**:
   - Otomatis mengirim email peringatan bertema merah bahaya saat pengguna login berada dalam radius gunung api **Level III (Siaga)** atau **Level IV (Awas)**, lengkap dengan **Peta & Rute Titik Aman (Google Maps)**, pencarian Posko/RS terdekat, dan link langsung ke peta KALDERA.
-- **Asisten AI Kebencanaan (`ask-KAI+`) — Online & Offline**:
+- **Asisten AI Kebencanaan (`KALDERAI`) — Online & Offline**:
   - Didukung 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS (`public/knowledge.json`) yang di-precache oleh **Service Worker** sehingga tetap bisa digunakan tanpa koneksi internet.
 
 ---
@@ -217,7 +217,7 @@ Aplikasi **KALDERA** memanfaatkan berbagai layanan data publik, peta open-source
 | Sumber | Penggunaan | Keterangan |
 | :--- | :--- | :--- |
 | **MAGMA Indonesia — PVMBG** ([magma.esdm.go.id](https://magma.esdm.go.id/)) | Status tingkat aktivitas gunung api (Level I–IV), VAR, VEN, VONA, pengamatan visual, seismograf, gerakan tanah, kajian gempabumi & tsunami, serta radius rekomendasi resmi | API resmi (membutuhkan kredensial di `.env`) |
-| **Pedoman Resmi BNPB, BMKG, PVMBG & BASARNAS** (`public/knowledge.json`) | 114 materi tanggap darurat & mitigasi bencana untuk asisten AI offline **ask-KAI+** | Disimpan lokal & di-precache Service Worker |
+| **Pedoman Resmi BNPB, BMKG, PVMBG & BASARNAS** (`public/knowledge.json`) | 114 materi tanggap darurat & mitigasi bencana untuk asisten AI offline **KALDERAI** | Disimpan lokal & di-precache Service Worker |
 
 ### 2. API Cuaca, Lokasi & Peta Pihak Ketiga (Open-Source / Publik)
 | Layanan | Lisensi / Sifat | Penggunaan di KALDERA |

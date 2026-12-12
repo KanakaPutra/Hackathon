@@ -434,7 +434,7 @@
                 const hits = window.KalderaChatCore.retrieve(query, kb.items || [], stop, 3);
                 if (hits.length > 0) {
                     sections.push({
-                        label: 'Panduan Siaga (ask-KAI+)',
+                        label: 'Panduan Siaga (KALDERAI)',
                         items: hits.map((hit) => ({
                             type: 'kb',
                             title: hit.question || 'Panduan Kebencanaan',

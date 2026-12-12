@@ -13,7 +13,7 @@
 
     const DEFAULT_WELCOME = {
         role: 'bot',
-        text: 'Halo! Saya ask-KAI+, asisten siaga bencana KALDERA yang bekerja Online & Offline dengan 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS. Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
+        text: 'Halo! Saya KALDERAI, asisten siaga bencana KALDERA yang bekerja Online & Offline dengan 114 panduan resmi BNPB, BMKG, PVMBG, dan BASARNAS. Tanyakan langkah saat gempa, tsunami, erupsi, hujan abu, longsor, banjir, atau cek jarak gunung api terdekat.',
         modeLabel: 'Siaga Online & Offline',
         links: [
             { label: 'Buka Edukasi', href: '/edukasi' },

@@ -37,8 +37,8 @@
         },
         {
             badge: 'Asisten AI Offline & Online',
-            title: 'Tanya ask-KAI+ Kapan Saja',
-            body: 'Butuh panduan cepat saat darurat? Ketuk tombol K di pojok kiri bawah untuk bertanya ke ask-KAI+. Didukung 114 panduan resmi BNPB, BMKG, PVMBG, & BASARNAS yang tetap aktif meski tanpa internet!',
+            title: 'Tanya KALDERAI Kapan Saja',
+            body: 'Butuh panduan cepat saat darurat? Ketuk tombol K di pojok kiri bawah untuk bertanya ke KALDERAI. Didukung 114 panduan resmi BNPB, BMKG, PVMBG, & BASARNAS yang tetap aktif meski tanpa internet!',
             target: '[data-chatbot-toggle]',
             scrollToTop: true,
         },
