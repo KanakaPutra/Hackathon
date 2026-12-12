@@ -136,7 +136,7 @@
                             <path d="m20 20-3.5-3.5" stroke-linecap="round" />
                         </svg>
 
-                        <input type="search" data-navbar-search placeholder="{{ __('Search...') }}"
+                        <input type="search" data-navbar-search autocomplete="off" placeholder="{{ __('Search...') }}"
                             aria-label="{{ __('Search') }}"
                             class="w-full min-w-0 bg-transparent text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none" />
 
@@ -148,6 +148,11 @@
                                 <path d="M3 5h18l-7 8v5l-4 2v-7L3 5Z" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </button>
+                    </div>
+
+                    {{-- Live Search Results Dropdown --}}
+                    <div data-navbar-search-results role="listbox"
+                        class="hidden absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[70dvh] overflow-y-auto rounded-2xl border border-white/15 bg-zinc-900/95 backdrop-blur-xl p-2 shadow-2xl z-50">
                     </div>
 
                     {{-- Filter Popover --}}

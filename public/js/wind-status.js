@@ -432,6 +432,18 @@
             setManualLocation(null);
             requestGpsAndFetch(true);
         },
+        setLocation(loc) {
+            if (!loc || !Number.isFinite(Number(loc.lat)) || !Number.isFinite(Number(loc.lon))) {
+                return;
+            }
+            const manual = {
+                lat: Number(loc.lat),
+                lon: Number(loc.lon),
+                label: String(loc.label || 'Lokasi Terpilih'),
+            };
+            setManualLocation(manual);
+            return fetchWindData(manual);
+        },
         refresh() {
             const manual = getManualLocation();
             if (manual) {
