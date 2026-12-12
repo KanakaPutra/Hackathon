@@ -126,8 +126,40 @@
     }
 
     let offlineBannerDismissed = false;
+    let wasOffline = !navigator.onLine;
+    let onlineToastTimer = null;
 
-    function updateOfflineBanner() {
+    function showOnlineNotice() {
+        if (!document.body) {
+            return;
+        }
+        if (onlineToastTimer) {
+            clearTimeout(onlineToastTimer);
+            onlineToastTimer = null;
+        }
+
+        const pill = createPill(
+            'pwa-online-pill',
+            '<span style="width:7px;height:7px;border-radius:9999px;background:#10b981;flex-shrink:0;"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>Kembali Online</strong> &bull; Koneksi tersambung</span><button type="button" id="pwa-online-dismiss" aria-label="Tutup" style="margin-left:4px;padding:0 4px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;">&times;</button>',
+            'rgba(15, 16, 22, 0.88)',
+            'rgba(16, 185, 129, 0.5)'
+        );
+
+        pill.querySelector('#pwa-online-dismiss')?.addEventListener('click', () => {
+            if (onlineToastTimer) {
+                clearTimeout(onlineToastTimer);
+                onlineToastTimer = null;
+            }
+            removePill('pwa-online-pill');
+        });
+
+        onlineToastTimer = setTimeout(() => {
+            onlineToastTimer = null;
+            removePill('pwa-online-pill');
+        }, 4000);
+    }
+
+    function updateOfflineBanner(notifyIfReconnected = false) {
         if (!document.body) {
             return;
         }
@@ -135,8 +167,21 @@
         if (navigator.onLine) {
             offlineBannerDismissed = false;
             removePill('pwa-offline-pill');
+            if (notifyIfReconnected && wasOffline) {
+                wasOffline = false;
+                showOnlineNotice();
+            } else {
+                wasOffline = false;
+            }
             return;
         }
+
+        wasOffline = true;
+        if (onlineToastTimer) {
+            clearTimeout(onlineToastTimer);
+            onlineToastTimer = null;
+        }
+        removePill('pwa-online-pill');
 
         if (offlineBannerDismissed) {
             return;
@@ -144,7 +189,7 @@
 
         const pill = createPill(
             'pwa-offline-pill',
-            '<span style="width:7px;height:7px;border-radius:9999px;background:#f59e0b;flex-shrink:0;"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>Mode Offline</strong> &bull; Data dari cache</span><button type="button" id="pwa-offline-dismiss" aria-label="Tutup" style="margin-left:4px;padding:0 4px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;">&times;</button>',
+            '<span style="width:7px;height:7px;border-radius:9999px;background:#f59e0b;flex-shrink:0;"></span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><strong>Anda dalam Mode Offline</strong></span><button type="button" id="pwa-offline-dismiss" aria-label="Tutup" style="margin-left:4px;padding:0 4px;border:0;background:transparent;color:#a1a1aa;font-size:15px;line-height:1;cursor:pointer;flex-shrink:0;">&times;</button>',
             'rgba(15, 16, 22, 0.86)',
             'rgba(245, 158, 11, 0.45)'
         );
@@ -257,12 +302,12 @@
     });
 
     window.addEventListener('online', () => {
-        updateOfflineBanner();
+        updateOfflineBanner(true);
         window.dispatchEvent(new CustomEvent('pwa:online'));
     });
 
     window.addEventListener('offline', () => {
-        updateOfflineBanner();
+        updateOfflineBanner(false);
         window.dispatchEvent(new CustomEvent('pwa:offline'));
     });
 
