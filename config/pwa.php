@@ -87,7 +87,7 @@ return [
     */
     'service_worker' => [
         'cache_prefix' => env('PWA_CACHE_PREFIX', 'laravel-pwa'),
-        'cache_version' => env('PWA_CACHE_VERSION', 'v1'),
+        'cache_version' => env('PWA_CACHE_VERSION', 'v2'),
         'offline_url' => '/offline',
         'skip_waiting' => (bool) env('PWA_SKIP_WAITING', true),
         'navigation_preload' => (bool) env('PWA_NAVIGATION_PRELOAD', true),

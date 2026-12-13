@@ -452,7 +452,7 @@
         });
     }
 
-    function closeVolcanoDetailPanel(resetZoom = false) {
+    function closeVolcanoDetailPanel() {
         const card = document.querySelector('[data-map-volcano-detail]');
         if (card) {
             card.classList.add('hidden');
@@ -469,10 +469,6 @@
         const all = window.__latestMitigationPayload?.all_volcanoes;
         if (Array.isArray(all)) {
             renderAllVolcanoMarkers(all);
-        }
-
-        if (resetZoom && mapInstance) {
-            mapInstance.flyTo(DEFAULT_CENTER, getIndonesiaZoom(mapInstance.getContainer()), { duration: 0.9 });
         }
     }
 

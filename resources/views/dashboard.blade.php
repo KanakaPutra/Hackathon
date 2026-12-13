@@ -25,7 +25,8 @@
         <aside
             data-map-volcano-detail
             aria-label="{{ __('Detail Gunung Api Terpilih') }}"
-            class="pointer-events-auto liquid-glass hidden absolute top-29 sm:top-33 inset-x-3 sm:inset-x-auto sm:left-6 z-20 max-h-[calc(100dvh-13.25rem)] sm:max-h-[calc(100dvh-12.5rem)] sm:w-[372px] flex-col overflow-hidden rounded-3xl shadow-2xl"
+            style="width: min(372px, calc(100vw - 1.5rem)); max-width: 372px; max-height: calc(100dvh - 12.5rem);"
+            class="pointer-events-auto liquid-glass hidden absolute top-29 sm:top-33 left-3 sm:left-6 z-20 flex-col overflow-hidden rounded-3xl shadow-2xl"
         >
             {{-- Sticky Header --}}
             <div class="shrink-0 border-b border-white/10 px-4 pt-4 pb-3">
@@ -71,12 +72,13 @@
             {{-- Scrollable Body --}}
             <div class="flex-1 space-y-3 overflow-y-auto px-4 py-3.5 no-scrollbar">
                 {{-- Official Volcano Photo Preview (from MAGMA VAR / VEN) --}}
-                <div data-detail-photo-wrap class="hidden relative h-36 sm:h-40 w-full overflow-hidden rounded-2xl bg-zinc-950/70">
+                <div data-detail-photo-wrap style="height: 152px;" class="hidden relative h-36 sm:h-40 w-full shrink-0 overflow-hidden rounded-2xl bg-zinc-950/70">
                     <img
                         data-detail-photo
                         src=""
                         alt=""
                         loading="lazy"
+                        style="width: 100%; height: 100%; object-fit: cover;"
                         class="h-full w-full object-cover"
                     />
                     <div class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
